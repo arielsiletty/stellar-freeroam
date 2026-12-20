@@ -1,0 +1,564 @@
+/**
+ * Deterministic in-memory implementation of StellarService.
+ *
+ * Used for offline play, UI/test work, CI, and demos. It shares the conformance
+ * suite with the live service (ADR-0010). Latency and failures are injectable.
+ */
+
+import { config } from '@core/config';
+import type { TxState } from '@core/events';
+import type {
+  AccountSnapshot,
+  ContractCallResult,
+  DeployedContract,
+  LedgerSnapshot,
+  NetworkStatus,
+  PreviewResult,
+  SorobanValue,
+  StellarService,
+  TxHandle,
+} from './StellarService';
+
+export type MockFailureKind =
+  | 'unfunded'
+  | 'insufficient-balance'
+  | 'destination-missing'
+  | 'sequence-mismatch'
+  | 'simulation-failed'
+  | 'unreachable'
+  | 'timeout';
+
+export interface MockOptions {
+  /** Simulated base latency in milliseconds. Defaults to config.mock.latencyMs. */
+  readonly latencyMs?: number;
+  /** Latency jitter in milliseconds. Defaults to config.mock.jitterMs. */
+  readonly jitterMs?: number;
+  /** Ledger close interval in seconds. Defaults to config.mock.ledgerIntervalSeconds. */
+  readonly ledgerIntervalSeconds?: number;
+  /** Starting balance for a newly funded account, in XLM. Defaults to 10000. */
+  readonly startingBalanceXlm?: string;
+  /** Injectable random source for deterministic tests. */
+  readonly random?: () => number;
+  /** Injectable timer source, used by ledger ticks. */
+  readonly setTimer?: (fn: () => void, ms: number) => number;
+  readonly clearTimer?: (id: number) => void;
+  /** Disable the ledger timer entirely (tests drive `tickLedger` manually). */
+  readonly manualLedger?: boolean;
+}
+
+class MutableTxHandle implements TxHandle {
+  hash: string | null = null;
+  state: TxState = 'idle';
+  readonly kind: 'fund' | 'payment' | 'deploy' | 'invoke';
+  private readonly listeners = new Set<(state: TxState) => void>();
+  private resolveResult: (state: TxState) => void = () => undefined;
+  readonly result: Promise<TxState>;
+
+  constructor(kind: 'fund' | 'payment' | 'deploy' | 'invoke') {
+    this.kind = kind;
+    this.result = new Promise<TxState>((resolve) => {
+      this.resolveResult = resolve;
+    });
+  }
+
+  onState(listener: (state: TxState) => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  setState(state: TxState): void {
+    this.state = state;
+    for (const listener of this.listeners) listener(state);
+    if (state === 'success' || state === 'failed' || state === 'timeout' || state === 'unknown') {
+      this.resolveResult(state);
+    }
+  }
+}
+
+const BASE32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+const HEX = '0123456789abcdef';
+
+/** Deterministic pseudo-address/hash generator, seeded per service instance. */
+class DeterministicGenerator {
+  private state: number;
+
+  constructor(seed: number) {
+    this.state = seed >>> 0 || 1;
+  }
+
+  next(): number {
+    // xorshift32
+    let x = this.state;
+    x ^= x << 13;
+    x ^= x >>> 17;
+    x ^= x << 5;
+    this.state = x >>> 0;
+    return this.state;
+  }
+
+  address(): string {
+    let out = 'G';
+    for (let i = 0; i < 55; i += 1) {
+      out += BASE32[this.next() % BASE32.length] ?? 'A';
+    }
+    return out;
+  }
+
+  hash(): string {
+    let out = '';
+    for (let i = 0; i < 64; i += 1) {
+      out += HEX[this.next() % HEX.length] ?? '0';
+    }
+    return out;
+  }
+
+  contractId(): string {
+    let out = 'C';
+    for (let i = 0; i < 55; i += 1) {
+      out += BASE32[this.next() % BASE32.length] ?? 'A';
+    }
+    return out;
+  }
+}
+
+function stroopsToXlm(stroops: bigint): string {
+  const whole = stroops / 10_000_000n;
+  const fraction = stroops % 10_000_000n;
+  if (fraction === 0n) return whole.toString();
+  return `${whole.toString()}.${fraction.toString().padStart(7, '0').replace(/0+$/, '')}`;
+}
+
+function xlmToStroops(xlm: string): bigint {
+  const trimmed = xlm.trim();
+  if (!/^\d+(\.\d{1,7})?$/.test(trimmed)) {
+    throw new Error(`invalid XLM amount: ${xlm}`);
+  }
+  const [wholePart = '0', fractionPart = ''] = trimmed.split('.');
+  const fraction = fractionPart.padEnd(7, '0');
+  return BigInt(wholePart) * 10_000_000n + BigInt(fraction || '0');
+}
+
+export class MockStellarService implements StellarService {
+  readonly networkPassphrase = 'Test SDF Network ; September 2015';
+
+  private readonly latencyMs: number;
+  private readonly jitterMs: number;
+  private readonly ledgerIntervalSeconds: number;
+  private readonly startingBalance: bigint;
+  private readonly random: () => number;
+  private readonly setTimer: (fn: () => void, ms: number) => number;
+  private readonly clearTimer: (id: number) => void;
+  private readonly manualLedger: boolean;
+
+  private readonly generator: DeterministicGenerator;
+  private address: string | null = null;
+  private secret: string | null = null;
+  private funded = false;
+  private balanceStroops = 0n;
+  private sequence = 0n;
+  private ledgerSequence = 1000;
+  private ledgerTimer: number | null = null;
+  private readonly ledgerListeners = new Set<(ledger: LedgerSnapshot) => void>();
+  private readonly contracts = new Map<string, DeployedContract>();
+  private readonly contractState = new Map<string, SorobanValue>();
+  private readonly failures: MockFailureKind[] = [];
+  private reachable = true;
+  private pendingTimers = new Set<number>();
+  private nextTimerId = 1;
+
+  constructor(options: MockOptions = {}) {
+    this.latencyMs = options.latencyMs ?? config.mock.latencyMs;
+    this.jitterMs = options.jitterMs ?? config.mock.jitterMs;
+    this.ledgerIntervalSeconds =
+      options.ledgerIntervalSeconds ?? config.mock.ledgerIntervalSeconds;
+    this.startingBalance = xlmToStroops(options.startingBalanceXlm ?? '10000');
+    this.random = options.random ?? Math.random;
+    this.manualLedger = options.manualLedger ?? false;
+    this.setTimer =
+      options.setTimer ??
+      ((fn, ms) => {
+        const id = this.nextTimerId++;
+        this.pendingTimers.add(id);
+        return Number(setTimeout(fn, ms));
+      });
+    this.clearTimer =
+      options.clearTimer ??
+      ((id) => {
+        this.pendingTimers.delete(id);
+        clearTimeout(id);
+      });
+    this.generator = new DeterministicGenerator(0x51e11a2);
+    if (!this.manualLedger) this.scheduleLedgerTick();
+  }
+
+  // ---- test hooks -------------------------------------------------------
+
+  /** Queue a failure for the next matching operation. */
+  failNext(kind: MockFailureKind): void {
+    this.failures.push(kind);
+  }
+
+  /** Force a network-reachable state (offline simulation). */
+  setReachable(reachable: boolean): void {
+    this.reachable = reachable;
+  }
+
+  /** Manually advance the simulated ledger. */
+  tickLedger(): LedgerSnapshot {
+    this.ledgerSequence += 1;
+    const snapshot: LedgerSnapshot = {
+      sequence: this.ledgerSequence,
+      closedAt: new Date().toISOString(),
+    };
+    for (const listener of this.ledgerListeners) listener(snapshot);
+    return snapshot;
+  }
+
+  /** Stop all timers. */
+  dispose(): void {
+    this.stopLedgerTimer();
+    for (const id of this.pendingTimers) clearTimeout(id);
+    this.pendingTimers.clear();
+  }
+
+  // ---- wallet -----------------------------------------------------------
+
+  hasWallet(): boolean {
+    return this.address !== null;
+  }
+
+  getAddress(): string {
+    if (!this.address) {
+      this.createWallet();
+    }
+    return this.address as string;
+  }
+
+  getSecret(): string {
+    if (!this.secret) {
+      this.createWallet();
+    }
+    return this.secret as string;
+  }
+
+  createWallet(): string {
+    if (this.address) return this.address;
+    this.address = this.generator.address();
+    this.secret = this.generator.address().replace(/^G/, 'S');
+    return this.address;
+  }
+
+  // ---- accounts ---------------------------------------------------------
+
+  async getAccount(): Promise<AccountSnapshot> {
+    await this.delay();
+    this.throwIfUnreachable();
+    if (!this.address) {
+      return { address: '', funded: false, balanceXlm: '0', sequence: null };
+    }
+    return {
+      address: this.address,
+      funded: this.funded,
+      balanceXlm: stroopsToXlm(this.balanceStroops),
+      sequence: this.funded ? this.sequence.toString() : null,
+    };
+  }
+
+  async ensureAccount(): Promise<boolean> {
+    const account = await this.getAccount();
+    return account.funded;
+  }
+
+  async fundWithFriendbot(): Promise<TxHandle> {
+    const handle = new MutableTxHandle('fund');
+    void this.runTx(handle, async () => {
+      if (this.takeFailure('unfunded')) {
+        throw new MockError('errors.fund.failed');
+      }
+      this.throwIfUnreachable();
+      if (!this.address) this.createWallet();
+      this.funded = true;
+      this.balanceStroops += this.startingBalance;
+      this.sequence = 1n;
+    });
+    return handle;
+  }
+
+  async getBalance(): Promise<string> {
+    await this.delay();
+    this.throwIfUnreachable();
+    return stroopsToXlm(this.balanceStroops);
+  }
+
+  async sendPayment(to: string, amountXlm: string): Promise<TxHandle> {
+    const handle = new MutableTxHandle('payment');
+    void this.runTx(handle, async () => {
+      if (!this.funded) throw new MockError('errors.account.unfunded');
+      const amount = xlmToStroops(amountXlm);
+      if (this.takeFailure('insufficient-balance') || amount <= 0n || amount > this.balanceStroops) {
+        throw new MockError('errors.payment.insufficient');
+      }
+      if (this.takeFailure('destination-missing') || !/^G[A-Z2-7]{55}$/.test(to)) {
+        throw new MockError('errors.payment.destination');
+      }
+      this.balanceStroops -= amount;
+      this.sequence += 1n;
+    });
+    return handle;
+  }
+
+  // ---- ledger -----------------------------------------------------------
+
+  async getLedger(): Promise<LedgerSnapshot> {
+    await this.delay();
+    this.throwIfUnreachable();
+    return {
+      sequence: this.ledgerSequence,
+      closedAt: new Date().toISOString(),
+    };
+  }
+
+  watchLedger(listener: (ledger: LedgerSnapshot) => void): () => void {
+    this.ledgerListeners.add(listener);
+    if (!this.manualLedger && this.ledgerTimer === null) {
+      this.scheduleLedgerTick();
+    }
+    return () => {
+      this.ledgerListeners.delete(listener);
+    };
+  }
+
+  // ---- contracts --------------------------------------------------------
+
+  async deployTemplate(
+    templateId: string,
+    wasmHash: string,
+    _wasmBase64: string,
+    args: readonly SorobanValue[],
+  ): Promise<TxHandle> {
+    const handle = new MutableTxHandle('deploy');
+    void this.runTx(handle, async () => {
+      if (!this.funded) throw new MockError('errors.account.unfunded');
+      this.throwIfUnreachable();
+      if (this.takeFailure('simulation-failed')) {
+        throw new MockError('errors.simulation.failed');
+      }
+      const contractId = this.generator.contractId();
+      this.contracts.set(contractId, {
+        contractId,
+        templateId,
+        wasmHash,
+        deployedAt: new Date().toISOString(),
+      });
+      const initial = args[0];
+      this.contractState.set(`${contractId}:value`, initial ?? { type: 'number', value: '0' });
+      this.sequence += 1n;
+      handle.hash = this.generator.hash();
+    });
+    return handle;
+  }
+
+  /** Contracts deployed by this wallet, in deployment order. */
+  getDeployedContracts(): readonly DeployedContract[] {
+    return [...this.contracts.values()];
+  }
+
+  async invoke(
+    contractId: string,
+    fn: string,
+    args: readonly SorobanValue[],
+  ): Promise<TxHandle> {
+    const handle = new MutableTxHandle('invoke');
+    void this.runTx(handle, async () => {
+      if (!this.funded) throw new MockError('errors.account.unfunded');
+      this.throwIfUnreachable();
+      const deployed = this.contracts.get(contractId);
+      if (!deployed) throw new MockError('errors.contract.not-found');
+      if (this.takeFailure('simulation-failed')) {
+        throw new MockError('errors.simulation.failed');
+      }
+      this.applyMockInvocation(contractId, deployed.templateId, fn, args);
+      this.sequence += 1n;
+      handle.hash = this.generator.hash();
+    });
+    return handle;
+  }
+
+  async preview(
+    _kind: 'payment' | 'deploy' | 'invoke',
+    _target: string,
+    _args: readonly SorobanValue[],
+  ): Promise<PreviewResult> {
+    await this.delay();
+    if (!this.reachable) {
+      return { feeStroops: null, ok: false, errorKey: 'errors.network.offline' };
+    }
+    if (this.takeFailure('simulation-failed')) {
+      return { feeStroops: null, ok: false, errorKey: 'errors.simulation.failed' };
+    }
+    return { feeStroops: '100', ok: true };
+  }
+
+  async readContract(
+    contractId: string,
+    fn: string,
+    _args?: readonly SorobanValue[],
+  ): Promise<ContractCallResult> {
+    await this.delay();
+    if (!this.reachable) {
+      return { ok: false, errorKey: 'errors.network.offline' };
+    }
+    const deployed = this.contracts.get(contractId);
+    if (!deployed) {
+      return { ok: false, errorKey: 'errors.contract.not-found' };
+    }
+    const stored = this.contractState.get(`${contractId}:value`);
+    const value: SorobanValue =
+      stored ?? { type: 'number', value: fn === 'get' ? '0' : '' };
+    return { ok: true, value };
+  }
+
+  async networkStatus(): Promise<NetworkStatus> {
+    if (!this.reachable) return { reachable: false, latencyMs: null };
+    return { reachable: true, latencyMs: this.latencyMs };
+  }
+
+  // ---- internals --------------------------------------------------------
+
+  private applyMockInvocation(
+    contractId: string,
+    templateId: string,
+    fn: string,
+    args: readonly SorobanValue[],
+  ): void {
+    const key = `${contractId}:value`;
+    const current = this.contractState.get(key);
+    const first = args[0];
+
+    if (templateId === 'counter') {
+      const step = fn === 'increment' ? Number((first?.value ?? '1').toString()) : 0;
+      const base = current?.type === 'number' ? Number(current.value) : 0;
+      if (fn === 'increment') {
+        this.contractState.set(key, { type: 'number', value: String(base + (Number.isFinite(step) ? step : 1)) });
+      } else if (fn === 'reset') {
+        this.contractState.set(key, { type: 'number', value: '0' });
+      }
+      return;
+    }
+    if (templateId === 'lock-door') {
+      if (fn === 'open' || fn === 'close') {
+        this.contractState.set(key, { type: 'bool', value: fn === 'open' });
+      }
+      return;
+    }
+    if (templateId === 'message-board') {
+      if (fn === 'set_message' && first) {
+        this.contractState.set(key, { type: 'string', value: String(first.value).slice(0, 64) });
+      }
+      return;
+    }
+    if (templateId === 'ballot') {
+      if (fn === 'vote' && first) {
+        const option = String(first.value);
+        const countsKey = `${contractId}:counts`;
+        const counts = this.contractState.get(countsKey);
+        const map = new Map<string, number>();
+        if (counts?.type === 'string') {
+          for (const part of counts.value.split(',')) {
+            const [name, count] = part.split('=');
+            if (name) map.set(name, Number(count ?? '0'));
+          }
+        }
+        map.set(option, (map.get(option) ?? 0) + 1);
+        const serialized = [...map.entries()].map(([k, v]) => `${k}=${v}`).join(',');
+        this.contractState.set(countsKey, { type: 'string', value: serialized });
+      }
+      return;
+    }
+  }
+
+  private async runTx(handle: MutableTxHandle, body: () => Promise<void>): Promise<void> {
+    try {
+      handle.setState('preparing');
+      await this.delay();
+      handle.setState('signing');
+      await this.delay();
+      if (this.takeFailure('sequence-mismatch')) {
+        throw new MockError('errors.tx.sequence');
+      }
+      if (this.takeFailure('timeout')) {
+        handle.hash = this.generator.hash();
+        handle.setState('submitted');
+        handle.setState('waiting');
+        await this.delay();
+        handle.setState('timeout');
+        return;
+      }
+      if (this.takeFailure('unreachable')) {
+        throw new MockError('errors.network.unreachable');
+      }
+      await body();
+      if (handle.hash === null) handle.hash = this.generator.hash();
+      handle.setState('submitted');
+      handle.setState('waiting');
+      await this.delay();
+      handle.setState('success');
+    } catch (error) {
+      if (error instanceof MockError) {
+        handle.setState('failed');
+      } else {
+        handle.setState('failed');
+      }
+    }
+  }
+
+  private takeFailure(kind: MockFailureKind): boolean {
+    const index = this.failures.indexOf(kind);
+    if (index === -1) return false;
+    this.failures.splice(index, 1);
+    return true;
+  }
+
+  private throwIfUnreachable(): void {
+    if (!this.reachable) throw new MockError('errors.network.offline');
+  }
+
+  private delay(): Promise<void> {
+    const jitter = (this.random() * 2 - 1) * this.jitterMs;
+    const ms = Math.max(0, this.latencyMs + jitter);
+    if (ms === 0) return Promise.resolve();
+    return new Promise((resolve) => {
+      const id = this.nextTimerId++;
+      this.pendingTimers.add(id);
+      setTimeout(() => {
+        this.pendingTimers.delete(id);
+        resolve();
+      }, ms);
+    });
+  }
+
+  private scheduleLedgerTick(): void {
+    if (this.manualLedger) return;
+    this.ledgerTimer = this.setTimer(() => {
+      this.ledgerTimer = null;
+      this.tickLedger();
+      this.scheduleLedgerTick();
+    }, this.ledgerIntervalSeconds * 1000);
+  }
+
+  private stopLedgerTimer(): void {
+    if (this.ledgerTimer !== null) {
+      this.clearTimer(this.ledgerTimer);
+      this.ledgerTimer = null;
+    }
+  }
+}
+
+class MockError extends Error {
+  readonly key: string;
+
+  constructor(key: string) {
+    super(key);
+    this.key = key;
+  }
+}

@@ -1,0 +1,36 @@
+# Local-only agent context and planning docs (per project instruction)
+/CLAUDE.md
+/docs/
+/.mcp.json
+
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+build/
+target/
+apps/web/dist/
+
+# Env and secrets
+.env
+.env.*
+!.env.example
+
+# Tooling caches
+.vite/
+.vitest/
+coverage/
+*.tsbuildinfo
+.eslintcache
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*:Zone.Identifier
+
+# Logs
+*.log
+npm-debug.log*
