@@ -12,6 +12,7 @@ dist/
 build/
 target/
 apps/web/dist/
+test_snapshots/
 
 # Env and secrets
 .env

@@ -20,7 +20,9 @@
     "lint:fix": "eslint . --fix",
     "test": "npm run test --workspace apps/web",
     "test:watch": "npm run test:watch --workspace apps/web",
-    "test:contracts": "cd contracts && cargo test"
+    "test:contracts": "cd contracts && cargo test",
+    "contracts:build": "cd contracts && stellar contract build --out-dir ../apps/web/public/contracts",
+    "contracts:verify": "node apps/web/scripts/verify-contracts.ts"
   },
   "devDependencies": {
     "@types/node": "26.6.12",

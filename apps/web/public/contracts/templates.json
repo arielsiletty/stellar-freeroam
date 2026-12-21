@@ -1,0 +1,370 @@
+{
+  "schemaVersion": 1,
+  "network": "testnet",
+  "templates": [
+    {
+      "id": "counter",
+      "name": "Counter",
+      "nameKey": "workshop.template.counter.name",
+      "descriptionKey": "workshop.template.counter.description",
+      "version": "1.0.0",
+      "wasmFile": "counter.wasm",
+      "wasmHash": "9cdbee764d04d42abeecbcc6c27be14ce15c142d22d08f901fea954419442ef5",
+      "wasmSize": 2472,
+      "sourceFile": "sources/counter.rs",
+      "schema": {
+        "fields": [
+          {
+            "name": "owner",
+            "type": "address",
+            "labelKey": "workshop.param.owner",
+            "required": true,
+            "defaultSource": "wallet",
+            "format": "stellar-address"
+          },
+          {
+            "name": "initial_value",
+            "type": "number",
+            "labelKey": "workshop.param.initialValue",
+            "required": true,
+            "min": "0",
+            "max": "1000000000000",
+            "default": "0"
+          },
+          {
+            "name": "step",
+            "type": "number",
+            "labelKey": "workshop.param.step",
+            "required": true,
+            "min": "1",
+            "max": "1000000000000",
+            "default": "1"
+          }
+        ]
+      },
+      "functions": [
+        {
+          "name": "increment",
+          "labelKey": "workshop.function.counter.increment",
+          "mutates": true,
+          "auth": "owner",
+          "args": [],
+          "returns": "number"
+        },
+        {
+          "name": "reset",
+          "labelKey": "workshop.function.counter.reset",
+          "mutates": true,
+          "auth": "owner",
+          "args": [],
+          "returns": "number"
+        },
+        {
+          "name": "get",
+          "labelKey": "workshop.function.counter.get",
+          "mutates": false,
+          "auth": "none",
+          "args": [],
+          "returns": "number"
+        }
+      ],
+      "invoke": {
+        "fn": "increment",
+        "args": []
+      },
+      "buildingModel": "counter-tower",
+      "learningCardId": "lm.deploy",
+      "invokeLearningCardId": "lm.invoke"
+    },
+    {
+      "id": "lock-door",
+      "name": "Lock Door",
+      "nameKey": "workshop.template.lockDoor.name",
+      "descriptionKey": "workshop.template.lockDoor.description",
+      "version": "1.0.0",
+      "wasmFile": "lock_door.wasm",
+      "wasmHash": "adf37aee6c5cee20409b7f5112c857b17f924b201d4eb8cf9fc40e20a87c178c",
+      "wasmSize": 1866,
+      "sourceFile": "sources/lock-door.rs",
+      "schema": {
+        "fields": [
+          {
+            "name": "owner",
+            "type": "address",
+            "labelKey": "workshop.param.owner",
+            "required": true,
+            "defaultSource": "wallet",
+            "format": "stellar-address"
+          },
+          {
+            "name": "door_name",
+            "type": "string",
+            "labelKey": "workshop.param.doorName",
+            "required": true,
+            "minLength": 1,
+            "maxLength": 64,
+            "lengthUnit": "utf8-bytes",
+            "default": "Kota Gate"
+          }
+        ]
+      },
+      "functions": [
+        {
+          "name": "open",
+          "labelKey": "workshop.function.lockDoor.open",
+          "mutates": true,
+          "auth": "owner",
+          "args": [],
+          "returns": "bool"
+        },
+        {
+          "name": "close",
+          "labelKey": "workshop.function.lockDoor.close",
+          "mutates": true,
+          "auth": "owner",
+          "args": [],
+          "returns": "bool"
+        },
+        {
+          "name": "is_open",
+          "labelKey": "workshop.function.lockDoor.isOpen",
+          "mutates": false,
+          "auth": "none",
+          "args": [],
+          "returns": "bool"
+        },
+        {
+          "name": "get_door_name",
+          "labelKey": "workshop.function.lockDoor.getDoorName",
+          "mutates": false,
+          "auth": "none",
+          "args": [],
+          "returns": "string"
+        }
+      ],
+      "invoke": {
+        "fn": "open",
+        "args": []
+      },
+      "buildingModel": "lock-door-gate",
+      "learningCardId": "lm.deploy",
+      "invokeLearningCardId": "lm.invoke"
+    },
+    {
+      "id": "message-board",
+      "name": "Message Board",
+      "nameKey": "workshop.template.messageBoard.name",
+      "descriptionKey": "workshop.template.messageBoard.description",
+      "version": "1.0.0",
+      "wasmFile": "message_board.wasm",
+      "wasmHash": "eca2810741b82feab2ef9e90449e7d1b377089a50fb2346240a78eaaae3e21e7",
+      "wasmSize": 1448,
+      "sourceFile": "sources/message-board.rs",
+      "schema": {
+        "fields": [
+          {
+            "name": "owner",
+            "type": "address",
+            "labelKey": "workshop.param.owner",
+            "required": true,
+            "defaultSource": "wallet",
+            "format": "stellar-address"
+          },
+          {
+            "name": "message",
+            "type": "string",
+            "labelKey": "workshop.param.initialMessage",
+            "required": true,
+            "minLength": 0,
+            "maxLength": 64,
+            "lengthUnit": "utf8-bytes",
+            "default": "Hello, testnet!"
+          }
+        ]
+      },
+      "functions": [
+        {
+          "name": "set_message",
+          "labelKey": "workshop.function.messageBoard.setMessage",
+          "mutates": true,
+          "auth": "owner",
+          "args": [
+            {
+              "name": "message",
+              "type": "string",
+              "labelKey": "workshop.param.message",
+              "required": true,
+              "minLength": 0,
+              "maxLength": 64,
+              "lengthUnit": "utf8-bytes",
+              "default": "Hello, testnet!"
+            }
+          ],
+          "returns": "string"
+        },
+        {
+          "name": "get_message",
+          "labelKey": "workshop.function.messageBoard.getMessage",
+          "mutates": false,
+          "auth": "none",
+          "args": [],
+          "returns": "string"
+        }
+      ],
+      "invoke": {
+        "fn": "set_message",
+        "args": [
+          {
+            "name": "message",
+            "type": "string",
+            "default": "Hello, testnet!"
+          }
+        ]
+      },
+      "buildingModel": "message-board",
+      "learningCardId": "lm.deploy",
+      "invokeLearningCardId": "lm.invoke"
+    },
+    {
+      "id": "ballot",
+      "name": "Ballot",
+      "nameKey": "workshop.template.ballot.name",
+      "descriptionKey": "workshop.template.ballot.description",
+      "version": "1.0.0",
+      "wasmFile": "ballot.wasm",
+      "wasmHash": "c96f596cf59cc8edb042134aeccfc29e48953814bc10f7d0bc660af8e1b71dc2",
+      "wasmSize": 3401,
+      "sourceFile": "sources/ballot.rs",
+      "schema": {
+        "fields": [
+          {
+            "name": "question",
+            "type": "string",
+            "labelKey": "workshop.param.question",
+            "required": true,
+            "minLength": 1,
+            "maxLength": 64,
+            "lengthUnit": "utf8-bytes",
+            "default": "Which colour?"
+          },
+          {
+            "name": "option_a",
+            "type": "string",
+            "labelKey": "workshop.param.optionA",
+            "required": true,
+            "minLength": 1,
+            "maxLength": 64,
+            "lengthUnit": "utf8-bytes",
+            "default": "Blue"
+          },
+          {
+            "name": "option_b",
+            "type": "string",
+            "labelKey": "workshop.param.optionB",
+            "required": true,
+            "minLength": 1,
+            "maxLength": 64,
+            "lengthUnit": "utf8-bytes",
+            "default": "Green"
+          }
+        ]
+      },
+      "functions": [
+        {
+          "name": "vote",
+          "labelKey": "workshop.function.ballot.vote",
+          "mutates": true,
+          "auth": "voter",
+          "args": [
+            {
+              "name": "voter",
+              "type": "address",
+              "labelKey": "workshop.param.voter",
+              "required": true,
+              "defaultSource": "wallet",
+              "format": "stellar-address"
+            },
+            {
+              "name": "option",
+              "type": "number",
+              "labelKey": "workshop.param.option",
+              "required": true,
+              "min": "1",
+              "max": "2",
+              "default": "1"
+            }
+          ],
+          "returns": "number"
+        },
+        {
+          "name": "get_counts",
+          "labelKey": "workshop.function.ballot.getCounts",
+          "mutates": false,
+          "auth": "none",
+          "args": [],
+          "returns": "vote_counts"
+        },
+        {
+          "name": "get_count",
+          "labelKey": "workshop.function.ballot.getCount",
+          "mutates": false,
+          "auth": "none",
+          "args": [
+            {
+              "name": "option",
+              "type": "number",
+              "labelKey": "workshop.param.option",
+              "required": true,
+              "min": "1",
+              "max": "2",
+              "default": "1"
+            }
+          ],
+          "returns": "number"
+        },
+        {
+          "name": "get_question",
+          "labelKey": "workshop.function.ballot.getQuestion",
+          "mutates": false,
+          "auth": "none",
+          "args": [],
+          "returns": "string"
+        },
+        {
+          "name": "get_option_a",
+          "labelKey": "workshop.function.ballot.getOptionA",
+          "mutates": false,
+          "auth": "none",
+          "args": [],
+          "returns": "string"
+        },
+        {
+          "name": "get_option_b",
+          "labelKey": "workshop.function.ballot.getOptionB",
+          "mutates": false,
+          "auth": "none",
+          "args": [],
+          "returns": "string"
+        }
+      ],
+      "invoke": {
+        "fn": "vote",
+        "args": [
+          {
+            "name": "voter",
+            "type": "address",
+            "defaultSource": "wallet"
+          },
+          {
+            "name": "option",
+            "type": "number",
+            "default": "1"
+          }
+        ]
+      },
+      "buildingModel": "ballot-tubes",
+      "learningCardId": "lm.deploy",
+      "invokeLearningCardId": "lm.invoke"
+    }
+  ]
+}
