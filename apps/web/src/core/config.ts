@@ -115,6 +115,26 @@ export interface RenderConfig {
   readonly ambientIntensity: number;
   readonly fovDeg: number;
   readonly maxLights: number;
+  /** Normalised sun direction pointing from the scene toward the sun. */
+  readonly sunDirX: number;
+  readonly sunDirY: number;
+  readonly sunDirZ: number;
+  /** Distance of the directional light from its shadow focus point (m). */
+  readonly sunDistance: number;
+  /** Shadow map depth bias. */
+  readonly shadowBias: number;
+  /** Shadow map normal bias (m). */
+  readonly shadowNormalBias: number;
+  /** Extra shadow orthographic padding beyond the focus distance (m). */
+  readonly shadowCameraPadding: number;
+  /** Radius of the sky dome mesh in metres (must stay below the far plane). */
+  readonly skyDomeRadius: number;
+  readonly skyDomeSegments: number;
+  readonly skyDomeRings: number;
+  /** Exponent shaping the vertical sky gradient (larger = faster transition). */
+  readonly skyGradientPower: number;
+  /** Exposure used when tone mapping is enabled. */
+  readonly toneMappingExposure: number;
 }
 
 export interface AdaptiveResolutionConfig {
@@ -199,6 +219,159 @@ export interface WorldConfig {
   readonly districtCount: number;
 }
 
+export interface PhysicsConfig {
+  /** Half thickness of the ground slab collider in metres. */
+  readonly groundHalfThickness: number;
+  readonly groundFriction: number;
+  readonly blockFriction: number;
+  readonly propFriction: number;
+  /** Minimum free width the character controller may auto-step over (m). */
+  readonly stepMinWidth: number;
+  /** Slope angle above which the capsule slides instead of walking (rad). */
+  readonly slopeSlideMinRad: number;
+  /** Contact offset applied to the character controller (m). */
+  readonly controllerOffset: number;
+}
+
+/**
+ * Greybox city layout and procedural prop tuning (WP01). Every value is a policy
+ * decision recorded in ADR-0013; the layout is a placeholder for WP07 districts.
+ */
+export interface GreyboxConfig {
+  /** Deterministic seed string mixed into every hash. */
+  readonly seed: string;
+  /** Distance from a chunk centre to a sub-cell centre (m). */
+  readonly cellCentreOffset: number;
+  /** Maximum random offset of a building from its cell centre (m). */
+  readonly buildingJitter: number;
+  readonly minBuildingsPerChunk: number;
+  readonly maxBuildingsPerChunk: number;
+  readonly minBuildingWidth: number;
+  readonly maxBuildingWidth: number;
+  readonly minBuildingDepth: number;
+  readonly maxBuildingDepth: number;
+  readonly minBuildingHeight: number;
+  readonly maxBuildingHeight: number;
+  /** Fraction of height range removed at the city edge (downtown skew). */
+  readonly heightCenterBias: number;
+  readonly roofOverhang: number;
+  readonly roofThickness: number;
+  readonly rooftopUnitChance: number;
+  readonly rooftopUnitWidth: number;
+  readonly rooftopUnitHeight: number;
+  readonly rooftopUnitDepth: number;
+  readonly rooftopAccentChance: number;
+  readonly rooftopAccentWidth: number;
+  readonly rooftopAccentHeight: number;
+  readonly rooftopAccentDepth: number;
+  /** Half-size of the building-free square around the spawn plaza (m). */
+  readonly plazaClearHalf: number;
+  /** Half-size of the building-free square around a district tile (m). */
+  readonly districtClearHalf: number;
+  readonly districtTileSize: number;
+  readonly districtTileThickness: number;
+  readonly districtBeaconWidth: number;
+  readonly districtBeaconHeight: number;
+  readonly districtBeaconDepth: number;
+  readonly districtBeaconCapWidth: number;
+  readonly districtBeaconCapHeight: number;
+  /** Offset of the four corner district centres from the city centre (m). */
+  readonly districtCornerOffset: number;
+  /** X/Z offset of the Ledger Tower district centre from spawn (m). */
+  readonly ledgerOffsetX: number;
+  readonly ledgerOffsetZ: number;
+  readonly ledgerTowerBaseWidth: number;
+  readonly ledgerTowerBaseDepth: number;
+  readonly ledgerTowerBaseHeight: number;
+  readonly ledgerTowerMidWidth: number;
+  readonly ledgerTowerMidHeight: number;
+  readonly ledgerTowerSpireWidth: number;
+  readonly ledgerTowerSpireHeight: number;
+  readonly ledgerTowerCapWidth: number;
+  readonly ledgerTowerCapHeight: number;
+  /** Half width of the road strips laid on chunk seams (m). */
+  readonly roadHalfWidth: number;
+  readonly roadThickness: number;
+  readonly treeChance: number;
+  readonly treeJitter: number;
+  readonly treeMinScale: number;
+  readonly treeMaxScale: number;
+  /** Per-instance leaf tint range (multiplier applied to the leaf colour). */
+  readonly treeTintMin: number;
+  readonly treeTintMax: number;
+  readonly treeSides: number;
+  readonly treeTrunkHeight: number;
+  readonly treeTrunkRadiusBottom: number;
+  readonly treeTrunkRadiusTop: number;
+  readonly treeCanopyTiers: number;
+  readonly treeCanopyHeight: number;
+  readonly treeCanopyRadius: number;
+  readonly treeCanopyTierScale: number;
+  readonly treeCanopyTierRise: number;
+  readonly treeCanopyTopHeightScale: number;
+  readonly lampPoleHeight: number;
+  readonly lampPoleWidth: number;
+  readonly lampArmLength: number;
+  readonly lampArmThickness: number;
+  readonly lampHeadSize: number;
+  readonly benchWidth: number;
+  readonly benchDepth: number;
+  readonly benchSeatHeight: number;
+  readonly benchSeatThickness: number;
+  readonly benchBackHeight: number;
+  readonly benchBackThickness: number;
+  readonly benchLegWidth: number;
+  readonly benchOffset: number;
+  /** Fence segment length along one plaza side (m). */
+  readonly fenceLength: number;
+  readonly fenceHeight: number;
+  readonly fencePostWidth: number;
+  readonly fencePostCount: number;
+  readonly fenceRailThickness: number;
+  readonly fenceRailLow: number;
+  readonly fenceRailHigh: number;
+  /** Half-width of the gap left in the middle of each fenced plaza side (m). */
+  readonly fenceOpeningHalf: number;
+  /** Placeholder overview camera used until WP02 provides the player camera. */
+  readonly previewCameraX: number;
+  readonly previewCameraY: number;
+  readonly previewCameraZ: number;
+  readonly previewTargetX: number;
+  readonly previewTargetY: number;
+  readonly previewTargetZ: number;
+}
+
+export interface StatsConfig {
+  /** Rolling frame-time samples retained for p95 queries. */
+  readonly frameSamples: number;
+}
+
+/** District zone keys (mirrors `DistrictAccentKey` in `world/palette.ts`). */
+export type DistrictKey =
+  | 'wallet'
+  | 'friendbot'
+  | 'ledger'
+  | 'post'
+  | 'workshop'
+  | 'observatory'
+  | 'soroswap';
+
+/** One greybox district anchor: accent tile, optional beacon, lock flag. */
+export interface DistrictAnchorConfig {
+  readonly key: DistrictKey;
+  readonly x: number;
+  readonly z: number;
+  /** Draw an accent beacon column on the tile (skipped on the spawn plaza and tower). */
+  readonly beacon: boolean;
+  /** Locked districts show a beacon but no access yet (Soroswap gate). */
+  readonly locked: boolean;
+}
+
+/** Greybox district placement for Kota Pertama (WP01 placeholder for WP07). */
+export interface DistrictsConfig {
+  readonly anchors: readonly DistrictAnchorConfig[];
+}
+
 export interface UiConfig {
   /** Screen transition duration in milliseconds. */
   readonly transitionMs: number;
@@ -221,6 +394,10 @@ export interface Config {
   readonly mock: MockConfig;
   readonly budgets: PerformanceBudgets;
   readonly world: WorldConfig;
+  readonly physics: PhysicsConfig;
+  readonly greybox: GreyboxConfig;
+  readonly districts: DistrictsConfig;
+  readonly stats: StatsConfig;
   readonly ui: UiConfig;
 }
 
@@ -296,6 +473,18 @@ export const config: Config = {
     ambientIntensity: 0.25, // policy
     fovDeg: 60, // PRD (matches camera base)
     maxLights: 2, // policy: one sun + one hemisphere
+    sunDirX: -0.42, // policy: warm dusk sun from the west
+    sunDirY: 0.72, // policy
+    sunDirZ: 0.55, // policy
+    sunDistance: 120, // policy: light distance from shadow focus
+    shadowBias: -0.0006, // policy
+    shadowNormalBias: 0.03, // policy
+    shadowCameraPadding: 2, // policy
+    skyDomeRadius: 280, // policy: inside the 300 m far plane
+    skyDomeSegments: 24, // policy
+    skyDomeRings: 12, // policy
+    skyGradientPower: 0.7, // policy
+    toneMappingExposure: 1.0, // policy
   },
   adaptive: {
     slowFrameMs: 20, // PRD rule 6
@@ -343,6 +532,119 @@ export const config: Config = {
     spawnY: 1.0, // policy
     spawnZ: 0, // policy
     districtCount: 6, // PRD
+  },
+  physics: {
+    groundHalfThickness: 1.0, // policy: thick slab avoids tunnelling
+    groundFriction: 0.9, // policy
+    blockFriction: 0.7, // policy
+    propFriction: 0.7, // policy
+    stepMinWidth: 0.2, // policy
+    slopeSlideMinRad: 45 * DEG2RAD, // matches movement.maxSlopeRad
+    controllerOffset: 0.01, // policy: same as movement.skinWidth
+  },
+  greybox: {
+    seed: 'kota-pertama', // policy
+    cellCentreOffset: 11, // derived: (chunkSize - 2 * roadHalfWidth) / 4
+    buildingJitter: 1.5, // policy
+    minBuildingsPerChunk: 1, // policy
+    maxBuildingsPerChunk: 4, // policy: one per sub-cell
+    minBuildingWidth: 8, // policy
+    maxBuildingWidth: 16, // policy
+    minBuildingDepth: 8, // policy
+    maxBuildingDepth: 16, // policy
+    minBuildingHeight: 5, // policy
+    maxBuildingHeight: 22, // policy
+    heightCenterBias: 0.6, // policy: taller near city centre
+    roofOverhang: 0.35, // policy
+    roofThickness: 0.35, // policy
+    rooftopUnitChance: 0.45, // policy
+    rooftopUnitWidth: 3.2, // policy
+    rooftopUnitHeight: 1.4, // policy
+    rooftopUnitDepth: 2.2, // policy
+    rooftopAccentChance: 0.35, // policy
+    rooftopAccentWidth: 1.8, // policy
+    rooftopAccentHeight: 0.5, // policy
+    rooftopAccentDepth: 0.5, // policy
+    plazaClearHalf: 16, // policy: plaza tile (11) + breathing room
+    districtClearHalf: 13, // derived: districtTileSize / 2 + 2
+    districtTileSize: 22, // policy: one sub-cell
+    districtTileThickness: 0.06, // policy
+    districtBeaconWidth: 2.4, // policy
+    districtBeaconHeight: 8, // policy
+    districtBeaconDepth: 2.4, // policy
+    districtBeaconCapWidth: 2.8, // policy
+    districtBeaconCapHeight: 0.5, // policy
+    districtCornerOffset: 86, // policy: sub-cell centre of corner chunk
+    ledgerOffsetX: 0, // policy: north of the spawn plaza
+    ledgerOffsetZ: -36, // policy: sub-cell centre of the chunk north of spawn
+    ledgerTowerBaseWidth: 16, // policy
+    ledgerTowerBaseDepth: 16, // policy
+    ledgerTowerBaseHeight: 26, // policy
+    ledgerTowerMidWidth: 11, // policy
+    ledgerTowerMidHeight: 13, // policy
+    ledgerTowerSpireWidth: 6, // policy
+    ledgerTowerSpireHeight: 9, // policy
+    ledgerTowerCapWidth: 6, // policy
+    ledgerTowerCapHeight: 0.6, // policy
+    roadHalfWidth: 3, // policy: 6 m streets on chunk seams
+    roadThickness: 0.02, // policy
+    treeChance: 0.55, // policy
+    treeJitter: 5, // policy
+    treeMinScale: 0.8, // policy
+    treeMaxScale: 1.35, // policy
+    treeTintMin: 0.82, // policy
+    treeTintMax: 1.12, // policy
+    treeSides: 7, // policy: keeps trees in the 80–150 tri band
+    treeTrunkHeight: 1.6, // policy
+    treeTrunkRadiusBottom: 0.24, // policy
+    treeTrunkRadiusTop: 0.16, // policy
+    treeCanopyTiers: 3, // policy
+    treeCanopyHeight: 1.9, // policy
+    treeCanopyRadius: 1.5, // policy
+    treeCanopyTierScale: 0.72, // policy
+    treeCanopyTierRise: 1.1, // policy
+    treeCanopyTopHeightScale: 1.15, // policy
+    lampPoleHeight: 4.6, // policy
+    lampPoleWidth: 0.22, // policy
+    lampArmLength: 1.0, // policy
+    lampArmThickness: 0.14, // policy
+    lampHeadSize: 0.5, // policy
+    benchWidth: 1.8, // policy
+    benchDepth: 0.55, // policy
+    benchSeatHeight: 0.45, // policy
+    benchSeatThickness: 0.12, // policy
+    benchBackHeight: 0.55, // policy
+    benchBackThickness: 0.1, // policy
+    benchLegWidth: 0.12, // policy
+    benchOffset: 8, // policy: distance from plaza / district centre
+    fenceLength: 8, // derived: districtTileSize / 2 - fenceOpeningHalf
+    fenceHeight: 1.0, // policy
+    fencePostWidth: 0.16, // policy
+    fencePostCount: 4, // policy
+    fenceRailThickness: 0.08, // policy
+    fenceRailLow: 0.45, // policy
+    fenceRailHigh: 0.85, // policy
+    fenceOpeningHalf: 3, // policy
+    previewCameraX: 64, // policy
+    previewCameraY: 44, // policy
+    previewCameraZ: 88, // policy
+    previewTargetX: 0, // policy
+    previewTargetY: 8, // policy
+    previewTargetZ: -12, // policy
+  },
+  districts: {
+    anchors: [
+      { key: 'friendbot', x: 0, z: 0, beacon: false, locked: false }, // spawn plaza
+      { key: 'ledger', x: 0, z: -36, beacon: false, locked: false }, // Ledger Tower lot
+      { key: 'wallet', x: -86, z: 86, beacon: true, locked: false }, // corner SW
+      { key: 'post', x: 86, z: 86, beacon: true, locked: false }, // corner SE
+      { key: 'workshop', x: 86, z: -86, beacon: true, locked: false }, // corner NE
+      { key: 'observatory', x: -86, z: -86, beacon: true, locked: false }, // corner NW
+      { key: 'soroswap', x: 0, z: 86, beacon: true, locked: true }, // locked gate, south road
+    ],
+  },
+  stats: {
+    frameSamples: 300, // policy: ~5 s of frames at 60 FPS
   },
   ui: {
     transitionMs: 180, // PRD (150–200 ms)
