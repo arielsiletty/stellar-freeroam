@@ -1,0 +1,73 @@
+/* Design tokens: one font, flat dusk palette, rounded corners, high-contrast override. */
+.ui-root {
+  /* Injected by UiRoot from core config; fallbacks keep tokens valid in isolation. */
+  --ui-transition-ms: 180ms;
+  --ui-base-font: 16px;
+  --ui-text-scale: 1;
+
+  --ui-font: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --ui-radius-sm: 8px;
+  --ui-radius-md: 14px;
+  --ui-radius-lg: 22px;
+
+  --ui-ink: #111827;
+  --ui-panel: rgba(18, 26, 42, 0.92);
+  --ui-panel-solid: #121a2a;
+  --ui-panel-raised: rgba(31, 43, 66, 0.96);
+  --ui-border: #3b4c6b;
+  --ui-border-strong: #6d84ad;
+  --ui-text: #f4f1e6;
+  --ui-text-muted: #b9c4d8;
+  --ui-accent: #f2c14e;
+  --ui-accent-ink: #1c1505;
+  --ui-secondary: #2f6f8f;
+  --ui-secondary-ink: #f4fbff;
+  --ui-success: #56c596;
+  --ui-warn: #f0a94c;
+  --ui-danger: #e0605a;
+  --ui-focus: #ffe38a;
+  --ui-shadow: 0 12px 28px rgba(4, 9, 18, 0.42);
+
+  --district-wallet: #3fb7a0;
+  --district-friendbot: #3b9eff;
+  --district-ledger: #f2c14e;
+  --district-post: #e0605a;
+  --district-workshop: #f08a2e;
+  --district-observatory: #8d6fe0;
+  --district-soroswap: #d94f9a;
+
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  font-family: var(--ui-font);
+  font-size: calc(var(--ui-base-font) * var(--ui-text-scale));
+  line-height: 1.45;
+  color: var(--ui-text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.ui-root *,
+.ui-root *::before,
+.ui-root *::after {
+  box-sizing: border-box;
+}
+
+.ui-root.high-contrast {
+  --ui-panel: #000000;
+  --ui-panel-solid: #000000;
+  --ui-panel-raised: #0a0a0a;
+  --ui-border: #ffffff;
+  --ui-border-strong: #ffffff;
+  --ui-text: #ffffff;
+  --ui-text-muted: #f2f2f2;
+  --ui-accent: #ffd84d;
+  --ui-accent-ink: #000000;
+  --ui-secondary: #66d9ff;
+  --ui-secondary-ink: #000000;
+  --ui-focus: #ffffff;
+  --ui-success: #7dffb2;
+  --ui-warn: #ffd166;
+  --ui-danger: #ff9c96;
+}

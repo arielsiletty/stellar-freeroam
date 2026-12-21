@@ -1,0 +1,318 @@
+.ui-root .button,
+.ui-root .chip,
+.ui-root .icon-button,
+.ui-root .text-button,
+.ui-root .key-button,
+.ui-root .hold-button,
+.ui-root .map-marker,
+.ui-root .map-list__item {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.ui-root .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 2.5em;
+  padding: 0.55em 1.1em;
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-md);
+  font-weight: 650;
+  text-decoration: none;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+
+.ui-root .button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.ui-root .button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.ui-root .button--primary {
+  background: var(--ui-accent);
+  color: var(--ui-accent-ink);
+  border-color: var(--ui-accent);
+}
+
+.ui-root .button--secondary {
+  background: var(--ui-panel-raised);
+  color: var(--ui-text);
+  border-color: var(--ui-border-strong);
+}
+
+.ui-root .button--ghost {
+  background: transparent;
+  color: var(--ui-text);
+  border-color: var(--ui-border);
+}
+
+.ui-root .button--danger {
+  background: var(--ui-danger);
+  color: #1b0705;
+  border-color: var(--ui-danger);
+}
+
+.ui-root .button--large {
+  padding: 0.7em 1.35em;
+  font-size: 1.05rem;
+}
+
+.ui-root .button--small {
+  min-height: 2.1em;
+  padding: 0.35em 0.75em;
+  font-size: 0.86rem;
+  border-radius: var(--ui-radius-sm);
+}
+
+.ui-root .button-icon {
+  width: 1.05em;
+  height: 1.05em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ui-root .icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.2em;
+  height: 2.2em;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  text-decoration: none;
+}
+
+.ui-root .icon-button:hover {
+  background: var(--ui-panel-raised);
+}
+
+.ui-root .text-button {
+  padding: 2px 4px;
+  background: none;
+  border: none;
+  color: var(--ui-accent);
+  text-decoration: underline;
+  font-size: 0.86rem;
+}
+
+.ui-root .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 2.1em;
+  padding: 0.3em 0.8em;
+  background: var(--ui-panel-raised);
+  border: 1px solid var(--ui-border);
+  border-radius: 999px;
+  font-size: 0.88rem;
+}
+
+.ui-root .chip.is-active {
+  background: var(--ui-accent);
+  color: var(--ui-accent-ink);
+  border-color: var(--ui-accent);
+  font-weight: 700;
+}
+
+.ui-root .keycap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.8em;
+  padding: 0.12em 0.45em;
+  background: var(--ui-panel-raised);
+  border: 1px solid var(--ui-border-strong);
+  border-bottom-width: 3px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.ui-root .field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 14px;
+  border: none;
+  padding: 0;
+}
+
+.ui-root .field__label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.ui-root .field__hint {
+  color: var(--ui-text-muted);
+  font-size: 0.8rem;
+}
+
+.ui-root .field__value {
+  color: var(--ui-text-muted);
+  font-weight: 500;
+}
+
+.ui-root .text-input,
+.ui-root .select-input {
+  width: 100%;
+  min-height: 2.6em;
+  padding: 0.5em 0.7em;
+  background: #0d1422;
+  color: var(--ui-text);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-sm);
+  font: inherit;
+}
+
+.ui-root.high-contrast .text-input,
+.ui-root.high-contrast .select-input {
+  background: #000000;
+  color: #ffffff;
+  border-color: #ffffff;
+}
+
+.ui-root .check-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  font-size: 0.92rem;
+}
+
+.ui-root .check-field input {
+  width: 1.15em;
+  height: 1.15em;
+  accent-color: var(--ui-accent);
+}
+
+.ui-root input[type='range'] {
+  width: 100%;
+  accent-color: var(--ui-accent);
+}
+
+.ui-root .segmented,
+.ui-root .chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ui-root .hold-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 2.6em;
+  padding: 0.35em 0.95em 0.35em 0.45em;
+  background: var(--ui-accent);
+  color: var(--ui-accent-ink);
+  border: 1px solid var(--ui-accent);
+  border-radius: 999px;
+  font-weight: 700;
+  touch-action: none;
+  user-select: none;
+}
+
+.ui-root .hold-button.is-holding {
+  background: #ffd978;
+}
+
+.ui-root .hold-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.ui-root .progress-ring {
+  width: 2.2em;
+  height: 2.2em;
+  flex: none;
+}
+
+.ui-root .progress-ring--small {
+  width: 1.6em;
+  height: 1.6em;
+}
+
+.ui-root .progress-ring__track {
+  fill: rgba(0, 0, 0, 0.18);
+  stroke: rgba(0, 0, 0, 0.2);
+  stroke-width: 4;
+}
+
+.ui-root .progress-ring__value {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 4;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: 24px 24px;
+}
+
+.ui-root .progress-ring__track,
+.ui-root .progress-ring__value {
+  vector-effect: non-scaling-stroke;
+}
+
+.ui-root .chip-row {
+  margin-top: 8px;
+}
+
+.ui-root .hash-row {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: #0d1422;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+}
+
+.ui-root .hash-row__label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--ui-text-muted);
+  font-size: 0.78rem;
+}
+
+.ui-root .hash-row__value {
+  display: block;
+}
+
+.ui-root .copy-feedback {
+  color: var(--ui-success);
+  font-size: 0.8rem;
+}
+
+.ui-root .star-mark {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  fill: var(--ui-accent);
+}
+
+.ui-root .star-mark--small {
+  width: 28px;
+  height: 28px;
+}
+
+.ui-root .district-icon {
+  width: 1.25em;
+  height: 1.25em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

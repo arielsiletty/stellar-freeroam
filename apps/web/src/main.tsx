@@ -1,15 +1,27 @@
 import { render } from 'preact';
 import { signal } from '@preact/signals';
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { GameLoop } from '@core/loop';
+import { I18n } from '@core/i18n';
 import { store } from '@core/store';
 import { PlayerRig } from '@player/rig';
 import { GameWorld, resolveQualityTier, type WorldStats } from '@world/scene';
+import {
+  UiRoot,
+  createUiController,
+  loadUiContent,
+  type StorageLike,
+  type UiCatalogs,
+  type UiController,
+} from '@ui/index';
+import '@ui/styles/index.css';
 
 declare global {
   interface Window {
     /** Debug handle for perf probes / screenshot scripts. Read-only. */
     __stellarWorld?: { getStats(): WorldStats };
+    /** Debug handle for UI probes and screenshot scripts. */
+    __stellarUi?: { controller: UiController };
   }
 }
 
@@ -89,11 +101,60 @@ function StellarCanvas(): preact.JSX.Element {
   return <canvas ref={canvasRef} />;
 }
 
+interface UiState {
+  readonly controller: UiController;
+  readonly i18n: I18n;
+  readonly catalogs: UiCatalogs;
+}
+
+/**
+ * Loads content asynchronously and mounts the Preact UI shell once content is
+ * ready. While loading, only the 3D canvas and FPS overlay are shown.
+ */
+function UiLayer(): preact.JSX.Element | null {
+  const [state, setState] = useState<UiState | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    let active: UiController | null = null;
+    void loadUiContent('/content').then(({ bundles, catalogs }) => {
+      if (cancelled) return;
+      let storage: StorageLike | null = null;
+      try {
+        storage = window.localStorage;
+      } catch {
+        storage = null;
+      }
+      const i18n = new I18n(bundles, store.settings.value.locale);
+      const controller = createUiController({
+        i18n,
+        catalogs,
+        storage,
+        onTitleAttract: (attract) => {
+          document.documentElement.dataset['titleAttract'] = attract ? 'on' : 'off';
+        },
+      });
+      active = controller;
+      window.__stellarUi = { controller };
+      setState({ controller, i18n, catalogs });
+    });
+    return () => {
+      cancelled = true;
+      active?.dispose();
+      delete window.__stellarUi;
+    };
+  }, []);
+
+  if (state === null) return null;
+  return <UiRoot controller={state.controller} i18n={state.i18n} catalogs={state.catalogs} />;
+}
+
 function App(): preact.JSX.Element {
   return (
     <>
       <StellarCanvas />
       <FpsOverlay />
+      <UiLayer />
     </>
   );
 }
