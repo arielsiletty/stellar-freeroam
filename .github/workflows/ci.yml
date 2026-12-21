@@ -3,8 +3,7 @@ name: CI
 on:
   push:
     branches:
-      - main
-      - 'wp*'
+      - '**'
   pull_request:
     branches:
       - main
@@ -33,3 +32,28 @@ jobs:
         run: npm run test
       - name: Build
         run: npm run build
+
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: '1.100.1'
+          targets: wasm32v1-none
+      - name: Cache Rust builds
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: contracts -> target
+      - name: Install Stellar CLI
+        run: cargo install --locked stellar-cli --version 30.1.0
+      - name: Test contracts
+        working-directory: contracts
+        run: cargo test --locked
+      - name: Build contracts
+        working-directory: contracts
+        run: stellar contract build --out-dir ../apps/web/public/contracts
+      - name: Verify WASM hashes against templates.json
+        run: node apps/web/scripts/verify-contracts.ts
