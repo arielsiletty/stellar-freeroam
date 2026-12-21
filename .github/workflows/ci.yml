@@ -26,6 +26,8 @@ jobs:
         run: npm ci
       - name: Typecheck
         run: npm run typecheck
+      - name: Lint content
+        run: npm run content:lint
       - name: Lint
         run: npm run lint
       - name: Test

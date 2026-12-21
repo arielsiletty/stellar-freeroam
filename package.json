@@ -18,6 +18,7 @@
     "typecheck": "npm run typecheck --workspace apps/web",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "content:lint": "node apps/web/scripts/lint-content.ts",
     "test": "npm run test --workspace apps/web",
     "test:watch": "npm run test:watch --workspace apps/web",
     "test:contracts": "cd contracts && cargo test",
