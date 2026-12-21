@@ -6,7 +6,10 @@
  */
 
 import { config } from '@core/config';
-import type { TxState } from '@core/events';
+import { bus as defaultBus, type EventBus, type TxDetail, type TxState } from '@core/events';
+import { StellarError, errorKeyOf } from './errors';
+import { normalizePositiveAmount, stroopsToXlm, xlmToStroops } from './money';
+import { testnetEndpoints } from './StellarService';
 import type {
   AccountSnapshot,
   ContractCallResult,
@@ -44,17 +47,26 @@ export interface MockOptions {
   readonly clearTimer?: (id: number) => void;
   /** Disable the ledger timer entirely (tests drive `tickLedger` manually). */
   readonly manualLedger?: boolean;
+  /** Injectable event bus; defaults to the process-wide bus. */
+  readonly bus?: EventBus;
 }
 
 class MutableTxHandle implements TxHandle {
   hash: string | null = null;
   state: TxState = 'idle';
   readonly kind: 'fund' | 'payment' | 'deploy' | 'invoke';
+  private ledger: number | undefined;
+  private feeStroops: string | undefined;
+  private errorKey: string | undefined;
   private readonly listeners = new Set<(state: TxState) => void>();
-  private resolveResult: (state: TxState) => void = () => undefined;
+  private resolveResult: ((state: TxState) => void) | null = null;
+  private finalized = false;
   readonly result: Promise<TxState>;
 
-  constructor(kind: 'fund' | 'payment' | 'deploy' | 'invoke') {
+  constructor(
+    kind: 'fund' | 'payment' | 'deploy' | 'invoke',
+    private readonly bus: EventBus,
+  ) {
     this.kind = kind;
     this.result = new Promise<TxState>((resolve) => {
       this.resolveResult = resolve;
@@ -63,14 +75,48 @@ class MutableTxHandle implements TxHandle {
 
   onState(listener: (state: TxState) => void): () => void {
     this.listeners.add(listener);
-    return () => this.listeners.delete(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
   }
 
-  setState(state: TxState): void {
+  setHash(hash: string): void {
+    this.hash = hash;
+  }
+
+  cancel(): void {
+    if (this.finalized) return;
+    this.setState('failed', new StellarError('tx-cancelled', 'Transaction cancelled').errorKey);
+  }
+
+  setState(state: TxState, errorKey?: string): void {
+    if (this.finalized) return;
     this.state = state;
-    for (const listener of this.listeners) listener(state);
+    if (errorKey !== undefined) this.errorKey = errorKey;
+    for (const listener of [...this.listeners]) listener(state);
+    const detail: TxDetail = {
+      hash: this.hash ?? '',
+      kind: this.kind,
+      ...(this.ledger !== undefined ? { ledger: this.ledger } : {}),
+      ...(this.feeStroops !== undefined ? { feeStroops: this.feeStroops } : {}),
+      ...(this.errorKey !== undefined ? { errorKey: this.errorKey } : {}),
+    };
+    const hasDetail =
+      this.hash !== null ||
+      this.ledger !== undefined ||
+      this.feeStroops !== undefined ||
+      this.errorKey !== undefined;
+    this.bus.emit({
+      type: 'tx',
+      kind: this.kind,
+      state,
+      ...(hasDetail ? { detail } : {}),
+    });
     if (state === 'success' || state === 'failed' || state === 'timeout' || state === 'unknown') {
-      this.resolveResult(state);
+      this.finalized = true;
+      const resolve = this.resolveResult;
+      this.resolveResult = null;
+      resolve?.(state);
     }
   }
 }
@@ -121,25 +167,8 @@ class DeterministicGenerator {
   }
 }
 
-function stroopsToXlm(stroops: bigint): string {
-  const whole = stroops / 10_000_000n;
-  const fraction = stroops % 10_000_000n;
-  if (fraction === 0n) return whole.toString();
-  return `${whole.toString()}.${fraction.toString().padStart(7, '0').replace(/0+$/, '')}`;
-}
-
-function xlmToStroops(xlm: string): bigint {
-  const trimmed = xlm.trim();
-  if (!/^\d+(\.\d{1,7})?$/.test(trimmed)) {
-    throw new Error(`invalid XLM amount: ${xlm}`);
-  }
-  const [wholePart = '0', fractionPart = ''] = trimmed.split('.');
-  const fraction = fractionPart.padEnd(7, '0');
-  return BigInt(wholePart) * 10_000_000n + BigInt(fraction || '0');
-}
-
 export class MockStellarService implements StellarService {
-  readonly networkPassphrase = 'Test SDF Network ; September 2015';
+  readonly networkPassphrase = testnetEndpoints.networkPassphrase;
 
   private readonly latencyMs: number;
   private readonly jitterMs: number;
@@ -149,6 +178,7 @@ export class MockStellarService implements StellarService {
   private readonly setTimer: (fn: () => void, ms: number) => number;
   private readonly clearTimer: (id: number) => void;
   private readonly manualLedger: boolean;
+  private readonly bus: EventBus;
 
   private readonly generator: DeterministicGenerator;
   private address: string | null = null;
@@ -171,9 +201,12 @@ export class MockStellarService implements StellarService {
     this.jitterMs = options.jitterMs ?? config.mock.jitterMs;
     this.ledgerIntervalSeconds =
       options.ledgerIntervalSeconds ?? config.mock.ledgerIntervalSeconds;
-    this.startingBalance = xlmToStroops(options.startingBalanceXlm ?? '10000');
+    this.startingBalance = xlmToStroops(
+      options.startingBalanceXlm ?? config.network.friendbotAmountXlm,
+    );
     this.random = options.random ?? Math.random;
     this.manualLedger = options.manualLedger ?? false;
+    this.bus = options.bus ?? defaultBus;
     this.setTimer =
       options.setTimer ??
       ((fn, ms) => {
@@ -210,7 +243,14 @@ export class MockStellarService implements StellarService {
       sequence: this.ledgerSequence,
       closedAt: new Date().toISOString(),
     };
-    for (const listener of this.ledgerListeners) listener(snapshot);
+    this.bus.emit({ type: 'ledger', sequence: snapshot.sequence, closedAt: snapshot.closedAt });
+    for (const listener of [...this.ledgerListeners]) {
+      try {
+        listener(snapshot);
+      } catch {
+        // A watcher failure must not stop other watchers or the ledger clock.
+      }
+    }
     return snapshot;
   }
 
@@ -243,9 +283,10 @@ export class MockStellarService implements StellarService {
 
   createWallet(): string {
     if (this.address) return this.address;
-    this.address = this.generator.address();
-    this.secret = this.generator.address().replace(/^G/, 'S');
-    return this.address;
+    const address = this.generator.address();
+    this.address = address;
+    this.secret = address.replace(/^G/, 'S');
+    return address;
   }
 
   // ---- accounts ---------------------------------------------------------
@@ -270,17 +311,25 @@ export class MockStellarService implements StellarService {
   }
 
   async fundWithFriendbot(): Promise<TxHandle> {
-    const handle = new MutableTxHandle('fund');
-    void this.runTx(handle, async () => {
-      if (this.takeFailure('unfunded')) {
-        throw new MockError('errors.fund.failed');
-      }
-      this.throwIfUnreachable();
-      if (!this.address) this.createWallet();
-      this.funded = true;
-      this.balanceStroops += this.startingBalance;
-      this.sequence = 1n;
-    });
+    const handle = new MutableTxHandle('fund', this.bus);
+    void this.runTx(
+      handle,
+      async () => {
+        if (this.takeFailure('unfunded')) {
+          throw new StellarError('unfunded');
+        }
+        this.throwIfUnreachable();
+        if (!this.address) this.createWallet();
+        this.funded = true;
+        this.balanceStroops += this.startingBalance;
+        this.sequence = 1n;
+      },
+      () => {
+        if (!this.address) return;
+        this.bus.emit({ type: 'wallet', address: this.address, funded: true });
+        this.bus.emit({ type: 'balance', xlm: stroopsToXlm(this.balanceStroops) });
+      },
+    );
     return handle;
   }
 
@@ -291,18 +340,25 @@ export class MockStellarService implements StellarService {
   }
 
   async sendPayment(to: string, amountXlm: string): Promise<TxHandle> {
-    const handle = new MutableTxHandle('payment');
+    const handle = new MutableTxHandle('payment', this.bus);
     void this.runTx(handle, async () => {
-      if (!this.funded) throw new MockError('errors.account.unfunded');
-      const amount = xlmToStroops(amountXlm);
-      if (this.takeFailure('insufficient-balance') || amount <= 0n || amount > this.balanceStroops) {
-        throw new MockError('errors.payment.insufficient');
+      if (!this.funded) throw new StellarError('unfunded');
+      let amount: bigint;
+      try {
+        amount = xlmToStroops(normalizePositiveAmount(amountXlm));
+      } catch {
+        throw new StellarError('tx-rejected', 'Invalid XLM amount', { retryable: false });
+      }
+      if (this.takeFailure('insufficient-balance') || amount > this.balanceStroops) {
+        throw new StellarError('insufficient-balance');
       }
       if (this.takeFailure('destination-missing') || !/^G[A-Z2-7]{55}$/.test(to)) {
-        throw new MockError('errors.payment.destination');
+        throw new StellarError('destination-missing');
       }
       this.balanceStroops -= amount;
       this.sequence += 1n;
+    }, () => {
+      this.bus.emit({ type: 'balance', xlm: stroopsToXlm(this.balanceStroops) });
     });
     return handle;
   }
@@ -336,25 +392,39 @@ export class MockStellarService implements StellarService {
     _wasmBase64: string,
     args: readonly SorobanValue[],
   ): Promise<TxHandle> {
-    const handle = new MutableTxHandle('deploy');
-    void this.runTx(handle, async () => {
-      if (!this.funded) throw new MockError('errors.account.unfunded');
-      this.throwIfUnreachable();
-      if (this.takeFailure('simulation-failed')) {
-        throw new MockError('errors.simulation.failed');
-      }
-      const contractId = this.generator.contractId();
-      this.contracts.set(contractId, {
-        contractId,
-        templateId,
-        wasmHash,
-        deployedAt: new Date().toISOString(),
-      });
-      const initial = args[0];
-      this.contractState.set(`${contractId}:value`, initial ?? { type: 'number', value: '0' });
-      this.sequence += 1n;
-      handle.hash = this.generator.hash();
-    });
+    const handle = new MutableTxHandle('deploy', this.bus);
+    let deployed: DeployedContract | null = null;
+    void this.runTx(
+      handle,
+      async () => {
+        if (!this.funded) throw new StellarError('unfunded');
+        this.throwIfUnreachable();
+        if (this.takeFailure('simulation-failed')) {
+          throw new StellarError('simulation-failed');
+        }
+        const contractId = this.generator.contractId();
+        deployed = {
+          contractId,
+          templateId,
+          wasmHash,
+          deployedAt: new Date().toISOString(),
+        };
+        this.contracts.set(contractId, deployed);
+        const initial = args[0];
+        this.contractState.set(`${contractId}:value`, initial ?? { type: 'number', value: '0' });
+        this.sequence += 1n;
+        handle.hash = this.generator.hash();
+      },
+      () => {
+        if (deployed) {
+          this.bus.emit({
+            type: 'contract-deployed',
+            contractId: deployed.contractId,
+            templateId: deployed.templateId,
+          });
+        }
+      },
+    );
     return handle;
   }
 
@@ -368,14 +438,14 @@ export class MockStellarService implements StellarService {
     fn: string,
     args: readonly SorobanValue[],
   ): Promise<TxHandle> {
-    const handle = new MutableTxHandle('invoke');
+    const handle = new MutableTxHandle('invoke', this.bus);
     void this.runTx(handle, async () => {
-      if (!this.funded) throw new MockError('errors.account.unfunded');
+      if (!this.funded) throw new StellarError('unfunded');
       this.throwIfUnreachable();
       const deployed = this.contracts.get(contractId);
-      if (!deployed) throw new MockError('errors.contract.not-found');
+      if (!deployed) throw new StellarError('contract-not-found');
       if (this.takeFailure('simulation-failed')) {
-        throw new MockError('errors.simulation.failed');
+        throw new StellarError('simulation-failed');
       }
       this.applyMockInvocation(contractId, deployed.templateId, fn, args);
       this.sequence += 1n;
@@ -396,7 +466,7 @@ export class MockStellarService implements StellarService {
     if (this.takeFailure('simulation-failed')) {
       return { feeStroops: null, ok: false, errorKey: 'errors.simulation.failed' };
     }
-    return { feeStroops: '100', ok: true };
+    return { feeStroops: config.network.baseFeeStroops, ok: true };
   }
 
   async readContract(
@@ -477,25 +547,29 @@ export class MockStellarService implements StellarService {
     }
   }
 
-  private async runTx(handle: MutableTxHandle, body: () => Promise<void>): Promise<void> {
+  private async runTx(
+    handle: MutableTxHandle,
+    body: () => Promise<void>,
+    onSuccess?: () => void,
+  ): Promise<void> {
     try {
       handle.setState('preparing');
       await this.delay();
       handle.setState('signing');
       await this.delay();
       if (this.takeFailure('sequence-mismatch')) {
-        throw new MockError('errors.tx.sequence');
+        throw new StellarError('sequence-mismatch');
       }
       if (this.takeFailure('timeout')) {
         handle.hash = this.generator.hash();
         handle.setState('submitted');
         handle.setState('waiting');
         await this.delay();
-        handle.setState('timeout');
+        handle.setState('unknown', 'errors.network.timeout');
         return;
       }
       if (this.takeFailure('unreachable')) {
-        throw new MockError('errors.network.unreachable');
+        throw new StellarError('unreachable');
       }
       await body();
       if (handle.hash === null) handle.hash = this.generator.hash();
@@ -503,12 +577,10 @@ export class MockStellarService implements StellarService {
       handle.setState('waiting');
       await this.delay();
       handle.setState('success');
+      onSuccess?.();
     } catch (error) {
-      if (error instanceof MockError) {
-        handle.setState('failed');
-      } else {
-        handle.setState('failed');
-      }
+      const key = error instanceof StellarError ? error.errorKey : errorKeyOf(error);
+      handle.setState('failed', key);
     }
   }
 
@@ -520,7 +592,7 @@ export class MockStellarService implements StellarService {
   }
 
   private throwIfUnreachable(): void {
-    if (!this.reachable) throw new MockError('errors.network.offline');
+    if (!this.reachable) throw new StellarError('offline');
   }
 
   private delay(): Promise<void> {
@@ -551,14 +623,5 @@ export class MockStellarService implements StellarService {
       this.clearTimer(this.ledgerTimer);
       this.ledgerTimer = null;
     }
-  }
-}
-
-class MockError extends Error {
-  readonly key: string;
-
-  constructor(key: string) {
-    super(key);
-    this.key = key;
   }
 }

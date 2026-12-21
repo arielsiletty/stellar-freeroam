@@ -219,7 +219,7 @@ describe('MockStellarService', () => {
       const states: string[] = [];
       handle.onState((s) => states.push(s));
       const final = await handle.result;
-      expect(['success', 'failed', 'timeout']).toContain(final);
+      expect(['success', 'failed', 'unknown']).toContain(final);
     });
   });
 });

@@ -181,10 +181,26 @@ export interface NetworkConfig {
   readonly backoffBaseMs: number;
   /** Maximum backoff delay in milliseconds. */
   readonly backoffMaxMs: number;
+  /** Maximum retries for a transient read-only request. */
+  readonly maxRetries: number;
   /** Maximum concurrent in-flight RPC requests. */
   readonly maxConcurrentRequests: number;
   /** Friendbot starting balance in XLM. */
   readonly friendbotAmountXlm: string;
+  /** Classic Stellar base fee per operation, in stroops. */
+  readonly baseFeeStroops: string;
+  /** Abort deadline for SDK RPC requests in milliseconds. */
+  readonly sdkTimeoutMs: number;
+  /** Abort deadline for plain HTTP requests in milliseconds. */
+  readonly httpTimeoutMs: number;
+  /** Fraction of a backoff delay added or removed as random jitter. */
+  readonly backoffJitterRatio: number;
+  /** Maximum cached read-only contract simulations per ledger. */
+  readonly readCacheMaxEntries: number;
+  /** Random salt length in bytes for contract deployment identifiers. */
+  readonly deploySaltBytes: number;
+  /** Decimal places in one XLM expressed in stroops. */
+  readonly xlmStroopDecimals: number;
 }
 
 export interface MockConfig {
@@ -698,8 +714,16 @@ export const config: Config = {
     contractTtlLedgers: 50_000, // policy: keep storage alive ~3 days
     backoffBaseMs: 500, // policy
     backoffMaxMs: 30_000, // policy
+    maxRetries: 3, // policy
     maxConcurrentRequests: 4, // policy
     friendbotAmountXlm: '10000', // policy: standard testnet funding
+    baseFeeStroops: '100', // protocol: Stellar base fee per operation
+    sdkTimeoutMs: 30_000, // policy: RPC request ceiling
+    httpTimeoutMs: 10_000, // policy: Horizon/Friendbot request ceiling
+    backoffJitterRatio: 0.2, // policy: decorrelate retry storms
+    readCacheMaxEntries: 64, // policy: bound per-ledger read cache
+    deploySaltBytes: 32, // protocol: contract deployment salt length
+    xlmStroopDecimals: 7, // protocol: stroops per XLM
   },
   mock: {
     latencyMs: 400, // policy

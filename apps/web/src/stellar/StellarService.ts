@@ -23,6 +23,12 @@ export interface TxHandle {
   onState(listener: (state: TxState) => void): () => void;
   /** Resolves with the terminal state. Never rejects. */
   readonly result: Promise<TxState>;
+  /**
+   * Abort before the transaction is signed/submitted. Once bytes may have
+   * reached the network this is a no-op: the outcome must be resolved by
+   * polling, never by resending (ADR-0016).
+   */
+  cancel?(): void;
 }
 
 export interface AccountSnapshot {
