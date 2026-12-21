@@ -3,6 +3,7 @@ import type { PerformanceMode } from './events';
 
 export type Locale = 'id' | 'en';
 export type QualityTierSetting = 'auto' | 'low' | 'medium' | 'high';
+export type PixelRatioSetting = 'auto' | '0.75' | '1' | '1.5' | '2';
 export type TextScale = 1 | 1.25 | 1.5;
 
 export interface AudioSettings {
@@ -27,6 +28,8 @@ export interface AccessibilitySettings {
 
 export interface GraphicsSettings {
   readonly quality: QualityTierSetting;
+  readonly pixelRatio: PixelRatioSetting;
+  readonly shadows: boolean;
   readonly showFps: boolean;
   readonly performanceMode: PerformanceMode;
 }
@@ -61,7 +64,13 @@ const STORAGE_KEY = 'sf:settings:v1';
 
 export const defaultSettings: Settings = {
   locale: 'id',
-  graphics: { quality: 'auto', showFps: true, performanceMode: 'auto' },
+  graphics: {
+    quality: 'auto',
+    pixelRatio: 'auto',
+    shadows: true,
+    showFps: true,
+    performanceMode: 'auto',
+  },
   audio: { master: 0.6, music: 0.6, sfx: 0.6 },
   controls: {
     sensitivity: 1,
