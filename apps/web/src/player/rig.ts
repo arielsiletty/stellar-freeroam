@@ -1,0 +1,179 @@
+import type { PerspectiveCamera, Scene } from 'three';
+import { config } from '@core/config';
+import { InputManager } from '@core/input';
+import { store, type Store } from '@core/store';
+import { CharacterAnimator } from './animation';
+import { OrbitCamera, type CameraCollisionProbe } from './camera';
+import { CharacterModel } from './characterModel';
+import { PlayerController, type CharacterBody, type PlayerPosition } from './controller';
+import { DustSystem } from './dust';
+import { createInputFrame, InputSampler } from './input';
+
+/**
+ * Structural host provided by the world layer. Keeping this local avoids a
+ * player -> world import while still letting the world pass its physics and
+ * collision probe to the rig.
+ */
+export interface PlayerRigHost {
+  readonly canvas: HTMLCanvasElement;
+  readonly scene: Scene;
+  readonly camera: PerspectiveCamera;
+  readonly physics: { step(): void };
+  readonly capsule: CharacterBody;
+  readonly cast: CameraCollisionProbe;
+}
+
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+
+/**
+ * Composes input sampling, character movement, orbit camera, procedural
+ * animation and dust into one player rig. The world layer owns the physics
+ * step; the rig advances input -> controller -> camera -> animation -> dust
+ * once per fixed step and only interpolates on render.
+ */
+export class PlayerRig {
+  private readonly host: PlayerRigHost;
+  private readonly source: Store;
+  private readonly manager: InputManager;
+  private readonly sampler: InputSampler;
+  private readonly frame = createInputFrame();
+  private readonly controller: PlayerController;
+  private readonly orbit: OrbitCamera;
+  private readonly animator = new CharacterAnimator();
+  private readonly dust = new DustSystem();
+  private readonly position: PlayerPosition = { x: 0, y: 0, z: 0 };
+  private model: CharacterModel;
+  private modelColor: number;
+
+  private mediaQuery: MediaQueryList | null = null;
+  private mediaReduceMotion = false;
+  private readonly onMediaChange = (event: MediaQueryListEvent): void => {
+    this.mediaReduceMotion = event.matches;
+  };
+
+  private disposed = false;
+  private focusPosX = 0;
+  private focusPosY = 0;
+  private focusPosZ = 0;
+
+  constructor(host: PlayerRigHost, source: Store = store) {
+    this.host = host;
+    this.source = source;
+    this.manager = new InputManager(host.canvas);
+    this.sampler = new InputSampler(this.manager);
+
+    const capsule = host.capsule;
+    this.controller = new PlayerController(capsule, () => {
+      host.physics.step();
+    });
+    this.orbit = new OrbitCamera(
+      capsule.x,
+      capsule.y - config.movement.capsuleHeight * 0.5,
+      capsule.z,
+    );
+
+    const bodyColor = source.player.value.bodyColor;
+    this.modelColor = bodyColor;
+    this.model = new CharacterModel(bodyColor);
+    host.scene.add(this.model.group);
+    host.scene.add(this.dust.mesh);
+
+    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+      this.mediaQuery = window.matchMedia(REDUCED_MOTION_QUERY);
+      this.mediaReduceMotion = this.mediaQuery.matches;
+      this.mediaQuery.addEventListener('change', this.onMediaChange);
+    }
+  }
+
+  get focusX(): number {
+    return this.focusPosX;
+  }
+
+  get focusY(): number {
+    return this.focusPosY;
+  }
+
+  get focusZ(): number {
+    return this.focusPosZ;
+  }
+
+  private reducedMotion(): boolean {
+    return this.source.settings.value.accessibility.reduceMotion || this.mediaReduceMotion;
+  }
+
+  /** Advance one fixed simulation step (call exactly once per step). */
+  fixedUpdate(stepSeconds: number): void {
+    if (this.disposed) return;
+    const dt =
+      stepSeconds > 0 ? Math.min(stepSeconds, config.budgets.maxDeltaSeconds) : 0;
+    const settings = this.source.settings.value;
+
+    this.syncBodyColor();
+
+    this.sampler.sample(this.frame, dt, settings);
+    this.controller.update(dt, this.frame, this.orbit.yaw);
+
+    const reduceMotion = settings.accessibility.reduceMotion || this.mediaReduceMotion;
+    const feetY = this.controller.currentY - config.movement.capsuleHeight * 0.5;
+
+    if (this.controller.consumeLanded()) {
+      if (!reduceMotion) {
+        this.dust.burst(this.controller.currentX, feetY, this.controller.currentZ);
+      }
+      this.animator.triggerLand();
+    }
+    if (this.frame.interactPressed) {
+      this.animator.triggerInteract();
+    }
+
+    this.orbit.fixedUpdate(dt, this.frame, this.controller, reduceMotion);
+    this.animator.update(dt, this.controller, this.frame.runActive, reduceMotion);
+    this.dust.step(
+      dt,
+      this.controller.grounded,
+      this.controller.horizontalSpeed,
+      this.controller.currentX,
+      feetY,
+      this.controller.currentZ,
+      reduceMotion,
+    );
+  }
+
+  /** Render once, using the interpolation alpha between fixed steps. */
+  render(alpha: number): void {
+    if (this.disposed) return;
+    const reduceMotion = this.reducedMotion();
+    this.controller.interpolate(alpha, this.position);
+    this.focusPosX = this.position.x;
+    this.focusPosY = this.position.y - config.movement.capsuleHeight * 0.5;
+    this.focusPosZ = this.position.z;
+    this.animator.apply(alpha, this.controller, this.model);
+    this.orbit.apply(alpha, this.host.camera, this.host.cast, reduceMotion);
+  }
+
+  private syncBodyColor(): void {
+    const color = this.source.player.value.bodyColor;
+    if (color === this.modelColor) return;
+    this.modelColor = color;
+    this.model.dispose();
+    this.model = new CharacterModel(color);
+    this.host.scene.add(this.model.group);
+  }
+
+  dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
+    if (this.mediaQuery) {
+      this.mediaQuery.removeEventListener('change', this.onMediaChange);
+      this.mediaQuery = null;
+    }
+    this.manager.dispose();
+    this.model.dispose();
+    this.dust.dispose();
+  }
+}
+
+/** Factory passed to the world layer to construct the rig after physics is ready. */
+export function createPlayerRig(host: PlayerRigHost, source: Store = store): PlayerRig {
+  return new PlayerRig(host, source);
+}

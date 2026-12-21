@@ -121,3 +121,68 @@ export class CapsuleBody {
     this.physics.world.removeRigidBody(this.body);
   }
 }
+
+/** Result of a camera boom sphere cast: obstruction distance, or null. */
+export type CameraCast = (
+  originX: number,
+  originY: number,
+  originZ: number,
+  dirX: number,
+  dirY: number,
+  dirZ: number,
+  maxDistance: number,
+) => number | null;
+
+/**
+ * Sphere cast along the camera boom direction (T02.11). The cast sphere has
+ * radius `camera.collisionRadius` and ignores the player's own capsule
+ * collider so the camera pivots inside the character without self-hits.
+ * Scratch vectors are reused; the only allocation is Rapier's internal hit
+ * object per cast.
+ */
+export class CameraCollisionProbe {
+  /** Bound alloc-free cast function; safe to pass around once at startup. */
+  readonly cast: CameraCast;
+
+  private readonly physics: PhysicsWorld;
+  private readonly exclude: Collider;
+  private readonly sphere: RAPIER.Ball;
+  private readonly origin = { x: 0, y: 0, z: 0 };
+  private readonly direction = { x: 0, y: 0, z: 0 };
+  private readonly rotation = { x: 0, y: 0, z: 0, w: 1 };
+  private disposed = false;
+
+  constructor(physics: PhysicsWorld, exclude: Collider) {
+    this.physics = physics;
+    this.exclude = exclude;
+    this.sphere = new RAPIER.Ball(config.camera.collisionRadius);
+    this.cast = (originX, originY, originZ, dirX, dirY, dirZ, maxDistance) => {
+      if (this.disposed || maxDistance <= 0) return null;
+      const length = Math.hypot(dirX, dirY, dirZ);
+      if (length < 1e-6) return null;
+      this.origin.x = originX;
+      this.origin.y = originY;
+      this.origin.z = originZ;
+      this.direction.x = dirX / length;
+      this.direction.y = dirY / length;
+      this.direction.z = dirZ / length;
+      const hit = this.physics.world.castShape(
+        this.origin,
+        this.rotation,
+        this.direction,
+        this.sphere,
+        0,
+        maxDistance,
+        true,
+        undefined,
+        undefined,
+        this.exclude,
+      );
+      return hit ? hit.time_of_impact : null;
+    };
+  }
+
+  dispose(): void {
+    this.disposed = true;
+  }
+}

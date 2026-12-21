@@ -81,6 +81,10 @@ export interface CameraConfig {
   readonly collisionPullback: number;
   /** Gamepad look speed in rad/s. */
   readonly gamepadLookSpeed: number;
+  /** Initial orbit pitch (elevation of the camera above the pivot), degrees. */
+  readonly initialPitchDeg: number;
+  /** Initial orbit yaw in radians. */
+  readonly initialYaw: number;
 }
 
 export interface InteractionConfig {
@@ -407,9 +411,108 @@ export interface UiConfig {
   readonly contractReadRadius: number;
 }
 
+/** Raw input thresholds and capability defaults (WP02 policy). */
+export interface InputConfig {
+  /** Radial dead zone applied to the left gamepad stick. */
+  readonly moveDeadZone: number;
+  /** Radial dead zone applied to the right gamepad stick. */
+  readonly lookDeadZone: number;
+  /** Button value above which a gamepad trigger counts as pressed. */
+  readonly triggerThreshold: number;
+  /** Accumulated wheel pixels that equal one zoom step. */
+  readonly wheelStepPx: number;
+}
+
+/** Procedural body animation parameters (WP02 policy). */
+export interface AnimationConfig {
+  /** Cross-fade time between body animation states in seconds. */
+  readonly blendTime: number;
+  /** Horizontal speed below which the body is idle in m/s. */
+  readonly idleSpeedThreshold: number;
+  /** Horizontal speed above which locomotion uses the run cycle in m/s. */
+  readonly walkRunThreshold: number;
+  /** Full walk stride cycles per second. */
+  readonly walkStrideRate: number;
+  /** Full run stride cycles per second. */
+  readonly runStrideRate: number;
+  /** Arm swing amplitude for walking in radians. */
+  readonly walkArmSwing: number;
+  /** Arm swing amplitude for running in radians. */
+  readonly runArmSwing: number;
+  /** Leg swing amplitude for walking in radians. */
+  readonly walkLegSwing: number;
+  /** Leg swing amplitude for running in radians. */
+  readonly runLegSwing: number;
+  /** Arm raise while rising in radians. */
+  readonly jumpArmRaise: number;
+  /** Leg bend while rising in radians. */
+  readonly jumpLegBend: number;
+  /** Arm raise while falling in radians. */
+  readonly fallArmRaise: number;
+  /** Leg spread while falling in radians. */
+  readonly fallLegSpread: number;
+  /** Land squash hold duration in seconds. */
+  readonly landDuration: number;
+  /** Vertical scale applied at the start of a landing squash. */
+  readonly landSquashY: number;
+  /** Horizontal scale applied to preserve volume during a landing squash. */
+  readonly landSquashXZ: number;
+  /** Arm raise during the interact gesture in radians. */
+  readonly interactArmRaise: number;
+  /** Interact gesture duration in seconds. */
+  readonly interactDuration: number;
+  /** Walk head-bob amplitude in metres. */
+  readonly walkBob: number;
+  /** Run head-bob amplitude in metres. */
+  readonly runBob: number;
+  /** Steps per second used to phase the vertical bob. */
+  readonly bobRateWalk: number;
+  readonly bobRateRun: number;
+}
+
+/** Low-poly character model dimensions and palette (WP02 policy). */
+export interface CharacterConfig {
+  readonly torsoWidth: number;
+  readonly torsoHeight: number;
+  readonly torsoDepth: number;
+  readonly headSize: number;
+  readonly armLength: number;
+  readonly armWidth: number;
+  readonly legLength: number;
+  readonly legWidth: number;
+  readonly hipSpacing: number;
+  readonly shoulderSpacing: number;
+  readonly skinColor: number;
+  readonly shoeColor: number;
+  readonly accentColor: number;
+  /** Height of the head centre above the feet in metres. */
+  readonly headCenterY: number;
+}
+
+/** Landing and footstep dust pool parameters (WP02 policy). */
+export interface DustConfig {
+  readonly maxParticles: number;
+  readonly lifetime: number;
+  readonly walkInterval: number;
+  readonly runInterval: number;
+  readonly landBurst: number;
+  readonly landSpeed: number;
+  readonly footSpeed: number;
+  readonly riseSpeed: number;
+  readonly spread: number;
+  readonly size: number;
+  readonly gravity: number;
+  readonly opacity: number;
+  readonly color: number;
+}
+
 export interface Config {
   readonly movement: MovementConfig;
   readonly camera: CameraConfig;
+  readonly input: InputConfig;
+  readonly animation: AnimationConfig;
+  readonly character: CharacterConfig;
+  readonly dust: DustConfig;
   readonly interaction: InteractionConfig;
   readonly render: RenderConfig;
   readonly adaptive: AdaptiveResolutionConfig;
@@ -471,6 +574,69 @@ export const config: Config = {
     collisionRadius: 0.25, // PRD
     collisionPullback: 0.2, // PRD
     gamepadLookSpeed: 2.6, // policy rad/s at full stick
+    initialPitchDeg: 15, // policy: slightly above the pivot looking down
+    initialYaw: 0, // policy: behind the player looking toward -Z
+  },
+  input: {
+    moveDeadZone: 0.18, // policy: standard radial dead zone
+    lookDeadZone: 0.15, // policy
+    triggerThreshold: 0.5, // policy
+    wheelStepPx: 48, // policy: one wheel notch
+  },
+  animation: {
+    blendTime: 0.15, // PRD
+    idleSpeedThreshold: 0.15, // policy
+    walkRunThreshold: 4.8, // policy: between walk 4.0 and run 6.5
+    walkStrideRate: 1.6, // policy
+    runStrideRate: 2.3, // policy
+    walkArmSwing: 0.5, // policy rad
+    runArmSwing: 0.85, // policy rad
+    walkLegSwing: 0.6, // policy rad
+    runLegSwing: 0.95, // policy rad
+    jumpArmRaise: 0.35, // policy rad
+    jumpLegBend: 0.35, // policy rad
+    fallArmRaise: 0.6, // policy rad
+    fallLegSpread: 0.25, // policy rad
+    landDuration: 0.1, // PRD
+    landSquashY: 0.9, // PRD
+    landSquashXZ: 1.04, // policy: volume-preserving counter scale
+    interactArmRaise: 1.0, // policy rad
+    interactDuration: 0.25, // policy
+    walkBob: 0.025, // policy m
+    runBob: 0.045, // policy m
+    bobRateWalk: 3.2, // policy
+    bobRateRun: 4.6, // policy
+  },
+  character: {
+    torsoWidth: 0.48, // policy m
+    torsoHeight: 0.56, // policy m
+    torsoDepth: 0.26, // policy m
+    headSize: 0.32, // policy m
+    armLength: 0.58, // policy m
+    armWidth: 0.14, // policy m
+    legLength: 0.68, // policy m
+    legWidth: 0.17, // policy m
+    hipSpacing: 0.13, // policy m
+    shoulderSpacing: 0.32, // policy m
+    skinColor: 0xf1c27d, // policy palette
+    shoeColor: 0x2c3340, // policy palette
+    accentColor: 0xffffff, // policy palette
+    headCenterY: 1.28, // policy m above feet
+  },
+  dust: {
+    maxParticles: 12, // PRD
+    lifetime: 0.4, // PRD s
+    walkInterval: 0.28, // policy s
+    runInterval: 0.16, // policy s
+    landBurst: 4, // policy
+    landSpeed: 2.2, // policy m/s
+    footSpeed: 1.1, // policy m/s
+    riseSpeed: 0.6, // policy m/s
+    spread: 0.9, // policy m/s
+    size: 0.16, // policy m
+    gravity: 1.5, // policy m/s²
+    opacity: 0.55, // policy
+    color: 0xd9c9a8, // policy palette
   },
   interaction: {
     radius: 2.5, // PRD

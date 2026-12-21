@@ -1,0 +1,253 @@
+import { config } from '@core/config';
+import type { PlayerController } from './controller';
+import type { CharacterModel, CharacterPose } from './characterModel';
+
+export type CharacterState =
+  | 'idle'
+  | 'walk'
+  | 'run'
+  | 'jump'
+  | 'fall'
+  | 'land'
+  | 'interact';
+
+interface StateParams {
+  legSwing: number;
+  armSwing: number;
+  armRaise: number;
+  armRaiseRight: number;
+  armSpread: number;
+  legSpread: number;
+  legBend: number;
+  bob: number;
+}
+
+const TWO_PI = Math.PI * 2;
+
+function zeroParams(out: StateParams): void {
+  out.legSwing = 0;
+  out.armSwing = 0;
+  out.armRaise = 0;
+  out.armRaiseRight = 0;
+  out.armSpread = 0;
+  out.legSpread = 0;
+  out.legBend = 0;
+  out.bob = 0;
+}
+
+function mixParams(from: StateParams, to: StateParams, t: number, out: StateParams): void {
+  out.legSwing = from.legSwing + (to.legSwing - from.legSwing) * t;
+  out.armSwing = from.armSwing + (to.armSwing - from.armSwing) * t;
+  out.armRaise = from.armRaise + (to.armRaise - from.armRaise) * t;
+  out.armRaiseRight = from.armRaiseRight + (to.armRaiseRight - from.armRaiseRight) * t;
+  out.armSpread = from.armSpread + (to.armSpread - from.armSpread) * t;
+  out.legSpread = from.legSpread + (to.legSpread - from.legSpread) * t;
+  out.legBend = from.legBend + (to.legBend - from.legBend) * t;
+  out.bob = from.bob + (to.bob - from.bob) * t;
+}
+
+/**
+ * Procedural character animation state machine. States crossfade over 0.15 s
+ * with sine-driven limb swing scaled by speed; landing applies a brief squash
+ * (0.9 y for 0.1 s) and reduced motion disables the squash and bob.
+ */
+export class CharacterAnimator {
+  state: CharacterState = 'idle';
+  private previous: CharacterState = 'idle';
+  private blendTimer = config.animation.blendTime;
+  private phase = 0;
+  private landTimer = 0;
+  private interactTimer = 0;
+
+  readonly pose: CharacterPose = {
+    x: 0,
+    y: 0,
+    z: 0,
+    yaw: 0,
+    swing: 0,
+    legSwing: 0,
+    armSwing: 0,
+    armRaise: 0,
+    armRaiseRight: 0,
+    armSpread: 0,
+    legSpread: 0,
+    legBend: 0,
+    bob: 0,
+    squashY: 1,
+    squashXZ: 1,
+  };
+
+  private readonly currentParams: StateParams = {
+    legSwing: 0,
+    armSwing: 0,
+    armRaise: 0,
+    armRaiseRight: 0,
+    armSpread: 0,
+    legSpread: 0,
+    legBend: 0,
+    bob: 0,
+  };
+  private readonly previousParams: StateParams = {
+    legSwing: 0,
+    armSwing: 0,
+    armRaise: 0,
+    armRaiseRight: 0,
+    armSpread: 0,
+    legSpread: 0,
+    legBend: 0,
+    bob: 0,
+  };
+  private readonly blendedParams: StateParams = {
+    legSwing: 0,
+    armSwing: 0,
+    armRaise: 0,
+    armRaiseRight: 0,
+    armSpread: 0,
+    legSpread: 0,
+    legBend: 0,
+    bob: 0,
+  };
+
+  /** Trigger the landing squash and land state. */
+  triggerLand(): void {
+    this.landTimer = config.animation.landDuration;
+    this.transitionTo('land');
+  }
+
+  /** Trigger a short reach/interact pose. */
+  triggerInteract(): void {
+    this.interactTimer = config.animation.interactDuration;
+    this.transitionTo('interact');
+  }
+
+  private transitionTo(next: CharacterState): void {
+    if (this.state === next) return;
+    this.previous = this.state;
+    this.state = next;
+    this.blendTimer = 0;
+  }
+
+  /** Advance the state machine by one fixed step. */
+  update(
+    dt: number,
+    controller: PlayerController,
+    runActive: boolean,
+    reduceMotion = false,
+  ): void {
+    const anim = config.animation;
+    this.blendTimer = Math.min(anim.blendTime, this.blendTimer + dt);
+
+    const speed = controller.horizontalSpeed;
+    let desired: CharacterState;
+    if (!controller.grounded) {
+      desired = controller.velocityY > 0 ? 'jump' : 'fall';
+    } else if (this.interactTimer > 0) {
+      desired = 'interact';
+    } else if (this.landTimer > 0) {
+      desired = 'land';
+    } else if (speed > anim.walkRunThreshold && runActive) {
+      desired = 'run';
+    } else if (speed > anim.idleSpeedThreshold) {
+      desired = 'walk';
+    } else {
+      desired = 'idle';
+    }
+    this.transitionTo(desired);
+
+    // Advance gait phase scaled by speed and state stride rate.
+    if (controller.grounded && speed > anim.idleSpeedThreshold) {
+      const strideRate =
+        this.state === 'run'
+          ? anim.runStrideRate
+          : this.state === 'walk'
+            ? anim.walkStrideRate
+            : 0;
+      this.phase += speed * strideRate * dt;
+      if (this.phase >= TWO_PI) this.phase %= TWO_PI;
+    }
+
+    this.evaluate(this.previous, this.previousParams, speed);
+    this.evaluate(this.state, this.currentParams, speed);
+
+    const t =
+      this.previous === this.state || this.blendTimer >= anim.blendTime
+        ? 1
+        : this.blendTimer / anim.blendTime;
+    mixParams(this.previousParams, this.currentParams, t, this.blendedParams);
+
+    const pose = this.pose;
+    pose.swing = this.phase;
+    pose.legSwing = this.blendedParams.legSwing;
+    pose.armSwing = this.blendedParams.armSwing;
+    pose.armRaise = this.blendedParams.armRaise;
+    pose.armRaiseRight = this.blendedParams.armRaiseRight;
+    pose.armSpread = this.blendedParams.armSpread;
+    pose.legSpread = this.blendedParams.legSpread;
+    pose.legBend = this.blendedParams.legBend;
+    pose.bob = reduceMotion ? 0 : this.blendedParams.bob;
+
+    if (this.landTimer > 0 && !reduceMotion) {
+      pose.squashY = anim.landSquashY;
+      pose.squashXZ = anim.landSquashXZ;
+    } else {
+      pose.squashY = 1;
+      pose.squashXZ = 1;
+    }
+
+    if (this.landTimer > 0) this.landTimer = Math.max(0, this.landTimer - dt);
+    if (this.interactTimer > 0) this.interactTimer = Math.max(0, this.interactTimer - dt);
+  }
+
+  /** Fill pose position/yaw from the interpolated controller and apply to model. */
+  apply(alpha: number, controller: PlayerController, model: CharacterModel): void {
+    const pose = this.pose;
+    const t = alpha < 0 ? 0 : alpha > 1 ? 1 : alpha;
+    pose.x = controller.previousX + (controller.currentX - controller.previousX) * t;
+    pose.y =
+      controller.previousY +
+      (controller.currentY - controller.previousY) * t -
+      config.movement.capsuleHeight * 0.5;
+    pose.z = controller.previousZ + (controller.currentZ - controller.previousZ) * t;
+    let yawDiff = controller.yaw - controller.previousYaw;
+    if (yawDiff > Math.PI) yawDiff -= TWO_PI;
+    if (yawDiff < -Math.PI) yawDiff += TWO_PI;
+    pose.yaw = controller.previousYaw + yawDiff * t;
+    model.applyPose(pose);
+  }
+
+  private evaluate(state: CharacterState, out: StateParams, speed: number): void {
+    const anim = config.animation;
+    zeroParams(out);
+    switch (state) {
+      case 'walk': {
+        out.legSwing = anim.walkLegSwing;
+        out.armSwing = anim.walkArmSwing;
+        const ratio = anim.bobRateWalk / anim.walkStrideRate;
+        out.bob = Math.abs(Math.sin(this.phase * ratio)) * anim.walkBob;
+        break;
+      }
+      case 'run': {
+        out.legSwing = anim.runLegSwing;
+        out.armSwing = anim.runArmSwing;
+        const ratio = anim.bobRateRun / anim.runStrideRate;
+        out.bob = Math.abs(Math.sin(this.phase * ratio)) * anim.runBob;
+        break;
+      }
+      case 'jump':
+        out.armRaise = anim.jumpArmRaise;
+        out.legBend = anim.jumpLegBend;
+        break;
+      case 'fall':
+        out.armRaise = anim.fallArmRaise;
+        out.legSpread = anim.fallLegSpread;
+        break;
+      case 'interact':
+        out.armRaiseRight = anim.interactArmRaise;
+        break;
+      case 'land':
+      case 'idle':
+        break;
+    }
+    void speed;
+  }
+}

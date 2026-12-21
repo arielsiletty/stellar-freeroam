@@ -3,6 +3,7 @@ import { signal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
 import { GameLoop } from '@core/loop';
 import { store } from '@core/store';
+import { PlayerRig } from '@player/rig';
 import { GameWorld, resolveQualityTier, type WorldStats } from '@world/scene';
 
 declare global {
@@ -34,7 +35,11 @@ function StellarCanvas(): preact.JSX.Element {
     const tier = resolveQualityTier(store.settings.value.graphics.quality);
     let world: GameWorld;
     try {
-      world = new GameWorld({ canvas, tier });
+      world = new GameWorld({
+        canvas,
+        tier,
+        createPlayer: (host) => new PlayerRig(host, store),
+      });
     } catch (error: unknown) {
       console.warn('WebGL2 is unavailable; the canvas stays blank.', error);
       return;

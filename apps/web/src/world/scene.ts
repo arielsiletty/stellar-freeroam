@@ -20,7 +20,7 @@ import {
   type BuiltCity,
   type CityChunk,
 } from './city';
-import type { CapsuleBody } from './collision';
+import type { CameraCast, CapsuleBody } from './collision';
 import { createFog, SkyDome } from './fog';
 import { LightingRig } from './lighting';
 import type { PhysicsWorld } from './physics';
@@ -37,9 +37,33 @@ export const BASE_MATERIAL_COUNT = 3;
 /** Reason string emitted with the 30 FPS `performance-mode` event. */
 const FALLBACK_REASON = 'sustained-slow-frame';
 
+/** Structural host passed to the injected player factory once physics is ready. */
+export interface PlayerHost {
+  readonly canvas: HTMLCanvasElement;
+  readonly scene: Scene;
+  readonly camera: PerspectiveCamera;
+  readonly physics: PhysicsWorld;
+  readonly capsule: CapsuleBody;
+  readonly cast: CameraCast;
+}
+
+/** Player rig contract consumed by the world scene (implemented in `@player/rig`). */
+export interface PlayerAdapter {
+  fixedUpdate(stepSeconds: number): void;
+  render(alpha: number): void;
+  dispose(): void;
+  readonly focusX: number;
+  readonly focusY: number;
+  readonly focusZ: number;
+}
+
+/** Creates the player rig; returns null to keep the placeholder preview. */
+export type PlayerFactory = (host: PlayerHost) => PlayerAdapter | null;
+
 export interface WorldOptions {
   readonly canvas: HTMLCanvasElement;
   readonly tier?: QualityTier;
+  readonly createPlayer?: PlayerFactory;
 }
 
 /** One frustum- and distance-cullable chunk mesh pair. */
@@ -130,8 +154,12 @@ export class GameWorld {
   private readonly cameraOffsetZ =
     config.greybox.previewCameraZ - config.greybox.previewTargetZ;
 
+  private readonly canvas: HTMLCanvasElement;
+  private readonly createPlayer: PlayerFactory | null;
   private physics: PhysicsWorld | null = null;
   private capsule: CapsuleBody | null = null;
+  private adapter: PlayerAdapter | null = null;
+  private cameraProbe: { dispose(): void } | null = null;
   private physicsRequested = false;
   private physicsError: unknown = null;
 
@@ -152,6 +180,8 @@ export class GameWorld {
   private disposed = false;
 
   constructor(options: WorldOptions) {
+    this.canvas = options.canvas;
+    this.createPlayer = options.createPlayer ?? null;
     this.tier = options.tier ?? 'medium';
     this.profile = qualityProfiles[this.tier];
     this.prevX = this.currX = this.spawnX;
@@ -209,13 +239,21 @@ export class GameWorld {
   }
 
   /**
-   * Advance the fixed-step simulation. Placeholder capsule physics only (no
-   * player input yet); the WP02 controller replaces this integration.
+   * Advance the fixed-step simulation. Delegates to the player rig when it is
+   * attached; otherwise runs the placeholder capsule gravity integration.
    */
   fixedUpdate(stepSeconds: number): void {
+    if (this.disposed) return;
+    const adapter = this.adapter;
+    if (adapter) {
+      const dt =
+        stepSeconds > 0 ? Math.min(stepSeconds, config.budgets.maxDeltaSeconds) : 0;
+      adapter.fixedUpdate(dt);
+      return;
+    }
     const capsule = this.capsule;
     const physics = this.physics;
-    if (!capsule || !physics || this.disposed) return;
+    if (!capsule || !physics) return;
     const dt =
       stepSeconds > 0 ? Math.min(stepSeconds, config.budgets.maxDeltaSeconds) : 0;
     const movement = config.movement;
@@ -260,7 +298,14 @@ export class GameWorld {
     this.cadenceCounter += 1;
     if (divisor > 1 && this.cadenceCounter % divisor !== 0) return;
 
-    this.updateCamera(alpha);
+    const adapter = this.adapter;
+    if (adapter) {
+      adapter.render(alpha);
+      this.sky.update(this.camera.position);
+      this.lighting.updateShadowFocus(adapter.focusX, adapter.focusY, adapter.focusZ);
+    } else {
+      this.updateCamera(alpha);
+    }
     this.cullChunks(this.camera.position.x, this.camera.position.z);
     this.renderer.render(this.scene, this.camera);
 
@@ -310,9 +355,25 @@ export class GameWorld {
     return this.physicsError;
   }
 
+  private disposePlayer(): void {
+    const adapter = this.adapter;
+    this.adapter = null;
+    if (adapter) {
+      try {
+        adapter.dispose();
+      } catch (error: unknown) {
+        console.warn('Failed to dispose the player rig cleanly.', error);
+      }
+    }
+    this.cameraProbe?.dispose();
+    this.cameraProbe = null;
+    if (this.capsuleMesh) this.capsuleMesh.visible = true;
+  }
+
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.disposePlayer();
     this.capsule?.dispose();
     this.physics?.dispose();
     this.capsule = null;
@@ -491,6 +552,28 @@ export class GameWorld {
       this.prevX = this.currX = capsule.x;
       this.prevY = this.currY = capsule.y;
       this.prevZ = this.currZ = capsule.z;
+
+      const probe = new collisionModule.CameraCollisionProbe(physics, capsule.collider);
+      this.cameraProbe = probe;
+      if (this.createPlayer) {
+        try {
+          const adapter = this.createPlayer({
+            canvas: this.canvas,
+            scene: this.scene,
+            camera: this.camera,
+            physics,
+            capsule,
+            cast: probe.cast,
+          });
+          if (adapter && !this.disposed) {
+            this.adapter = adapter;
+            this.capsuleMesh.visible = false;
+          }
+        } catch (error: unknown) {
+          this.physicsError = error;
+          console.error('Failed to initialise the player rig; using the preview camera.', error);
+        }
+      }
     } catch (error: unknown) {
       this.physicsError = error;
       console.error('Failed to initialise physics; the capsule stays at spawn.', error);
