@@ -245,6 +245,12 @@ export class LiveStellarService implements StellarService {
   private readonly ledgerWatcher: LedgerWatcher;
   private readonly context: PipelineContext;
   private readonly silentBus = new EventBus();
+  /**
+   * Serializes transactions that spend this wallet's sequence number. Without
+   * it, a background TTL extension can race the next deploy/invoke on the same
+   * source account and one transaction silently never lands.
+   */
+  private txQueue: Promise<void> = Promise.resolve();
 
   private readonly deployed: DeployedContract[];
   private readonly readCache = new Map<string, ContractCallResult>();
@@ -418,7 +424,7 @@ export class LiveStellarService implements StellarService {
 
   async sendPayment(to: string, amountXlm: string): Promise<TxHandle> {
     const handle = new TxHandleImpl('payment', this.bus, 'payment');
-    void this.runPayment(handle, to, amountXlm);
+    void this.enqueueTransaction(() => this.runPayment(handle, to, amountXlm));
     return handle;
   }
 
@@ -460,7 +466,7 @@ export class LiveStellarService implements StellarService {
     args: readonly SorobanValue[],
   ): Promise<TxHandle> {
     const handle = new TxHandleImpl('deploy', this.bus, 'contract');
-    void this.runDeploy(handle, templateId, wasmHash, wasmBase64, args);
+    void this.enqueueTransaction(() => this.runDeploy(handle, templateId, wasmHash, wasmBase64, args));
     return handle;
   }
 
@@ -474,7 +480,7 @@ export class LiveStellarService implements StellarService {
     args: readonly SorobanValue[],
   ): Promise<TxHandle> {
     const handle = new TxHandleImpl('invoke', this.bus, 'simulation');
-    void this.runInvoke(handle, contractId, fn, args);
+    void this.enqueueTransaction(() => this.runInvoke(handle, contractId, fn, args));
     return handle;
   }
 
@@ -777,13 +783,22 @@ export class LiveStellarService implements StellarService {
       this.clearReadCache();
       handle.transition('success');
       this.bus.emit({ type: 'contract-deployed', contractId, templateId });
-      void this.extendTtl(contractId);
+      void this.enqueueTransaction(() => this.extendTtl(contractId));
     } catch (error) {
       handle.fail(error);
     }
   }
 
   // ---- internals: simulation and helpers --------------------------------
+
+  private enqueueTransaction<T>(task: () => Promise<T>): Promise<T> {
+    const next = this.txQueue.then(task, task);
+    this.txQueue = next.then(
+      () => undefined,
+      () => undefined,
+    );
+    return next;
+  }
 
   private async constructorSimulates(
     source: string,

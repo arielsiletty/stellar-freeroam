@@ -313,96 +313,77 @@ export async function executeTransaction(
   finalizeOnSuccess: boolean,
 ): Promise<TxState> {
   try {
-    handle.resetForNextTransaction();
-    handle.transition('preparing');
-    assertNotCancelled(handle);
+    // A stale account sequence is rejected by the network before inclusion
+    // (txBadSeq on send). That is a definitive rejection, not an ambiguous
+    // submitted transaction, so the pipeline may rebuild from a fresh account
+    // sequence and try again. Any other failure follows the ambiguity policy.
+    for (let sequenceAttempt = 0; ; sequenceAttempt += 1) {
+      handle.resetForNextTransaction();
+      handle.transition('preparing');
+      assertNotCancelled(handle);
 
-    const account = await requestWithRetry(
-      ctx,
-      () => ctx.rpc.getAccount(request.source),
-      handle.signal,
-    ).catch((error: unknown) => {
-      throw mapAccountError(error);
-    });
-    assertNotCancelled(handle);
-
-    const builder = new ctx.sdk.TransactionBuilder(account, {
-      fee: ctx.timing.baseFeeStroops,
-      networkPassphrase: ctx.networkPassphrase,
-    });
-    builder.setTimeout(ctx.timing.txTimeBoundsSeconds);
-    for (const operation of request.operations) builder.addOperation(operation);
-    if (request.sorobanData !== undefined) builder.setSorobanData(request.sorobanData);
-    let transaction = builder.build();
-    assertNotCancelled(handle);
-
-    if (request.simulate) {
-      const simulation = await requestWithRetry(
+      const account = await requestWithRetry(
         ctx,
-        () => ctx.rpc.simulateTransaction(transaction),
+        () => ctx.rpc.getAccount(request.source),
         handle.signal,
       ).catch((error: unknown) => {
-        throw classifyError(error, { stage: 'simulation' });
+        throw mapAccountError(error);
       });
       assertNotCancelled(handle);
-      if (ctx.sdk.rpc.Api.isSimulationError(simulation)) {
-        throw new StellarError('simulation-failed', simulation.error, { retryable: false });
-      }
-      if (ctx.sdk.rpc.Api.isSimulationRestore(simulation)) {
-        throw new StellarError('simulation-failed', 'Contract footprint restore required', { retryable: false });
-      }
-      if (!ctx.sdk.rpc.Api.isSimulationSuccess(simulation)) {
-        throw new StellarError('simulation-failed', 'Simulation did not succeed', { retryable: false });
-      }
-      transaction = ctx.sdk.rpc.assembleTransaction(transaction, simulation).build();
-    }
 
-    handle.transition('signing');
-    assertNotCancelled(handle);
-    const unsignedXdr = transaction.toXDR();
-    const signedXdr = await ctx.signer.signTransaction(unsignedXdr, ctx.networkPassphrase);
-    const signed = ctx.sdk.TransactionBuilder.fromXDR(signedXdr, ctx.networkPassphrase);
-    if ('innerTransaction' in signed) {
-      throw new StellarError('tx-rejected', 'Fee-bump transactions are not supported', { retryable: false });
-    }
-    const hash = bytesToHex(signed.hash());
-    handle.setHash(hash);
-    handle.setFee(signed.fee);
-    assertNotCancelled(handle);
+      const builder = new ctx.sdk.TransactionBuilder(account, {
+        fee: ctx.timing.baseFeeStroops,
+        networkPassphrase: ctx.networkPassphrase,
+      });
+      builder.setTimeout(ctx.timing.txTimeBoundsSeconds);
+      for (const operation of request.operations) builder.addOperation(operation);
+      if (request.sorobanData !== undefined) builder.setSorobanData(request.sorobanData);
+      let transaction = builder.build();
+      assertNotCancelled(handle);
 
-    handle.transition('submitted');
-    handle.submittedOrSent = true;
-    let sendResponse: Awaited<ReturnType<PipelineContext['rpc']['sendTransaction']>>;
-    try {
-      // A transport failure after handing bytes to the network is ambiguous:
-      // submit once, never automatically resend a signed transaction.
-      sendResponse = await ctx.limiter.run(() => ctx.rpc.sendTransaction(signed), handle.signal);
-    } catch (error) {
-      // Submission outcome is ambiguous for network-level failures; never resend.
-      const classified = error instanceof StellarError ? error : classifyError(error, { stage: 'submit' });
-      if (classified.retryable) {
-        handle.transition('unknown', classified.errorKey);
-        return 'unknown';
+      if (request.simulate) {
+        const simulation = await requestWithRetry(
+          ctx,
+          () => ctx.rpc.simulateTransaction(transaction),
+          handle.signal,
+        ).catch((error: unknown) => {
+          throw classifyError(error, { stage: 'simulation' });
+        });
+        assertNotCancelled(handle);
+        if (ctx.sdk.rpc.Api.isSimulationError(simulation)) {
+          throw new StellarError('simulation-failed', simulation.error, { retryable: false });
+        }
+        if (ctx.sdk.rpc.Api.isSimulationRestore(simulation)) {
+          throw new StellarError('simulation-failed', 'Contract footprint restore required', { retryable: false });
+        }
+        if (!ctx.sdk.rpc.Api.isSimulationSuccess(simulation)) {
+          throw new StellarError('simulation-failed', 'Simulation did not succeed', { retryable: false });
+        }
+        transaction = ctx.sdk.rpc.assembleTransaction(transaction, simulation).build();
       }
-      throw classified;
-    }
 
-    handle.transition('waiting');
-    let sendAttempt = 0;
-    while (sendResponse.status === 'TRY_AGAIN_LATER' && sendAttempt < ctx.timing.maxRetries) {
-      // The node asked us to retry later; resubmit the same signed bytes only.
-      const delay = computeBackoff(
-        sendAttempt,
-        ctx.random,
-        ctx.timing.backoffBaseMs,
-        ctx.timing.backoffMaxMs,
-        ctx.timing.backoffJitterRatio,
-      );
-      sendAttempt += 1;
-      await ctx.sleep(delay);
+      handle.transition('signing');
+      assertNotCancelled(handle);
+      const unsignedXdr = transaction.toXDR();
+      const signedXdr = await ctx.signer.signTransaction(unsignedXdr, ctx.networkPassphrase);
+      const signed = ctx.sdk.TransactionBuilder.fromXDR(signedXdr, ctx.networkPassphrase);
+      if ('innerTransaction' in signed) {
+        throw new StellarError('tx-rejected', 'Fee-bump transactions are not supported', { retryable: false });
+      }
+      const hash = bytesToHex(signed.hash());
+      handle.setHash(hash);
+      handle.setFee(signed.fee);
+      assertNotCancelled(handle);
+
+      handle.transition('submitted');
+      handle.submittedOrSent = true;
+      let sendResponse: Awaited<ReturnType<PipelineContext['rpc']['sendTransaction']>>;
       try {
+        // A transport failure after handing bytes to the network is ambiguous:
+        // submit once, never automatically resend a signed transaction.
         sendResponse = await ctx.limiter.run(() => ctx.rpc.sendTransaction(signed), handle.signal);
       } catch (error) {
+        // Submission outcome is ambiguous for network-level failures; never resend.
         const classified = error instanceof StellarError ? error : classifyError(error, { stage: 'submit' });
         if (classified.retryable) {
           handle.transition('unknown', classified.errorKey);
@@ -410,27 +391,65 @@ export async function executeTransaction(
         }
         throw classified;
       }
-    }
-    if (sendResponse.status === 'TRY_AGAIN_LATER') {
-      handle.transition('unknown', 'errors.network.timeout');
+
+      handle.transition('waiting');
+      let sendAttempt = 0;
+      while (sendResponse.status === 'TRY_AGAIN_LATER' && sendAttempt < ctx.timing.maxRetries) {
+        // The node asked us to retry later; resubmit the same signed bytes only.
+        const delay = computeBackoff(
+          sendAttempt,
+          ctx.random,
+          ctx.timing.backoffBaseMs,
+          ctx.timing.backoffMaxMs,
+          ctx.timing.backoffJitterRatio,
+        );
+        sendAttempt += 1;
+        await ctx.sleep(delay);
+        try {
+          sendResponse = await ctx.limiter.run(() => ctx.rpc.sendTransaction(signed), handle.signal);
+        } catch (error) {
+          const classified = error instanceof StellarError ? error : classifyError(error, { stage: 'submit' });
+          if (classified.retryable) {
+            handle.transition('unknown', classified.errorKey);
+            return 'unknown';
+          }
+          throw classified;
+        }
+      }
+      if (sendResponse.status === 'TRY_AGAIN_LATER') {
+        handle.transition('unknown', 'errors.network.timeout');
+        return 'unknown';
+      }
+      if (sendResponse.status === 'ERROR') {
+        const failure = mapSendFailure(sendResponse.errorResult, request.stage, ctx.sdk);
+        if (failure.code === 'sequence-mismatch' && sequenceAttempt < ctx.timing.maxRetries) {
+          const delay = computeBackoff(
+            sequenceAttempt,
+            ctx.random,
+            ctx.timing.backoffBaseMs,
+            ctx.timing.backoffMaxMs,
+            ctx.timing.backoffJitterRatio,
+          );
+          await ctx.sleep(delay, handle.signal);
+          assertNotCancelled(handle);
+          continue;
+        }
+        throw failure;
+      }
+      // PENDING and DUPLICATE mean the network knows about this transaction; poll.
+      const outcome = await pollTransaction(ctx, handle, hash, request.stage);
+      if (outcome === 'success') {
+        if (finalizeOnSuccess) handle.transition('success');
+        return 'success';
+      }
+      if (outcome === 'failed') {
+        // pollTransaction already recorded the error key when known.
+        handle.transition('failed');
+        return 'failed';
+      }
+      handle.transition('unknown');
       return 'unknown';
     }
-    if (sendResponse.status === 'ERROR') {
-      throw mapSendFailure(sendResponse.errorResult, request.stage, ctx.sdk);
-    }
-    // PENDING and DUPLICATE mean the network knows about this transaction; poll.
-    const outcome = await pollTransaction(ctx, handle, hash, request.stage);
-    if (outcome === 'success') {
-      if (finalizeOnSuccess) handle.transition('success');
-      return 'success';
-    }
-    if (outcome === 'failed') {
-      // pollTransaction already recorded the error key when known.
-      handle.transition('failed');
-      return 'failed';
-    }
-    handle.transition('unknown');
-    return 'unknown';
   } catch (error) {
     if (error instanceof StellarError && error.code === 'unfunded' && handle.state === 'preparing') {
       handle.fail(error);

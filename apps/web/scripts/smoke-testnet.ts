@@ -136,6 +136,19 @@ interface LiveServiceModule {
   readonly createLiveStellarService: () => Promise<SmokeService>;
 }
 
+interface TxBusEvent {
+  readonly type: 'tx';
+  readonly detail?: { readonly hash?: string; readonly errorKey?: string };
+}
+
+interface EventsModule {
+  readonly bus: {
+    on(type: 'tx', listener: (event: TxBusEvent) => void): () => void;
+  };
+}
+
+const txErrorKeys = new Map<string, string>();
+
 // ---- Paths and constants ----------------------------------------------------
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
@@ -210,6 +223,7 @@ interface TxOutcome {
   readonly terminal: TxState;
   readonly hash: string | null;
   readonly states: readonly TxState[];
+  readonly errorKey?: string;
 }
 
 async function awaitTx(handle: TxHandle): Promise<TxOutcome> {
@@ -220,14 +234,21 @@ async function awaitTx(handle: TxHandle): Promise<TxOutcome> {
   try {
     const terminal = await handle.result;
     if (states[states.length - 1] !== terminal) states.push(terminal);
-    return { terminal, hash: handle.hash, states };
+    const errorKey = handle.hash === null ? undefined : txErrorKeys.get(handle.hash);
+    return {
+      terminal,
+      hash: handle.hash,
+      states,
+      ...(errorKey !== undefined ? { errorKey } : {}),
+    };
   } finally {
     unsubscribe();
   }
 }
 
 function formatOutcome(outcome: TxOutcome): string {
-  return `state=${outcome.terminal} hash=${outcome.hash ?? 'n/a'} states=${outcome.states.join('->')}`;
+  const errorKey = outcome.errorKey === undefined ? '' : ` errorKey=${outcome.errorKey}`;
+  return `state=${outcome.terminal} hash=${outcome.hash ?? 'n/a'} states=${outcome.states.join('->')}${errorKey}`;
 }
 
 // ---- Manifest types and parsing --------------------------------------------
@@ -839,6 +860,7 @@ async function runSmoke(): Promise<number> {
   const summary = newSummary();
   let server: ViteDevServer | null = null;
   let service: SmokeService | null = null;
+  let unsubscribeTx: (() => void) | null = null;
 
   try {
     server = await createServer({
@@ -846,6 +868,14 @@ async function runSmoke(): Promise<number> {
       appType: 'custom',
       logLevel: 'error',
       server: { middlewareMode: true },
+    });
+    const eventsModule = (await server.ssrLoadModule('/src/core/events.ts')) as unknown as EventsModule;
+    unsubscribeTx = eventsModule.bus.on('tx', (event) => {
+      const hash = event.detail?.hash;
+      const errorKey = event.detail?.errorKey;
+      if (hash !== undefined && hash.length > 0 && errorKey !== undefined) {
+        txErrorKeys.set(hash, errorKey);
+      }
     });
     const liveModule = (await server.ssrLoadModule(
       '/src/stellar/liveService.ts',
@@ -876,6 +906,7 @@ async function runSmoke(): Promise<number> {
   } catch (error) {
     logFail(summary, 'smoke run', describeError(error));
   } finally {
+    if (unsubscribeTx !== null) unsubscribeTx();
     if (service !== null) {
       try {
         service.dispose();

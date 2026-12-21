@@ -387,6 +387,30 @@ describe('LiveStellarService', () => {
       expect(h.rpc.calls.getTransaction).toBe(1);
     });
 
+    it('serializes concurrent wallet transactions on the source account', async () => {
+      const h = await createHarness();
+      h.service.createWallet();
+      const gate = deferred<void>();
+      let first = true;
+      h.rpc.getAccountImpl = async (address) => {
+        if (first) {
+          first = false;
+          await gate.promise;
+        }
+        return new sdk.Account(address, '1');
+      };
+      const firstHandle = await h.service.sendPayment(DESTINATION, '1');
+      const secondHandle = await h.service.sendPayment(DESTINATION, '2');
+      await flushMicrotasks(10);
+      expect(h.rpc.calls.getAccount).toBe(1);
+      expect(h.rpc.calls.sendTransaction).toBe(0);
+      gate.resolve();
+      expect(await firstHandle.result).toBe('success');
+      expect(await secondHandle.result).toBe('success');
+      expect(h.rpc.calls.getAccount).toBe(2);
+      expect(h.rpc.calls.sendTransaction).toBe(2);
+    });
+
     it('rejects invalid destination and amount without touching RPC', async () => {
       const h = await createHarness();
       h.service.createWallet();
@@ -421,22 +445,40 @@ describe('LiveStellarService', () => {
       const cases: Array<{
         result: sdk.xdr.TransactionResult;
         key: string;
+        attempts: number;
       }> = [
-        { result: txBadSeqResult(), key: 'errors.tx.sequence' },
-        { result: txPaymentUnderfundedResult(), key: 'errors.payment.insufficient' },
-        { result: txPaymentNoDestinationResult(), key: 'errors.payment.destination' },
+        { result: txBadSeqResult(), key: 'errors.tx.sequence', attempts: config.network.maxRetries + 1 },
+        { result: txPaymentUnderfundedResult(), key: 'errors.payment.insufficient', attempts: 1 },
+        { result: txPaymentNoDestinationResult(), key: 'errors.payment.destination', attempts: 1 },
       ];
       for (const testCase of cases) {
         const h = await createHarness();
         h.service.createWallet();
-        h.rpc.sendStatuses = ['ERROR'];
+        h.rpc.sendStatuses = Array.from({ length: testCase.attempts }, () => 'ERROR' as const);
         h.rpc.failureResult = testCase.result;
         const bus = h.bus;
         const events = txEvents(bus);
         const handle = await h.service.sendPayment(DESTINATION, '1');
         expect(await handle.result).toBe('failed');
         expect(events.at(-1)?.detail?.errorKey).toBe(testCase.key);
+        expect(h.rpc.calls.sendTransaction).toBe(testCase.attempts);
       }
+    });
+
+    it('rebuilds and succeeds when the first submission is rejected for a stale sequence', async () => {
+      const h = await createHarness();
+      h.service.createWallet();
+      h.rpc.sendStatuses = ['ERROR', 'PENDING'];
+      h.rpc.failureResult = txBadSeqResult();
+      const bus = h.bus;
+      const events = txEvents(bus);
+      const handle = await h.service.sendPayment(DESTINATION, '1');
+      expect(await handle.result).toBe('success');
+      expect(h.rpc.calls.sendTransaction).toBe(2);
+      expect(h.rpc.calls.getAccount).toBe(2);
+      expect(h.rpc.calls.simulateTransaction).toBe(0);
+      expect(events.some((event) => event.detail?.errorKey === 'errors.tx.sequence')).toBe(false);
+      expect(events.at(-1)?.state).toBe('success');
     });
 
     it('enters unknown with a preserved hash when submission is ambiguous', async () => {
