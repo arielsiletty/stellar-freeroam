@@ -315,15 +315,32 @@ function lookupDottedKey(root: unknown, dottedKey: string): unknown {
   return current;
 }
 
+function lookupErrorKey(root: unknown, locale: 'id' | 'en', dottedKey: string): unknown {
+  if (typeof root !== 'object' || root === null) return undefined;
+  const record = root as Record<string, unknown>;
+  const container = record['errors'];
+  if (typeof container === 'object' && container !== null) {
+    const localeMap = (container as Record<string, unknown>)[locale];
+    if (typeof localeMap === 'object' && localeMap !== null) {
+      const localized = lookupDottedKey(localeMap, dottedKey);
+      if (typeof localized === 'string') return localized;
+    }
+  }
+  const topLevel = lookupDottedKey(root, dottedKey);
+  return typeof topLevel === 'string' ? topLevel : undefined;
+}
+
 describe.skipIf(errorsJsonPath === undefined)('errors.json content keys', () => {
-  it('defines a non-empty message for every error key', () => {
+  it('defines a non-empty message for every error key in both locales', () => {
     if (errorsJsonPath === undefined) throw new Error('Expected errors.json to exist');
     const parsed: unknown = JSON.parse(readFileSync(errorsJsonPath, 'utf8'));
-    for (const key of Object.values(ERROR_KEY_BY_CODE)) {
-      const value = lookupDottedKey(parsed, key);
-      expect(typeof value, `missing content key ${key}`).toBe('string');
-      if (typeof value === 'string') {
-        expect(value.trim().length, `empty content key ${key}`).toBeGreaterThan(0);
+    for (const locale of ['id', 'en'] as const) {
+      for (const key of Object.values(ERROR_KEY_BY_CODE)) {
+        const value = lookupErrorKey(parsed, locale, key);
+        expect(typeof value, `missing ${locale} content key ${key}`).toBe('string');
+        if (typeof value === 'string') {
+          expect(value.trim().length, `empty ${locale} content key ${key}`).toBeGreaterThan(0);
+        }
       }
     }
   });

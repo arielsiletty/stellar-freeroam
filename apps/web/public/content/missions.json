@@ -1,0 +1,72 @@
+{
+  "missions": [
+    {
+      "id": "bab-0-langkah-pertama",
+      "chapter": 0,
+      "titleKey": "mission.bab-0-langkah-pertama.title",
+      "descriptionKey": "mission.bab-0-langkah-pertama.description",
+      "requires": [],
+      "trigger": { "event": "markers", "count": 3 },
+      "learningMoment": "lm.first-steps",
+      "reward": "badge.explorer"
+    },
+    {
+      "id": "bab-1-lahir-di-testnet",
+      "chapter": 1,
+      "titleKey": "mission.bab-1-lahir-di-testnet.title",
+      "descriptionKey": "mission.bab-1-lahir-di-testnet.description",
+      "requires": ["bab-0-langkah-pertama"],
+      "trigger": { "event": "tx", "kind": "fund", "state": "success" },
+      "learningMoment": "lm.account",
+      "reward": "badge.resident"
+    },
+    {
+      "id": "bab-2-kirim-kabar",
+      "chapter": 2,
+      "titleKey": "mission.bab-2-kirim-kabar.title",
+      "descriptionKey": "mission.bab-2-kirim-kabar.description",
+      "requires": ["bab-1-lahir-di-testnet"],
+      "trigger": { "event": "tx", "kind": "payment", "state": "success" },
+      "learningMoment": "lm.payment",
+      "reward": "badge.courier"
+    },
+    {
+      "id": "bab-3-lihat-buku-besar",
+      "chapter": 3,
+      "titleKey": "mission.bab-3-lihat-buku-besar.title",
+      "descriptionKey": "mission.bab-3-lihat-buku-besar.description",
+      "requires": ["bab-2-kirim-kabar"],
+      "trigger": { "event": "tx-detail-opened", "kind": "payment" },
+      "learningMoment": "lm.ledger",
+      "reward": "badge.witness"
+    },
+    {
+      "id": "bab-4-bengkel-kontrak",
+      "chapter": 4,
+      "titleKey": "mission.bab-4-bengkel-kontrak.title",
+      "descriptionKey": "mission.bab-4-bengkel-kontrak.description",
+      "requires": ["bab-3-lihat-buku-besar"],
+      "trigger": { "event": "tx", "kind": "deploy", "state": "success" },
+      "learningMoment": "lm.deploy",
+      "reward": "badge.builder"
+    },
+    {
+      "id": "bab-5-panggil-kontrak",
+      "chapter": 5,
+      "titleKey": "mission.bab-5-panggil-kontrak.title",
+      "descriptionKey": "mission.bab-5-panggil-kontrak.description",
+      "requires": ["bab-4-bengkel-kontrak"],
+      "trigger": { "event": "tx", "kind": "invoke", "state": "success" },
+      "learningMoment": "lm.invoke",
+      "reward": "badge.engineer"
+    }
+  ],
+  "badges": [
+    { "id": "badge.explorer", "nameKey": "badge.explorer.name" },
+    { "id": "badge.resident", "nameKey": "badge.resident.name" },
+    { "id": "badge.courier", "nameKey": "badge.courier.name" },
+    { "id": "badge.witness", "nameKey": "badge.witness.name" },
+    { "id": "badge.builder", "nameKey": "badge.builder.name" },
+    { "id": "badge.engineer", "nameKey": "badge.engineer.name" }
+  ]
+}

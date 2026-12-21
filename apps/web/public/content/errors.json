@@ -1,0 +1,94 @@
+{
+  "errors": {
+    "id": {
+      "errors": {
+        "account": {
+          "unfunded": "Akun testnetmu belum aktif atau belum punya saldo. Datangi Air Mancur Friendbot dan minta XLM testnet gratis dulu."
+        },
+        "payment": {
+          "insufficient": "Saldo XLM testnetmu tidak cukup untuk jumlah dan biaya transaksi ini. Kurangi jumlahnya atau minta saldo lagi di Air Mancur Friendbot.",
+          "destination": "Alamat tujuan tidak ditemukan di testnet. Periksa lagi alamatnya atau pilih penerima dari penduduk yang ada di peta."
+        },
+        "tx": {
+          "sequence": "Nomor urut transaksi tidak cocok dengan catatan jaringan. Muat ulang data akun lalu coba kirim sekali lagi, dan jangan kirim berulang kali.",
+          "failed": "Transaksi ditolak saat diproses jaringan. Baca pesan di layar, perbaiki penyebabnya, lalu coba lagi dengan transaksi baru.",
+          "rejected": "Jaringan menolak transaksi ini sebelum masuk buku besar. Periksa jumlah, alamat tujuan, dan biayanya, lalu ulangi.",
+          "cancelled": "Transaksi dibatalkan sebelum dikirim ke jaringan. Tidak ada saldo yang berubah; jalankan aksinya lagi kalau sudah siap."
+        },
+        "simulation": {
+          "failed": "Simulasi kontrak gagal, jadi transaksi belum dikirim. Periksa parameter dan pilihan fungsinya, lalu coba lagi."
+        },
+        "network": {
+          "unreachable": "Kota tidak bisa menghubungi jaringan testnet Stellar. Periksa koneksi internetmu lalu coba lagi; kamu tetap bisa berjalan-jalan di kota.",
+          "offline": "Peramban mendeteksi kamu sedang luring. Sambungkan kembali internet, lalu ulangi aksinya setelah status jaringan kembali daring.",
+          "rate-limit": "Permintaan ke jaringan terlalu cepat dan dibatasi sementara. Tunggu beberapa detik, lalu coba lagi satu kali.",
+          "timeout": "Jaringan tidak menjawab dalam batas waktu. Cek status transaksi dengan hash-nya dulu; jangan kirim ulang sebelum statusnya jelas.",
+          "server": "Layanan testnet sedang bermasalah di sisinya. Tunggu sebentar lalu coba lagi, atau cek status jaringan di layar luring."
+        },
+        "contract": {
+          "not-found": "Kontrak dengan ID itu tidak ditemukan di testnet. Pastikan kontraknya sudah di-deploy atau pilih bangunan kontrak yang masih ada."
+        },
+        "deploy": {
+          "failed": "Kontrak gagal di-deploy ke testnet. Periksa parameter template dan koneksi jaringan, lalu coba deploy lagi."
+        },
+        "fund": {
+          "already-funded": "Akun testnet ini sudah pernah diisi Friendbot. Kamu tidak perlu meminta lagi; gunakan saldo yang ada atau lanjut ke misi berikutnya.",
+          "failed": "Friendbot gagal mengisi saldo testnetmu. Tunggu sebentar lalu coba lagi di Air Mancur Friendbot."
+        },
+        "wallet": {
+          "invalid": "Kunci dompet testnet di peramban ini rusak atau tidak dikenali. Mulai ulang petualangan untuk membuat pasangan kunci baru.",
+          "missing": "Belum ada dompet testnet di peramban ini. Mulai petualangan baru dulu supaya pasangan kunci dibuat.",
+          "storage": "Peramban tidak mengizinkan penyimpanan data, jadi dompet tidak bisa disimpan. Aktifkan penyimpanan situs atau matikan mode privat, lalu muat ulang halaman."
+        },
+        "sdk": {
+          "load": "Pustaka Stellar gagal dimuat dari server game. Periksa koneksi internet lalu muat ulang halaman."
+        }
+      }
+    },
+    "en": {
+      "errors": {
+        "account": {
+          "unfunded": "Your testnet account is not active or has no balance yet. Visit the Friendbot Fountain and request free testnet XLM first."
+        },
+        "payment": {
+          "insufficient": "Your testnet XLM balance is not enough for this amount and fee. Lower the amount or request more funds at the Friendbot Fountain.",
+          "destination": "That destination address was not found on testnet. Check the address again or pick a resident from the map."
+        },
+        "tx": {
+          "sequence": "The transaction sequence number does not match the network record. Reload the account data and try once more, and avoid resubmitting repeatedly.",
+          "failed": "The network rejected the transaction while processing it. Read the message on screen, fix the cause, then try again with a new transaction.",
+          "rejected": "The network refused this transaction before it reached the ledger. Check the amount, destination, and fee, then try again.",
+          "cancelled": "The transaction was cancelled before it was sent to the network. No balance changed; run the action again when you are ready."
+        },
+        "simulation": {
+          "failed": "The contract simulation failed, so the transaction was not sent. Check the parameters and selected function, then try again."
+        },
+        "network": {
+          "unreachable": "The city cannot reach the Stellar testnet network. Check your internet connection and try again; you can still walk around the city meanwhile.",
+          "offline": "Your browser reports that you are offline. Reconnect to the internet, then repeat the action once the network status is online again.",
+          "rate-limit": "Requests to the network were too fast and are temporarily limited. Wait a few seconds, then try once more.",
+          "timeout": "The network did not answer within the time limit. Check the transaction status by its hash first; do not resend until the status is clear.",
+          "server": "The testnet service is having trouble on its side. Wait a moment and try again, or check the network status on the offline screen."
+        },
+        "contract": {
+          "not-found": "No contract with that ID was found on testnet. Make sure it was deployed, or choose a contract building that still exists."
+        },
+        "deploy": {
+          "failed": "The contract failed to deploy to testnet. Check the template parameters and your network connection, then try deploying again."
+        },
+        "fund": {
+          "already-funded": "This testnet account has already been funded by Friendbot. You do not need to request again; use the existing balance or continue to the next mission.",
+          "failed": "Friendbot failed to fund your testnet balance. Wait a moment and try again at the Friendbot Fountain."
+        },
+        "wallet": {
+          "invalid": "The testnet wallet key in this browser is damaged or unrecognized. Restart the adventure to create a new keypair.",
+          "missing": "There is no testnet wallet in this browser yet. Start a new adventure first so a keypair can be created.",
+          "storage": "The browser is not allowing data storage, so the wallet cannot be saved. Enable site storage or leave private mode, then reload the page."
+        },
+        "sdk": {
+          "load": "The Stellar library failed to load from the game server. Check your internet connection and reload the page."
+        }
+      }
+    }
+  }
+}

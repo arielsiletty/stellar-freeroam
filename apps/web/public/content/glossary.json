@@ -1,0 +1,29 @@
+{
+  "terms": [
+    { "id": "account", "termKey": "glossary.term.account", "definitionKey": "glossary.def.account" },
+    { "id": "address", "termKey": "glossary.term.address", "definitionKey": "glossary.def.address" },
+    { "id": "keypair", "termKey": "glossary.term.keypair", "definitionKey": "glossary.def.keypair" },
+    { "id": "wallet", "termKey": "glossary.term.wallet", "definitionKey": "glossary.def.wallet" },
+    { "id": "testnet", "termKey": "glossary.term.testnet", "definitionKey": "glossary.def.testnet" },
+    { "id": "mainnet", "termKey": "glossary.term.mainnet", "definitionKey": "glossary.def.mainnet" },
+    { "id": "ledger", "termKey": "glossary.term.ledger", "definitionKey": "glossary.def.ledger" },
+    { "id": "transaction", "termKey": "glossary.term.transaction", "definitionKey": "glossary.def.transaction" },
+    { "id": "operation", "termKey": "glossary.term.operation", "definitionKey": "glossary.def.operation" },
+    { "id": "fee", "termKey": "glossary.term.fee", "definitionKey": "glossary.def.fee" },
+    { "id": "stroop", "termKey": "glossary.term.stroop", "definitionKey": "glossary.def.stroop" },
+    { "id": "sequence", "termKey": "glossary.term.sequence", "definitionKey": "glossary.def.sequence" },
+    { "id": "balance", "termKey": "glossary.term.balance", "definitionKey": "glossary.def.balance" },
+    { "id": "friendbot", "termKey": "glossary.term.friendbot", "definitionKey": "glossary.def.friendbot" },
+    { "id": "explorer", "termKey": "glossary.term.explorer", "definitionKey": "glossary.def.explorer" },
+    { "id": "hash", "termKey": "glossary.term.hash", "definitionKey": "glossary.def.hash" },
+    { "id": "contract", "termKey": "glossary.term.contract", "definitionKey": "glossary.def.contract" },
+    { "id": "wasm", "termKey": "glossary.term.wasm", "definitionKey": "glossary.def.wasm" },
+    { "id": "deploy", "termKey": "glossary.term.deploy", "definitionKey": "glossary.def.deploy" },
+    { "id": "invoke", "termKey": "glossary.term.invoke", "definitionKey": "glossary.def.invoke" },
+    { "id": "state", "termKey": "glossary.term.state", "definitionKey": "glossary.def.state" },
+    { "id": "ttl", "termKey": "glossary.term.ttl", "definitionKey": "glossary.def.ttl" },
+    { "id": "soroban", "termKey": "glossary.term.soroban", "definitionKey": "glossary.def.soroban" },
+    { "id": "authorization", "termKey": "glossary.term.authorization", "definitionKey": "glossary.def.authorization" },
+    { "id": "signature", "termKey": "glossary.term.signature", "definitionKey": "glossary.def.signature" }
+  ]
+}
