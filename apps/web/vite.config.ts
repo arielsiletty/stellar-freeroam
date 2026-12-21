@@ -3,18 +3,23 @@ import { defineConfig } from 'vite';
 
 const src = (p: string): string => fileURLToPath(new URL(`./src/${p}`, import.meta.url));
 
+const alias = {
+  '@core': src('core'),
+  '@world': src('world'),
+  '@player': src('player'),
+  '@ui': src('ui'),
+  '@missions': src('missions'),
+  '@workshop': src('workshop'),
+  '@content': src('content'),
+};
+
 export default defineConfig({
   resolve: {
-    alias: {
-      '@core': src('core'),
-      '@world': src('world'),
-      '@player': src('player'),
-      '@ui': src('ui'),
-      '@missions': src('missions'),
-      '@stellar': src('stellar'),
-      '@workshop': src('workshop'),
-      '@content': src('content'),
-    },
+    alias: [
+      ...Object.entries(alias).map(([find, replacement]) => ({ find, replacement })),
+      // The `@stellar` alias must not capture the `@stellar/stellar-sdk` package.
+      { find: /^@stellar\/(?!stellar-sdk(?:\/|$))/, replacement: `${src('stellar')}/` },
+    ],
   },
   server: {
     port: 5173,
