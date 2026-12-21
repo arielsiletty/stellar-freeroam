@@ -127,6 +127,8 @@ export interface RenderConfig {
   readonly shadowNormalBias: number;
   /** Extra shadow orthographic padding beyond the focus distance (m). */
   readonly shadowCameraPadding: number;
+  /** Near plane of the sun shadow camera (m). */
+  readonly shadowNear: number;
   /** Radius of the sky dome mesh in metres (must stay below the far plane). */
   readonly skyDomeRadius: number;
   readonly skyDomeSegments: number;
@@ -242,6 +244,20 @@ export interface GreyboxConfig {
   readonly seed: string;
   /** Distance from a chunk centre to a sub-cell centre (m). */
   readonly cellCentreOffset: number;
+  /** Subdivisions per chunk edge used for building candidate cells. */
+  readonly buildingSubCellAxis: number;
+  /** Candidate placement attempts per desired building. */
+  readonly buildingAttemptsPerTarget: number;
+  /** Clearance (m) kept between buildings and fixed obstacles. */
+  readonly buildingObstacleMargin: number;
+  /** Extra clearance (m) kept between buildings and road strips (m). */
+  readonly buildingRoadMargin: number;
+  /** Grid subdivisions per chunk edge used for tree candidates. */
+  readonly treeGridPerChunk: number;
+  /** Half-extent (m) reserved around a tree when checking obstacles. */
+  readonly treeClearance: number;
+  /** Distance (m) from the plaza fence to the corner lamps. */
+  readonly plazaLampInset: number;
   /** Maximum random offset of a building from its cell centre (m). */
   readonly buildingJitter: number;
   readonly minBuildingsPerChunk: number;
@@ -257,6 +273,10 @@ export interface GreyboxConfig {
   readonly roofOverhang: number;
   readonly roofThickness: number;
   readonly rooftopUnitChance: number;
+  /** Rooftop unit X offset as a fraction of building width. */
+  readonly rooftopUnitOffsetFx: number;
+  /** Rooftop unit Z offset as a fraction of building depth. */
+  readonly rooftopUnitOffsetFz: number;
   readonly rooftopUnitWidth: number;
   readonly rooftopUnitHeight: number;
   readonly rooftopUnitDepth: number;
@@ -321,6 +341,10 @@ export interface GreyboxConfig {
   readonly benchBackHeight: number;
   readonly benchBackThickness: number;
   readonly benchLegWidth: number;
+  /** Bench leg inset as a fraction of bench width. */
+  readonly benchLegInsetFraction: number;
+  /** Bench leg depth as a fraction of bench depth. */
+  readonly benchLegDepthFraction: number;
   readonly benchOffset: number;
   /** Fence segment length along one plaza side (m). */
   readonly fenceLength: number;
@@ -480,6 +504,7 @@ export const config: Config = {
     shadowBias: -0.0006, // policy
     shadowNormalBias: 0.03, // policy
     shadowCameraPadding: 2, // policy
+    shadowNear: 1, // policy
     skyDomeRadius: 280, // policy: inside the 300 m far plane
     skyDomeSegments: 24, // policy
     skyDomeRings: 12, // policy
@@ -545,6 +570,13 @@ export const config: Config = {
   greybox: {
     seed: 'kota-pertama', // policy
     cellCentreOffset: 11, // derived: (chunkSize - 2 * roadHalfWidth) / 4
+    buildingSubCellAxis: 2, // policy
+    buildingAttemptsPerTarget: 6, // policy
+    buildingObstacleMargin: 1, // policy
+    buildingRoadMargin: 1.5, // policy
+    treeGridPerChunk: 3, // policy
+    treeClearance: 1, // policy
+    plazaLampInset: 1, // policy
     buildingJitter: 1.5, // policy
     minBuildingsPerChunk: 1, // policy
     maxBuildingsPerChunk: 4, // policy: one per sub-cell
@@ -558,6 +590,8 @@ export const config: Config = {
     roofOverhang: 0.35, // policy
     roofThickness: 0.35, // policy
     rooftopUnitChance: 0.45, // policy
+    rooftopUnitOffsetFx: 0.18, // policy
+    rooftopUnitOffsetFz: -0.12, // policy
     rooftopUnitWidth: 3.2, // policy
     rooftopUnitHeight: 1.4, // policy
     rooftopUnitDepth: 2.2, // policy
@@ -616,6 +650,8 @@ export const config: Config = {
     benchBackHeight: 0.55, // policy
     benchBackThickness: 0.1, // policy
     benchLegWidth: 0.12, // policy
+    benchLegInsetFraction: 0.1, // policy
+    benchLegDepthFraction: 0.8, // policy
     benchOffset: 8, // policy: distance from plaza / district centre
     fenceLength: 8, // derived: districtTileSize / 2 - fenceOpeningHalf
     fenceHeight: 1.0, // policy

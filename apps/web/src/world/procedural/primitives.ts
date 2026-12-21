@@ -15,9 +15,6 @@ const HALF = 0.5;
 const TWO_PI = Math.PI * 2;
 const CAPSULE_CAP_SEGMENTS = 4;
 const CAPSULE_RADIAL_SEGMENTS = 8;
-/** Small roof-unit placement fractions relative to building footprint. */
-const UNIT_OFFSET_FX = 0.18;
-const UNIT_OFFSET_FZ = -0.12;
 
 export interface Placement {
   readonly x: number;
@@ -185,8 +182,8 @@ export function boxBuilding(
   const sin = Math.sin(rotY);
 
   if (options.rooftopUnit) {
-    const lx = width * UNIT_OFFSET_FX;
-    const lz = depth * UNIT_OFFSET_FZ;
+    const lx = width * config.greybox.rooftopUnitOffsetFx;
+    const lz = depth * config.greybox.rooftopUnitOffsetFz;
     lit.addBox(
       x + lx * cos + lz * sin,
       topY + g.rooftopUnitHeight * HALF,
@@ -354,8 +351,9 @@ export function bench(lit: GeometryBuilder, _glow: GeometryBuilder, options: Ben
   const leg = options.legColor ?? palette.metal;
 
   const legHeight = g.benchSeatHeight - g.benchSeatThickness;
-  const legOffset = g.benchWidth * HALF - g.benchLegWidth * HALF - g.benchWidth * 0.1;
-  const legDepth = g.benchDepth * 0.8;
+  const legOffset =
+    g.benchWidth * HALF - g.benchLegWidth * HALF - g.benchWidth * g.benchLegInsetFraction;
+  const legDepth = g.benchDepth * g.benchLegDepthFraction;
 
   for (let side = -1; side <= 1; side += 2) {
     const lx = legOffset * side;

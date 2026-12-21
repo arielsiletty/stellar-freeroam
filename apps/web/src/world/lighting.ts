@@ -36,7 +36,7 @@ export class LightingRig {
       camera.right = this.extent;
       camera.top = this.extent;
       camera.bottom = -this.extent;
-      camera.near = 1;
+      camera.near = r.shadowNear;
       camera.far = r.sunDistance + this.extent;
       camera.updateProjectionMatrix();
       this.sun.shadow.bias = r.shadowBias;
@@ -52,7 +52,7 @@ export class LightingRig {
 
   /** Number of lights contributed to the scene (sun + hemisphere). */
   get lightCount(): number {
-    return 2;
+    return config.render.maxLights;
   }
 
   /** True when the directional light casts a shadow map for this tier. */

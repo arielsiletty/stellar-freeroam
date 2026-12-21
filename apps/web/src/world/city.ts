@@ -33,21 +33,22 @@ const HALF = 0.5;
 const HALF_PI = Math.PI * 0.5;
 const PI = Math.PI;
 
+const GREYBOX = config.greybox;
 /** Grid subdivisions per chunk used for building candidate cells. */
-const BUILDING_SUB_CELL_AXIS = 2;
+const BUILDING_SUB_CELL_AXIS = GREYBOX.buildingSubCellAxis;
 const BUILDING_SUB_CELLS = BUILDING_SUB_CELL_AXIS * BUILDING_SUB_CELL_AXIS;
 /** Candidate attempts per desired building before the chunk is left sparse. */
-const BUILDING_ATTEMPTS_PER_TARGET = 6;
+const BUILDING_ATTEMPTS_PER_TARGET = GREYBOX.buildingAttemptsPerTarget;
 /** Clearance (m) kept between buildings and fixed obstacles such as the plaza. */
-const OBSTACLE_MARGIN = 1;
+const OBSTACLE_MARGIN = GREYBOX.buildingObstacleMargin;
 /** Extra clearance (m) kept between buildings and road strips. */
-const ROAD_CLEAR_MARGIN = 1.5;
+const ROAD_CLEAR_MARGIN = GREYBOX.buildingRoadMargin;
 /** Grid subdivisions per chunk used for tree candidates. */
-const TREE_GRID_PER_CHUNK = 3;
+const TREE_GRID_PER_CHUNK = GREYBOX.treeGridPerChunk;
 /** Half-extent (m) reserved around a tree when checking obstacles. */
-const TREE_CLEARANCE = 1;
+const TREE_CLEARANCE = GREYBOX.treeClearance;
 /** Distance (m) from the plaza fence to the corner lamps. */
-const PLAZA_LAMP_INSET = 1;
+const PLAZA_LAMP_INSET = GREYBOX.plazaLampInset;
 
 export const CITY_HALF_SIZE = config.world.citySize * HALF;
 export const CHUNK_SIZE = config.world.chunkSize;
