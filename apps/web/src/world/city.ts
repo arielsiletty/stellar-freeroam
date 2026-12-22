@@ -14,6 +14,17 @@
 
 import { config } from '@core/config';
 import {
+  buildFountain,
+  buildGuideMarkers,
+  buildLedgerSign,
+  buildObservatory,
+  buildPostOffice,
+  buildSoroswapGate,
+  buildWalletHome,
+  buildWorkshop,
+} from './buildings';
+import { CITY_LAYOUT } from './layout';
+import {
   bench,
   boxBuilding,
   buildingAppearanceFromHash,
@@ -202,10 +213,12 @@ export function createCity(): BuiltCity {
   };
 
   const zones = createDistrictZones();
+  const layout = CITY_LAYOUT;
+  const districtWorld = config.districtWorld;
   const tileHalf = g.districtTileSize * HALF;
 
-  // Fixed obstacles that no building may overlap: birth plaza, district tiles
-  // and the Ledger Tower footprint.
+  // Fixed obstacles that no building may overlap: birth plaza, district tiles,
+  // the Ledger Tower footprint and guide marker signposts.
   const staticObstacles: Rect[] = [
     rectFor(spawnX, spawnZ, g.plazaClearHalf, g.plazaClearHalf),
     ...zones.map((zone) => rectFor(zone.x, zone.z, tileHalf, tileHalf)),
@@ -214,6 +227,14 @@ export function createCity(): BuiltCity {
       g.ledgerOffsetZ,
       g.ledgerTowerBaseWidth * HALF,
       g.ledgerTowerBaseDepth * HALF,
+    ),
+    ...layout.markers.map((marker) =>
+      rectFor(
+        marker.x,
+        marker.z,
+        Math.max(districtWorld.markerBoardWidth, districtWorld.markerPostWidth) * HALF,
+        Math.max(districtWorld.markerBoardDepth, districtWorld.markerPostWidth) * HALF,
+      ),
     ),
   ];
 
@@ -342,14 +363,37 @@ export function createCity(): BuiltCity {
       x: zone.x,
       z: zone.z,
       accentColor: zone.accent,
-      beacon: zone.beacon,
+      beacon: false,
     });
     if (zone.beacon) {
+      const beaconOffset = districtWorld.beaconOffsets[zone.key];
+      const beaconX = zone.x + beaconOffset.x;
+      const beaconZ = zone.z + beaconOffset.z;
+      const beaconChunk = chunkAt(beaconX, beaconZ);
+      const beaconBase = g.districtTileThickness;
+      beaconChunk.lit.addBox(
+        beaconX,
+        beaconBase + g.districtBeaconHeight * HALF,
+        beaconZ,
+        g.districtBeaconWidth,
+        g.districtBeaconHeight,
+        g.districtBeaconDepth,
+        zone.accent,
+      );
+      beaconChunk.glow.addBox(
+        beaconX,
+        beaconBase + g.districtBeaconHeight + g.districtBeaconCapHeight * HALF,
+        beaconZ,
+        g.districtBeaconCapWidth,
+        g.districtBeaconCapHeight,
+        g.districtBeaconCapWidth,
+        zone.accent,
+      );
       colliders.push({
         kind: 'prop',
-        cx: zone.x,
-        cy: g.districtTileThickness + g.districtBeaconHeight * HALF,
-        cz: zone.z,
+        cx: beaconX,
+        cy: beaconBase + g.districtBeaconHeight * HALF,
+        cz: beaconZ,
         hx: g.districtBeaconWidth * HALF,
         hy: g.districtBeaconHeight * HALF,
         hz: g.districtBeaconDepth * HALF,
@@ -395,6 +439,50 @@ export function createCity(): BuiltCity {
     hz: g.ledgerTowerMidWidth * HALF,
   });
 
+  const buildersFor = (x: number, z: number): { readonly lit: GeometryBuilder; readonly glow: GeometryBuilder } => {
+    const chunk = chunkAt(x, z);
+    return { lit: chunk.lit, glow: chunk.glow };
+  };
+
+  // --- District landmarks ---------------------------------------------------
+  const fountainBuilders = buildersFor(layout.fountain.x, layout.fountain.z);
+  colliders.push(
+    ...buildFountain(fountainBuilders.lit, fountainBuilders.glow, {
+      x: layout.fountain.x,
+      z: layout.fountain.z,
+    }),
+  );
+
+  const ledgerSignBuilders = buildersFor(layout.ledger.sign.x, layout.ledger.sign.z);
+  buildLedgerSign(ledgerSignBuilders.lit, ledgerSignBuilders.glow, layout.ledger);
+
+  const walletBuilders = buildersFor(layout.wallet.houseX, layout.wallet.houseZ);
+  colliders.push(
+    ...buildWalletHome(walletBuilders.lit, walletBuilders.glow, layout.wallet),
+  );
+
+  const postBuilders = buildersFor(layout.post.officeX, layout.post.officeZ);
+  colliders.push(
+    ...buildPostOffice(postBuilders.lit, postBuilders.glow, layout.post),
+  );
+
+  const workshopBuilders = buildersFor(layout.workshop.workshopX, layout.workshop.workshopZ);
+  colliders.push(
+    ...buildWorkshop(workshopBuilders.lit, workshopBuilders.glow, layout.workshop),
+  );
+
+  const observatoryBuilders = buildersFor(layout.observatory.x, layout.observatory.z);
+  colliders.push(
+    ...buildObservatory(observatoryBuilders.lit, observatoryBuilders.glow, layout.observatory),
+  );
+
+  const soroswapBuilders = buildersFor(layout.soroswap.x, layout.soroswap.z);
+  colliders.push(
+    ...buildSoroswapGate(soroswapBuilders.lit, soroswapBuilders.glow, layout.soroswap),
+  );
+
+  colliders.push(...buildGuideMarkers(layout.markers, buildersFor));
+
   // --- Birth plaza props ----------------------------------------------------
   const plazaChunk = chunkAt(spawnX, spawnZ);
   const plazaHalf = g.plazaClearHalf;
@@ -414,7 +502,13 @@ export function createCity(): BuiltCity {
     { x: spawnX, z: spawnZ + g.benchOffset, rotY: PI },
     { x: spawnX, z: spawnZ - g.benchOffset, rotY: 0 },
   ];
+  const fountainClearance = districtWorld.fountainBasinRadius + g.benchWidth * HALF;
   for (const spot of benchSpots) {
+    const benchDx = spot.x - layout.fountain.x;
+    const benchDz = spot.z - layout.fountain.z;
+    if (benchDx * benchDx + benchDz * benchDz <= fountainClearance * fountainClearance) {
+      continue;
+    }
     bench(plazaChunk.lit, plazaChunk.glow, { x: spot.x, z: spot.z, rotY: spot.rotY });
     const cos = Math.abs(Math.cos(spot.rotY));
     const sin = Math.abs(Math.sin(spot.rotY));

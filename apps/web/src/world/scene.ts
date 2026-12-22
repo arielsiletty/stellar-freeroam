@@ -8,10 +8,11 @@ import {
   MeshLambertMaterial,
   PerspectiveCamera,
   Scene,
+  Vector3,
   type BufferGeometry,
 } from 'three';
 import { config, qualityProfiles, type QualityProfile, type QualityTier } from '@core/config';
-import { bus } from '@core/events';
+import { bus, type EventBus } from '@core/events';
 import type { QualityTierSetting } from '@core/store';
 import { AdaptiveResolution } from './adaptiveResolution';
 import {
@@ -20,8 +21,23 @@ import {
   type BuiltCity,
   type CityChunk,
 } from './city';
+import {
+  buildContractParkParts,
+  buildFountainBurstGeometry,
+  buildTowerOfflineOverlayGeometry,
+  buildTowerPulseHaloGeometry,
+} from './buildings';
 import type { CameraCast, CapsuleBody } from './collision';
+import { DistrictWorldState } from './districts/state';
 import { createFog, SkyDome } from './fog';
+import {
+  createContractInteractable,
+  createDistrictInteractables,
+  DistrictInteractionRuntime,
+  InteractableRegistry,
+  type WorldInteractionPrompt,
+} from './interactables';
+import { CITY_LAYOUT, type CityLayout } from './layout';
 import { LightingRig } from './lighting';
 import type { PhysicsWorld } from './physics';
 import {
@@ -64,7 +80,14 @@ export interface WorldOptions {
   readonly canvas: HTMLCanvasElement;
   readonly tier?: QualityTier;
   readonly createPlayer?: PlayerFactory;
+  /** Event bus override for tests; defaults to the process-wide bus. */
+  readonly bus?: EventBus;
+  /** Initial interaction prompt listener; can be replaced with `setPromptListener`. */
+  readonly onPromptChange?: (prompt: WorldInteractionPrompt | null) => void;
 }
+
+/** Listener notified when the focused interactable changes. */
+export type PromptListener = (prompt: WorldInteractionPrompt | null) => void;
 
 /** One frustum- and distance-cullable chunk mesh pair. */
 interface ChunkEntry {
@@ -101,6 +124,9 @@ export interface WorldStats {
   readonly staticTriangles: number;
   readonly lightCount: number;
   readonly physicsReady: boolean;
+  readonly contractCount: number;
+  readonly interactionId: string | null;
+  readonly worldOffline: boolean;
 }
 
 /** Map a user-facing quality setting to the tier used for this session. */
@@ -139,6 +165,23 @@ export class GameWorld {
   private readonly adaptive: AdaptiveResolution;
   private readonly probe = new FrameStatsProbe();
   private readonly geometries: BufferGeometry[] = [];
+
+  private readonly bus: EventBus;
+  private readonly layout: CityLayout = CITY_LAYOUT;
+  private readonly state: DistrictWorldState;
+  private readonly interactionRuntime: DistrictInteractionRuntime;
+  private readonly forwardScratch = new Vector3();
+  private promptListener: PromptListener | null;
+
+  private readonly fountainBurstMesh: Mesh;
+  private readonly towerHaloMesh: Mesh;
+  private readonly towerOfflineMesh: Mesh;
+  private contractLitMesh: Mesh | null = null;
+  private contractGlowMesh: Mesh | null = null;
+  private contractLitGeometry: BufferGeometry | null = null;
+  private contractGlowGeometry: BufferGeometry | null = null;
+  private lastPlayerX: number;
+  private lastPlayerZ: number;
 
   private readonly city: BuiltCity;
   private readonly spawnX = config.world.spawnX;
@@ -184,9 +227,13 @@ export class GameWorld {
     this.createPlayer = options.createPlayer ?? null;
     this.tier = options.tier ?? 'medium';
     this.profile = qualityProfiles[this.tier];
+    this.bus = options.bus ?? bus;
+    this.promptListener = options.onPromptChange ?? null;
     this.prevX = this.currX = this.spawnX;
     this.prevY = this.currY = this.spawnY;
     this.prevZ = this.currZ = this.spawnZ;
+    this.lastPlayerX = this.spawnX;
+    this.lastPlayerZ = this.spawnZ;
 
     this.camera = new PerspectiveCamera(
       config.render.fovDeg,
@@ -224,8 +271,74 @@ export class GameWorld {
     this.addTrees(this.city);
     this.capsuleMesh = this.addCapsule();
 
+    const registry = new InteractableRegistry(createDistrictInteractables(this.layout));
+    this.interactionRuntime = new DistrictInteractionRuntime(registry, {
+      bus: this.bus,
+      isOffline: () => this.state.ledger.isOffline,
+      onPromptChange: (prompt) => this.emitPrompt(prompt),
+    });
+    this.state = new DistrictWorldState({
+      bus: this.bus,
+      plots: this.layout.contractPlots,
+      onContractDeployed: (entry) => {
+        const plot = this.layout.contractPlots[entry.plotIndex];
+        if (plot) {
+          this.interactionRuntime.addInteractable(
+            createContractInteractable(entry.contractId, plot),
+          );
+        }
+        this.rebuildContractPark();
+      },
+    });
+
+    this.fountainBurstMesh = this.addFountainBurst();
+    this.towerHaloMesh = this.addTowerHalo();
+    this.towerOfflineMesh = this.addTowerOfflineOverlay();
+
     this.adaptive = new AdaptiveResolution();
     this.updateCamera(0);
+  }
+
+  /** Focused interactable prompt, or null when nothing is in reach. */
+  get interactionPrompt(): WorldInteractionPrompt | null {
+    return this.interactionRuntime.currentPrompt;
+  }
+
+  /** Interpolated player X from the most recent rendered frame (for HUD/minimap). */
+  get playerX(): number {
+    return this.lastPlayerX;
+  }
+
+  /** Interpolated player Z from the most recent rendered frame (for HUD/minimap). */
+  get playerZ(): number {
+    return this.lastPlayerZ;
+  }
+
+  /** True while the world is showing the offline state (grey tower). */
+  get worldOffline(): boolean {
+    return this.state.ledger.isOffline;
+  }
+
+  /** Event-derived world state (signs, tower, contracts, bursts). Read-only use. */
+  get worldState(): DistrictWorldState {
+    return this.state;
+  }
+
+  /** Replace the prompt listener and immediately sync it with the current prompt. */
+  setPromptListener(listener: PromptListener | null): void {
+    this.promptListener = listener;
+    if (listener) listener(this.interactionRuntime.currentPrompt);
+  }
+
+  /** Trigger the focused interactable (emits `interact` or an offline notice). */
+  triggerInteraction(): void {
+    this.interactionRuntime.trigger();
+  }
+
+  /** Toggle the offline world presentation and disable blockchain actions. */
+  setWorldOffline(offline: boolean): void {
+    this.state.setOffline(offline);
+    this.updateDistrictVisuals();
   }
 
   /** True once the Rapier world and capsule controller are live. */
@@ -244,18 +357,17 @@ export class GameWorld {
    */
   fixedUpdate(stepSeconds: number): void {
     if (this.disposed) return;
+    const dt =
+      stepSeconds > 0 ? Math.min(stepSeconds, config.budgets.maxDeltaSeconds) : 0;
+    this.state.tick(dt);
     const adapter = this.adapter;
     if (adapter) {
-      const dt =
-        stepSeconds > 0 ? Math.min(stepSeconds, config.budgets.maxDeltaSeconds) : 0;
       adapter.fixedUpdate(dt);
       return;
     }
     const capsule = this.capsule;
     const physics = this.physics;
     if (!capsule || !physics) return;
-    const dt =
-      stepSeconds > 0 ? Math.min(stepSeconds, config.budgets.maxDeltaSeconds) : 0;
     const movement = config.movement;
 
     if (capsule.grounded && this.velocityY <= 0) {
@@ -289,7 +401,7 @@ export class GameWorld {
       this.renderer.setAdaptiveScale(this.adaptive.scale);
       if (this.adaptive.isLocked30 && !this.fallbackEmitted) {
         this.fallbackEmitted = true;
-        bus.emit({ type: 'performance-mode', mode: '30', reason: FALLBACK_REASON });
+        this.bus.emit({ type: 'performance-mode', mode: '30', reason: FALLBACK_REASON });
       }
     }
 
@@ -301,11 +413,26 @@ export class GameWorld {
     const adapter = this.adapter;
     if (adapter) {
       adapter.render(alpha);
+      this.lastPlayerX = adapter.focusX;
+      this.lastPlayerZ = adapter.focusZ;
       this.sky.update(this.camera.position);
       this.lighting.updateShadowFocus(adapter.focusX, adapter.focusY, adapter.focusZ);
     } else {
       this.updateCamera(alpha);
     }
+    this.updateDistrictVisuals();
+    this.camera.getWorldDirection(this.forwardScratch);
+    const scanDt =
+      Number.isFinite(frameSeconds) && frameSeconds > 0
+        ? Math.min(frameSeconds, config.budgets.maxDeltaSeconds)
+        : 0;
+    this.interactionRuntime.update(
+      scanDt,
+      this.lastPlayerX,
+      this.lastPlayerZ,
+      this.forwardScratch.x,
+      this.forwardScratch.z,
+    );
     this.cullChunks(this.camera.position.x, this.camera.position.z);
     this.renderer.render(this.scene, this.camera);
 
@@ -347,6 +474,9 @@ export class GameWorld {
       staticTriangles: this.countStaticTriangles(),
       lightCount: this.lighting.lightCount,
       physicsReady: this.physicsReady,
+      contractCount: this.state.contracts.length,
+      interactionId: this.interactionRuntime.current?.id ?? null,
+      worldOffline: this.state.ledger.isOffline,
     };
   }
 
@@ -374,6 +504,14 @@ export class GameWorld {
     if (this.disposed) return;
     this.disposed = true;
     this.disposePlayer();
+    this.state.dispose();
+    this.contractLitGeometry?.dispose();
+    this.contractGlowGeometry?.dispose();
+    this.contractLitGeometry = null;
+    this.contractGlowGeometry = null;
+    this.contractLitMesh = null;
+    this.contractGlowMesh = null;
+    this.promptListener = null;
     this.capsule?.dispose();
     this.physics?.dispose();
     this.capsule = null;
@@ -485,6 +623,8 @@ export class GameWorld {
     const ix = interpolate(this.prevX, this.currX, alpha);
     const iy = interpolate(this.prevY, this.currY, alpha);
     const iz = interpolate(this.prevZ, this.currZ, alpha);
+    this.lastPlayerX = ix;
+    this.lastPlayerZ = iz;
 
     this.capsuleMesh.position.set(ix, iy, iz);
     const tx = ix + this.targetOffsetX;
@@ -498,6 +638,122 @@ export class GameWorld {
     this.camera.lookAt(tx, ty, tz);
     this.sky.update(this.camera.position);
     this.lighting.updateShadowFocus(ix, iy, iz);
+  }
+
+  private emitPrompt(prompt: WorldInteractionPrompt | null): void {
+    const listener = this.promptListener;
+    if (listener) listener(prompt);
+  }
+
+  private addFountainBurst(): Mesh {
+    const geometry = buildFountainBurstGeometry();
+    this.geometries.push(geometry);
+    const mesh = new Mesh(geometry, this.glowMaterial);
+    mesh.name = 'fountain-burst';
+    mesh.position.set(this.layout.fountain.x, 0, this.layout.fountain.z);
+    mesh.visible = false;
+    mesh.castShadow = false;
+    mesh.receiveShadow = false;
+    this.scene.add(mesh);
+    return mesh;
+  }
+
+  private addTowerHalo(): Mesh {
+    const geometry = buildTowerPulseHaloGeometry();
+    this.geometries.push(geometry);
+    const mesh = new Mesh(geometry, this.glowMaterial);
+    mesh.name = 'tower-pulse-halo';
+    mesh.position.set(
+      this.layout.ledger.x,
+      config.districtWorld.towerPulseHaloOffsetY,
+      this.layout.ledger.z,
+    );
+    mesh.visible = false;
+    mesh.castShadow = false;
+    mesh.receiveShadow = false;
+    this.scene.add(mesh);
+    return mesh;
+  }
+
+  private addTowerOfflineOverlay(): Mesh {
+    const geometry = buildTowerOfflineOverlayGeometry();
+    this.geometries.push(geometry);
+    const mesh = new Mesh(geometry, this.litMaterial);
+    mesh.name = 'tower-offline-overlay';
+    mesh.position.set(this.layout.ledger.x, 0, this.layout.ledger.z);
+    mesh.scale.setScalar(config.districtWorld.offlineTowerOverlayScale);
+    mesh.visible = false;
+    mesh.castShadow = false;
+    mesh.receiveShadow = false;
+    this.scene.add(mesh);
+    return mesh;
+  }
+
+  private rebuildContractPark(): void {
+    if (this.contractLitMesh) {
+      this.scene.remove(this.contractLitMesh);
+      this.contractLitMesh = null;
+    }
+    if (this.contractGlowMesh) {
+      this.scene.remove(this.contractGlowMesh);
+      this.contractGlowMesh = null;
+    }
+    this.contractLitGeometry?.dispose();
+    this.contractGlowGeometry?.dispose();
+    this.contractLitGeometry = null;
+    this.contractGlowGeometry = null;
+    if (this.state.contracts.length === 0) return;
+
+    const parts = buildContractParkParts(this.state.contracts, this.layout.contractPlots);
+    if (!parts.lit.isEmpty) {
+      const geometry = parts.lit.build();
+      this.contractLitGeometry = geometry;
+      const mesh = new Mesh(geometry, this.litMaterial);
+      mesh.name = 'contract-park-lit';
+      mesh.castShadow = this.profile.shadowsEnabled;
+      mesh.receiveShadow = this.profile.shadowsEnabled;
+      this.contractLitMesh = mesh;
+      this.scene.add(mesh);
+    }
+    if (!parts.glow.isEmpty) {
+      const geometry = parts.glow.build();
+      this.contractGlowGeometry = geometry;
+      const mesh = new Mesh(geometry, this.glowMaterial);
+      mesh.name = 'contract-park-glow';
+      mesh.castShadow = false;
+      mesh.receiveShadow = false;
+      this.contractGlowMesh = mesh;
+      this.scene.add(mesh);
+    }
+  }
+
+  /** Derive fountain burst, tower pulse halo and offline grey from world state. */
+  private updateDistrictVisuals(): void {
+    const state = this.state;
+    const d = config.districtWorld;
+
+    const burst = this.fountainBurstMesh;
+    if (state.fountainBurstActive) {
+      const progress = state.fountainBurstProgress;
+      burst.visible = true;
+      burst.scale.setScalar(
+        d.fountainBurstStartScale +
+          (d.fountainBurstEndScale - d.fountainBurstStartScale) * progress,
+      );
+      burst.rotation.y = progress * d.fountainBurstRotationRadians;
+    } else if (burst.visible) {
+      burst.visible = false;
+    }
+
+    const ledger = state.ledger;
+    const offline = ledger.isOffline;
+    if (this.towerOfflineMesh.visible !== offline) {
+      this.towerOfflineMesh.visible = offline;
+    }
+    const halo = this.towerHaloMesh;
+    const haloVisible = !offline && ledger.pulseActive;
+    if (halo.visible !== haloVisible) halo.visible = haloVisible;
+    if (haloVisible) halo.scale.setScalar(ledger.pulseScale);
   }
 
   private cullChunks(cameraX: number, cameraZ: number): void {

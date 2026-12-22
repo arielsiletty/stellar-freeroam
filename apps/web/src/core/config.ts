@@ -416,6 +416,211 @@ export interface DistrictsConfig {
   readonly anchors: readonly DistrictAnchorConfig[];
 }
 
+/** One deterministic starter guide marker placement (chapter 0). */
+export interface WorldPointConfig {
+  readonly x: number;
+  readonly z: number;
+}
+
+/**
+ * District landmark layout, interaction anchors and world-effect tuning
+ * (WP07). Every procedural builder and runtime module reads its dimensions
+ * from this group so no tuning value is embedded in world code.
+ */
+export interface DistrictWorldConfig {
+  /** Characters kept at each end of a Stellar address on the wallet sign. */
+  readonly shortAddressChars: number;
+  /** Wizard warning key emitted when a blockchain action is used offline. */
+  readonly offlineNoticeKey: string;
+  /** Offset of each district beacon column from its anchor (m). */
+  readonly beaconOffsets: Readonly<Record<DistrictKey, WorldPointConfig>>;
+  /** Minimum player travel before the world reports a new minimap position (m). */
+  readonly minimapPositionStep: number;
+
+  // Friendbot Fountain (spawn plaza).
+  readonly fountainOffsetZ: number;
+  readonly fountainBasinRadius: number;
+  readonly fountainBasinHeight: number;
+  readonly fountainBasinSides: number;
+  readonly fountainPedestalRadius: number;
+  readonly fountainPedestalHeight: number;
+  readonly fountainBowlRadius: number;
+  readonly fountainBowlHeight: number;
+  readonly fountainWaterRadius: number;
+  readonly fountainWaterHeight: number;
+  readonly fountainJetRadius: number;
+  readonly fountainJetHeight: number;
+  readonly fountainBurstDuration: number;
+  readonly fountainBurstRadius: number;
+  readonly fountainBurstDropSize: number;
+  readonly fountainBurstJets: number;
+  readonly fountainBurstStartScale: number;
+  readonly fountainBurstEndScale: number;
+  readonly fountainBurstRotationRadians: number;
+  readonly fountainInteractOffsetZ: number;
+
+  // Wallet Home.
+  readonly walletHouseOffsetX: number;
+  readonly walletHouseOffsetZ: number;
+  readonly walletHouseWidth: number;
+  readonly walletHouseDepth: number;
+  readonly walletHouseHeight: number;
+  readonly walletHouseRoofHeight: number;
+  readonly walletHouseRoofOverhang: number;
+  readonly walletSignOffsetX: number;
+  readonly walletSignOffsetZ: number;
+  readonly walletSignPostHeight: number;
+  readonly walletSignBoardWidth: number;
+  readonly walletSignBoardHeight: number;
+  readonly walletSignBoardDepth: number;
+  readonly walletInteractOffsetX: number;
+  readonly walletInteractOffsetZ: number;
+
+  // Post Office and Fee Booth.
+  readonly postOfficeOffsetX: number;
+  readonly postOfficeOffsetZ: number;
+  readonly postOfficeWidth: number;
+  readonly postOfficeDepth: number;
+  readonly postOfficeHeight: number;
+  readonly postOfficeRoofHeight: number;
+  readonly postOfficeRoofOverhang: number;
+  readonly postCounterOffsetX: number;
+  readonly postCounterOffsetZ: number;
+  readonly postCounterWidth: number;
+  readonly postCounterHeight: number;
+  readonly postCounterDepth: number;
+  readonly feeBoothOffsetX: number;
+  readonly feeBoothOffsetZ: number;
+  readonly feeBoothWidth: number;
+  readonly feeBoothDepth: number;
+  readonly feeBoothHeight: number;
+  readonly feeBoothRoofHeight: number;
+  readonly feeBoothRoofOverhang: number;
+  readonly feeBoothSignWidth: number;
+  readonly feeBoothSignHeight: number;
+  readonly feeBoothSignDepth: number;
+  readonly postInteractOffsetX: number;
+  readonly postInteractOffsetZ: number;
+  readonly feeBoothInteractOffsetX: number;
+  readonly feeBoothInteractOffsetZ: number;
+
+  // Contract Workshop and Contract Park.
+  readonly workshopOffsetX: number;
+  readonly workshopOffsetZ: number;
+  readonly workshopWidth: number;
+  readonly workshopDepth: number;
+  readonly workshopHeight: number;
+  readonly workshopRoofHeight: number;
+  readonly workshopRoofOverhang: number;
+  readonly workshopShelfWidth: number;
+  readonly workshopShelfHeight: number;
+  readonly workshopShelfDepth: number;
+  readonly workshopShelfOffsetY: number;
+  readonly workshopInteractOffsetX: number;
+  readonly workshopInteractOffsetZ: number;
+  readonly parkColumns: number;
+  readonly parkRows: number;
+  readonly parkPlotSize: number;
+  readonly parkPlotThickness: number;
+  readonly parkOriginOffsetX: number;
+  readonly parkOriginOffsetZ: number;
+  readonly parkSpacingX: number;
+  readonly parkSpacingZ: number;
+
+  // Observatory.
+  readonly observatoryOffsetX: number;
+  readonly observatoryOffsetZ: number;
+  readonly observatoryWidth: number;
+  readonly observatoryDepth: number;
+  readonly observatoryHeight: number;
+  readonly observatoryRoofHeight: number;
+  readonly observatoryRoofOverhang: number;
+  readonly observatoryDomeRadius: number;
+  readonly observatoryDomeHeight: number;
+  readonly observatoryDomeSides: number;
+  readonly observatoryTelescopeLength: number;
+  readonly observatoryTelescopeWidth: number;
+  readonly observatoryInteractOffsetX: number;
+  readonly observatoryInteractOffsetZ: number;
+
+  // Locked Soroswap gate and coming-soon board.
+  readonly soroswapPillarWidth: number;
+  readonly soroswapPillarHeight: number;
+  readonly soroswapPillarDepth: number;
+  readonly soroswapPillarOffsetX: number;
+  readonly soroswapGateBeamWidth: number;
+  readonly soroswapGateBeamHeight: number;
+  readonly soroswapGateBeamDepth: number;
+  readonly soroswapGateBarCount: number;
+  readonly soroswapGateBarWidth: number;
+  readonly soroswapGateBarHeight: number;
+  readonly soroswapGateBarDepth: number;
+  readonly soroswapBoardWidth: number;
+  readonly soroswapBoardHeight: number;
+  readonly soroswapBoardDepth: number;
+  readonly soroswapBoardOffsetX: number;
+  readonly soroswapBoardOffsetZ: number;
+  readonly soroswapBoardPostHeight: number;
+  readonly soroswapInteractOffsetX: number;
+  readonly soroswapInteractOffsetZ: number;
+
+  // Ledger Tower interaction, sign and pulse.
+  readonly ledgerInteractOffsetZ: number;
+  readonly ledgerSignHeight: number;
+  readonly ledgerSignOffsetZ: number;
+  readonly ledgerSignWidth: number;
+  readonly ledgerSignBoardHeight: number;
+  readonly ledgerSignBoardDepth: number;
+  readonly towerPulseDuration: number;
+  readonly towerPulseScale: number;
+  readonly towerPulseHaloWidth: number;
+  readonly towerPulseHaloHeight: number;
+  readonly towerPulseHaloDepth: number;
+  readonly towerPulseHaloOffsetY: number;
+  readonly offlineTowerOverlayScale: number;
+
+  // Starter guide markers.
+  readonly markerPositions: readonly WorldPointConfig[];
+  readonly markerPostHeight: number;
+  readonly markerPostWidth: number;
+  readonly markerBoardWidth: number;
+  readonly markerBoardHeight: number;
+  readonly markerBoardDepth: number;
+
+  // Deployed contract building proportions.
+  readonly contractBuildingMinHeight: number;
+  readonly contractBuildingMaxHeight: number;
+  readonly contractBaseWidth: number;
+  readonly contractBaseDepth: number;
+  readonly contractTowerTopWidth: number;
+  readonly contractTowerTopHeight: number;
+  readonly contractGatePillarWidth: number;
+  readonly contractGatePillarHeight: number;
+  readonly contractGateBeamHeight: number;
+  readonly contractBoardWidth: number;
+  readonly contractBoardHeight: number;
+  readonly contractBoardThickness: number;
+  readonly contractGateWidth: number;
+  readonly contractBoardPostHeight: number;
+  readonly contractTubeRadius: number;
+  readonly contractTubeHeight: number;
+  readonly contractTubeSides: number;
+  readonly contractTubeSpacing: number;
+  readonly contractTubeCount: number;
+  readonly contractAnnexWidth: number;
+  readonly contractAnnexHeight: number;
+  readonly contractAnnexDepth: number;
+  readonly contractDecorHeight: number;
+  readonly contractDecorWidth: number;
+  readonly contractDecorDepth: number;
+
+  // World label projection.
+  readonly districtLabelMaxDistance: number;
+  readonly signLabelMaxDistance: number;
+  readonly districtLabelHeightOffset: number;
+  readonly labelUpdateSeconds: number;
+}
+
 export interface UiConfig {
   /** Screen transition duration in milliseconds. */
   readonly transitionMs: number;
@@ -540,6 +745,7 @@ export interface Config {
   readonly physics: PhysicsConfig;
   readonly greybox: GreyboxConfig;
   readonly districts: DistrictsConfig;
+  readonly districtWorld: DistrictWorldConfig;
   readonly stats: StatsConfig;
   readonly ui: UiConfig;
 }
@@ -868,6 +1074,197 @@ export const config: Config = {
       { key: 'observatory', x: -86, z: -86, beacon: true, locked: false }, // corner NW
       { key: 'soroswap', x: 0, z: 86, beacon: true, locked: true }, // locked gate, south road
     ],
+  },
+  districtWorld: {
+    shortAddressChars: 4, // policy: 4 + ellipsis + 4 characters
+    offlineNoticeKey: 'errors.network.unreachable', // content key
+    beaconOffsets: {
+      friendbot: { x: 0, z: 0 }, // no beacon on the spawn plaza
+      ledger: { x: 0, z: 0 }, // no beacon on the tower lot
+      wallet: { x: -8, z: -7 }, // policy: south-west corner of the tile
+      post: { x: 8.5, z: -8 }, // policy: south-east corner of the tile
+      workshop: { x: -5.5, z: 9.5 }, // policy: north-west corner of the tile
+      observatory: { x: -8.5, z: -6 }, // policy: south-east corner of the tile
+      soroswap: { x: -7.5, z: -6 }, // policy: west of the locked gate
+    }, // policy: keeps beacon columns clear of landmarks
+    minimapPositionStep: 0.25, // policy m
+
+    fountainOffsetZ: -10, // policy: north of the spawn point inside the plaza
+    fountainBasinRadius: 2.2, // policy m
+    fountainBasinHeight: 0.55, // policy m
+    fountainBasinSides: 10, // policy
+    fountainPedestalRadius: 0.65, // policy m
+    fountainPedestalHeight: 1.3, // policy m
+    fountainBowlRadius: 1.35, // policy m
+    fountainBowlHeight: 0.25, // policy m
+    fountainWaterRadius: 1.1, // policy m
+    fountainWaterHeight: 0.06, // policy m
+    fountainJetRadius: 0.16, // policy m
+    fountainJetHeight: 1.8, // policy m
+    fountainBurstDuration: 1.4, // policy s
+    fountainBurstRadius: 1.5, // policy m
+    fountainBurstDropSize: 0.24, // policy m
+    fountainBurstJets: 8, // policy
+    fountainBurstStartScale: 0.45, // policy
+    fountainBurstEndScale: 1.25, // policy
+    fountainBurstRotationRadians: 1.2, // policy rad over the burst
+    fountainInteractOffsetZ: 3.0, // policy: south rim facing spawn
+
+    walletHouseOffsetX: 0, // policy
+    walletHouseOffsetZ: 4, // policy: back of the district tile
+    walletHouseWidth: 6.6, // policy m
+    walletHouseDepth: 5.6, // policy m
+    walletHouseHeight: 4.2, // policy m
+    walletHouseRoofHeight: 1.8, // policy m
+    walletHouseRoofOverhang: 0.5, // policy m
+    walletSignOffsetX: 0, // policy
+    walletSignOffsetZ: 0.2, // policy: in front of the house
+    walletSignPostHeight: 2.0, // policy m
+    walletSignBoardWidth: 4.2, // policy m
+    walletSignBoardHeight: 1.2, // policy m
+    walletSignBoardDepth: 0.18, // policy m
+    walletInteractOffsetX: 0, // policy
+    walletInteractOffsetZ: -0.6, // policy: safe standing spot by the sign
+
+    postOfficeOffsetX: -4, // policy
+    postOfficeOffsetZ: 4.5, // policy
+    postOfficeWidth: 6.4, // policy m
+    postOfficeDepth: 5.2, // policy m
+    postOfficeHeight: 4.6, // policy m
+    postOfficeRoofHeight: 1.4, // policy m
+    postOfficeRoofOverhang: 0.4, // policy m
+    postCounterOffsetX: -4, // policy
+    postCounterOffsetZ: 0.4, // policy
+    postCounterWidth: 3.4, // policy m
+    postCounterHeight: 1.1, // policy m
+    postCounterDepth: 0.5, // policy m
+    feeBoothOffsetX: 5, // policy
+    feeBoothOffsetZ: 3.5, // policy
+    feeBoothWidth: 3.2, // policy m
+    feeBoothDepth: 2.8, // policy m
+    feeBoothHeight: 2.9, // policy m
+    feeBoothRoofHeight: 0.8, // policy m
+    feeBoothRoofOverhang: 0.3, // policy m
+    feeBoothSignWidth: 2.7, // policy m
+    feeBoothSignHeight: 0.7, // policy m
+    feeBoothSignDepth: 0.12, // policy m
+    postInteractOffsetX: -4, // policy
+    postInteractOffsetZ: 0, // policy
+    feeBoothInteractOffsetX: 5, // policy
+    feeBoothInteractOffsetZ: 0.5, // policy
+
+    workshopOffsetX: -5.5, // policy
+    workshopOffsetZ: 0, // policy
+    workshopWidth: 5.4, // policy m
+    workshopDepth: 7.2, // policy m
+    workshopHeight: 4.8, // policy m
+    workshopRoofHeight: 1.5, // policy m
+    workshopRoofOverhang: 0.4, // policy m
+    workshopShelfWidth: 3.6, // policy m
+    workshopShelfHeight: 0.5, // policy m
+    workshopShelfDepth: 0.9, // policy m
+    workshopShelfOffsetY: 2.0, // policy m
+    workshopInteractOffsetX: -5.5, // policy
+    workshopInteractOffsetZ: 4.6, // policy
+    parkColumns: 2, // policy
+    parkRows: 3, // policy: six contract plots
+    parkPlotSize: 3.8, // policy m
+    parkPlotThickness: 0.12, // policy m
+    parkOriginOffsetX: 2.8, // policy
+    parkOriginOffsetZ: -5.6, // policy
+    parkSpacingX: 5.0, // policy m
+    parkSpacingZ: 5.5, // policy m
+
+    observatoryOffsetX: 0, // policy
+    observatoryOffsetZ: 4, // policy
+    observatoryWidth: 7.2, // policy m
+    observatoryDepth: 6.0, // policy m
+    observatoryHeight: 4.2, // policy m
+    observatoryRoofHeight: 0.8, // policy m
+    observatoryRoofOverhang: 0.4, // policy m
+    observatoryDomeRadius: 2.4, // policy m
+    observatoryDomeHeight: 2.1, // policy m
+    observatoryDomeSides: 10, // policy
+    observatoryTelescopeLength: 2.4, // policy m
+    observatoryTelescopeWidth: 0.45, // policy m
+    observatoryInteractOffsetX: 0, // policy
+    observatoryInteractOffsetZ: 8.0, // policy: 1 m in front of the doors
+
+    soroswapPillarWidth: 1.5, // policy m
+    soroswapPillarHeight: 5.8, // policy m
+    soroswapPillarDepth: 1.5, // policy m
+    soroswapPillarOffsetX: 3.2, // policy m
+    soroswapGateBeamWidth: 8.0, // policy m
+    soroswapGateBeamHeight: 0.9, // policy m
+    soroswapGateBeamDepth: 1.4, // policy m
+    soroswapGateBarCount: 5, // policy
+    soroswapGateBarWidth: 0.22, // policy m
+    soroswapGateBarHeight: 4.8, // policy m
+    soroswapGateBarDepth: 0.22, // policy m
+    soroswapBoardWidth: 4.4, // policy m
+    soroswapBoardHeight: 1.8, // policy m
+    soroswapBoardDepth: 0.18, // policy m
+    soroswapBoardOffsetX: 5.8, // policy
+    soroswapBoardOffsetZ: -0.6, // policy
+    soroswapBoardPostHeight: 2.2, // policy m
+    soroswapInteractOffsetX: 0, // policy
+    soroswapInteractOffsetZ: -4.0, // policy: north of the closed gate
+
+    ledgerInteractOffsetZ: 10.5, // policy: 2.5 m south of the tower base
+    ledgerSignHeight: 14, // policy m: mid-body display height
+    ledgerSignOffsetZ: 8.3, // policy: just in front of the south face
+    ledgerSignWidth: 5.6, // policy m
+    ledgerSignBoardHeight: 1.5, // policy m
+    ledgerSignBoardDepth: 0.16, // policy m
+    towerPulseDuration: 1.6, // policy s: at most one pulse per ledger
+    towerPulseScale: 1.55, // policy
+    towerPulseHaloWidth: 7.2, // policy m
+    towerPulseHaloHeight: 0.7, // policy m
+    towerPulseHaloDepth: 7.2, // policy m
+    towerPulseHaloOffsetY: 48.9, // policy m: just above the spire cap
+    offlineTowerOverlayScale: 1.004, // policy: covers the live tower without z-fighting
+
+    markerPositions: [
+      { x: -5, z: -4 },
+      { x: 0, z: -22 },
+      { x: 0, z: 22 },
+    ], // policy: three guide markers along the first route
+    markerPostHeight: 1.9, // policy m
+    markerPostWidth: 0.18, // policy m
+    markerBoardWidth: 1.5, // policy m
+    markerBoardHeight: 0.85, // policy m
+    markerBoardDepth: 0.12, // policy m
+
+    contractBuildingMinHeight: 2.8, // policy m
+    contractBuildingMaxHeight: 4.4, // policy m
+    contractBaseWidth: 2.4, // policy m
+    contractBaseDepth: 2.4, // policy m
+    contractTowerTopWidth: 1.3, // policy m
+    contractTowerTopHeight: 1.1, // policy m
+    contractGatePillarWidth: 0.7, // policy m
+    contractGatePillarHeight: 2.8, // policy m
+    contractGateBeamHeight: 0.6, // policy m
+    contractBoardWidth: 2.2, // policy m
+    contractBoardHeight: 1.2, // policy m
+    contractBoardThickness: 0.18, // policy m
+    contractGateWidth: 2.4, // policy m
+    contractBoardPostHeight: 0.9, // policy m
+    contractTubeRadius: 0.36, // policy m
+    contractTubeHeight: 2.7, // policy m
+    contractTubeSides: 8, // policy
+    contractTubeSpacing: 1.0, // policy m
+    contractTubeCount: 3, // policy
+    contractAnnexWidth: 1.0, // policy m
+    contractAnnexHeight: 1.4, // policy m
+    contractAnnexDepth: 1.0, // policy m
+    contractDecorHeight: 0.35, // policy m
+    contractDecorWidth: 0.7, // policy m
+    contractDecorDepth: 0.7, // policy m
+
+    districtLabelMaxDistance: 80, // policy m
+    signLabelMaxDistance: 24, // policy m
+    districtLabelHeightOffset: 1.6, // policy m above landmark top
+    labelUpdateSeconds: 0.05, // policy: 20 Hz DOM projection
   },
   stats: {
     frameSamples: 300, // policy: ~5 s of frames at 60 FPS
