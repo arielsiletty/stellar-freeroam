@@ -266,6 +266,80 @@ export class GeometryBuilder {
     this.pushVertex(cx + hx, y, cz - hz, 0, 1, 0, r, g, b);
   }
 
+  /**
+   * Append flat-shaded triangles from an indexed mesh. `positions` holds xyz
+   * triples in local model space, `indices` holds triangle corner indices and
+   * `triangleColors` carries one colour per triangle. Each corner is placed at
+   * (cx, cy, cz), uniformly scaled by `scale`, rotated around Y by `rotY`
+   * radians and rests on y = cy before scaling (models baked with base y = 0).
+   */
+  addIndexedTriangles(
+    srcPositions: readonly number[],
+    srcIndices: readonly number[],
+    triangleColors: readonly Color[],
+    cx: number,
+    cy: number,
+    cz: number,
+    scale: number,
+    rotY: number,
+  ): void {
+    const cos = Math.cos(rotY);
+    const sin = Math.sin(rotY);
+    const triangleCount = Math.min(srcIndices.length / 3, triangleColors.length);
+    for (let t = 0; t < triangleCount; t += 1) {
+      const color = triangleColors[t];
+      if (!color) continue;
+      const i0 = srcIndices[t * 3];
+      const i1 = srcIndices[t * 3 + 1];
+      const i2 = srcIndices[t * 3 + 2];
+      if (i0 === undefined || i1 === undefined || i2 === undefined) continue;
+      const ax = srcPositions[i0 * 3];
+      const ay = srcPositions[i0 * 3 + 1];
+      const az = srcPositions[i0 * 3 + 2];
+      const bx = srcPositions[i1 * 3];
+      const by = srcPositions[i1 * 3 + 1];
+      const bz = srcPositions[i1 * 3 + 2];
+      const dx = srcPositions[i2 * 3];
+      const dy = srcPositions[i2 * 3 + 1];
+      const dz = srcPositions[i2 * 3 + 2];
+      if (
+        ax === undefined || ay === undefined || az === undefined ||
+        bx === undefined || by === undefined || bz === undefined ||
+        dx === undefined || dy === undefined || dz === undefined
+      ) {
+        continue;
+      }
+      const wx0 = (ax * cos + az * sin) * scale + cx;
+      const wy0 = ay * scale + cy;
+      const wz0 = (-ax * sin + az * cos) * scale + cz;
+      const wx1 = (bx * cos + bz * sin) * scale + cx;
+      const wy1 = by * scale + cy;
+      const wz1 = (-bx * sin + bz * cos) * scale + cz;
+      const wx2 = (dx * cos + dz * sin) * scale + cx;
+      const wy2 = dy * scale + cy;
+      const wz2 = (-dx * sin + dz * cos) * scale + cz;
+      const ux = wx1 - wx0;
+      const uy = wy1 - wy0;
+      const uz = wz1 - wz0;
+      const vx = wx2 - wx0;
+      const vy = wy2 - wy0;
+      const vz = wz2 - wz0;
+      let nx = uy * vz - uz * vy;
+      let ny = uz * vx - ux * vz;
+      let nz = ux * vy - uy * vx;
+      const len = Math.hypot(nx, ny, nz) || 1;
+      nx /= len;
+      ny /= len;
+      nz /= len;
+      const r = color.r;
+      const g = color.g;
+      const b = color.b;
+      this.pushVertex(wx0, wy0, wz0, nx, ny, nz, r, g, b);
+      this.pushVertex(wx1, wy1, wz1, nx, ny, nz, r, g, b);
+      this.pushVertex(wx2, wy2, wz2, nx, ny, nz, r, g, b);
+    }
+  }
+
   /** Convert the accumulated triangles into a renderable geometry. */
   build(): BufferGeometry {
     const geometry = new BufferGeometry();

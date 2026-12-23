@@ -1,0 +1,46 @@
+{
+  "credits": [
+    {
+      "name": "City Kit Commercial",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "url": "https://kenney.nl/assets/city-kit-commercial"
+    },
+    {
+      "name": "City Kit Suburban",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "url": "https://kenney.nl/assets/city-kit-suburban"
+    },
+    {
+      "name": "City Kit Industrial",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "url": "https://kenney.nl/assets/city-kit-industrial"
+    },
+    {
+      "name": "City Kit Roads",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "url": "https://kenney.nl/assets/city-kit-roads"
+    },
+    {
+      "name": "Nature Kit",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "url": "https://kenney.nl/assets/nature-kit"
+    },
+    {
+      "name": "Retro Urban Kit",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "url": "https://kenney.nl/assets/retro-urban-kit"
+    },
+    {
+      "name": "Kenney GLB kit repack",
+      "creator": "CodePawl",
+      "license": "CC0-1.0",
+      "url": "https://assets.codepawl.com/"
+    }
+  ]
+}

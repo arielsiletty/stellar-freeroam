@@ -8,6 +8,7 @@ import {
 import { config } from '@core/config';
 import { buildingColors, palette, roofColors } from '@world/palette';
 import { variantChance, variantFromHash, variantIndex } from '@world/hash';
+import { buildBakedGeometry } from '@world/assets/models';
 import { GeometryBuilder } from './geometryBuilder';
 
 /** Structural constants for primitive construction (not tuning knobs). */
@@ -268,31 +269,9 @@ export function tower(
   );
 }
 
-/** Build the shared tree geometry; instances are placed by `writeTreeInstance`. */
+/** Build the shared tree geometry from the baked Kenney tree model. */
 export function buildTreeGeometry(): BufferGeometry {
-  const g = config.greybox;
-  const builder = new GeometryBuilder();
-  builder.addCylinder(
-    0,
-    0,
-    0,
-    g.treeTrunkRadiusBottom,
-    g.treeTrunkRadiusTop,
-    g.treeTrunkHeight,
-    g.treeSides,
-    palette.trunk,
-    false,
-  );
-  let radius = g.treeCanopyRadius;
-  let y = g.treeTrunkHeight;
-  for (let tier = 0; tier < g.treeCanopyTiers; tier++) {
-    const isTop = tier === g.treeCanopyTiers - 1;
-    const height = isTop ? g.treeCanopyHeight * g.treeCanopyTopHeightScale : g.treeCanopyHeight;
-    builder.addCylinder(0, y, 0, radius, 0, height, g.treeSides, palette.leaf, false);
-    y += g.treeCanopyTierRise;
-    radius *= g.treeCanopyTierScale;
-  }
-  return builder.build();
+  return buildBakedGeometry('nature-tree-default');
 }
 
 const scratchColor = new Color();

@@ -1033,8 +1033,8 @@ export const config: Config = {
     roadThickness: 0.02, // policy
     treeChance: 0.55, // policy
     treeJitter: 5, // policy
-    treeMinScale: 0.8, // policy
-    treeMaxScale: 1.35, // policy
+    treeMinScale: 2.4, // policy: baked Kenney tree (1.71 units) -> ~4.1-6.2 m
+    treeMaxScale: 3.6, // policy
     treeTintMin: 0.82, // policy
     treeTintMax: 1.12, // policy
     treeSides: 7, // policy: keeps trees in the 80–150 tri band

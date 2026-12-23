@@ -1,6 +1,7 @@
 import { Color, Matrix4 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { config } from '@core/config';
+import { getModel } from '@world/assets/models';
 import { palette } from '@world/palette';
 import { GeometryBuilder } from '@world/procedural/geometryBuilder';
 import {
@@ -193,13 +194,13 @@ describe('procedural builders', () => {
 });
 
 describe('trees and capsule', () => {
-  it('buildTreeGeometry has vertex colours and no textures/uvs', () => {
+  it('buildTreeGeometry uses the baked low-poly tree with vertex colours only', () => {
     const geometry = buildTreeGeometry();
+    const baked = getModel('nature-tree-default');
     expect(geometry.index).toBeNull();
     expect(Object.keys(geometry.attributes).sort()).toEqual(['color', 'normal', 'position']);
-    // Trunk frustum (2 triangles per side) plus one cone per canopy tier.
-    const expectedTriangles = config.greybox.treeSides * (2 + config.greybox.treeCanopyTiers);
-    expect(geometry.getAttribute('position').count).toBe(expectedTriangles * 3);
+    expect(geometry.getAttribute('position').count).toBe(baked.triangles * 3);
+    expect(geometry.getAttribute('color').count).toBe(baked.triangles * 3);
     geometry.dispose();
   });
 

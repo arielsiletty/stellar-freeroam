@@ -1,0 +1,1436 @@
+{
+  "version": 1,
+  "generator": "apps/web/scripts/bake-assets.ts",
+  "source": "CodePawl Kenney GLB repack (https://assets.codepawl.com), original models by Kenney (kenney.nl)",
+  "licence": "CC0-1.0",
+  "modelCount": 52,
+  "totalTriangles": 37167,
+  "models": [
+    {
+      "key": "commercial-building-a",
+      "sourceId": "kenney-glb:city-kit-commercial/building-a",
+      "title": "building a",
+      "kit": "City Kit Commercial",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Fbuilding-a/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-commercial",
+      "credit": "building a from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#commercial-building-a",
+      "sha256": "9e130b2dd8e4a1503a12019dce35ab9e1b0304ce520afbd089af178060f10a8c",
+      "bytes": 74272,
+      "triangles": 1252,
+      "dimensions": {
+        "width": 0.8836,
+        "height": 1.293,
+        "depth": 0.94
+      },
+      "palette": [
+        "buildingCream",
+        "buildingMist",
+        "buildingSand",
+        "buildingSlate",
+        "roofDark",
+        "wood"
+      ]
+    },
+    {
+      "key": "commercial-building-b",
+      "sourceId": "kenney-glb:city-kit-commercial/building-b",
+      "title": "building b",
+      "kit": "City Kit Commercial",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Fbuilding-b/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-commercial",
+      "credit": "building b from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#commercial-building-b",
+      "sha256": "e09f89b48d9568c4d06f9094cd694c95bf2d2c04a28e7eb29520b4a8971c4000",
+      "bytes": 74448,
+      "triangles": 1276,
+      "dimensions": {
+        "width": 0.97,
+        "height": 1.293,
+        "depth": 0.94
+      },
+      "palette": [
+        "buildingCream",
+        "buildingMist",
+        "buildingSlate",
+        "roofDark"
+      ]
+    },
+    {
+      "key": "commercial-building-c",
+      "sourceId": "kenney-glb:city-kit-commercial/building-c",
+      "title": "building c",
+      "kit": "City Kit Commercial",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Fbuilding-c/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-commercial",
+      "credit": "building c from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#commercial-building-c",
+      "sha256": "437c2dc29787a356bec212284a41683cf7643b0a8dace487682225e0534ff8cc",
+      "bytes": 68968,
+      "triangles": 1195,
+      "dimensions": {
+        "width": 0.8836,
+        "height": 0.893,
+        "depth": 1.09
+      },
+      "palette": [
+        "buildingClay",
+        "buildingCream",
+        "buildingMist",
+        "buildingSlate",
+        "plazaTile",
+        "roofDark"
+      ]
+    },
+    {
+      "key": "commercial-building-d",
+      "sourceId": "kenney-glb:city-kit-commercial/building-d",
+      "title": "building d",
+      "kit": "City Kit Commercial",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Fbuilding-d/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-commercial",
+      "credit": "building d from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#commercial-building-d",
+      "sha256": "ce9ecda4f2c58dfb5d29feb5cfe1096d4cff3c8c0784bd8e4a492a6fe9c7391f",
+      "bytes": 65648,
+      "triangles": 1100,
+      "dimensions": {
+        "width": 0.84,
+        "height": 1.293,
+        "depth": 0.9
+      },
+      "palette": [
+        "buildingClay",
+        "buildingCream",
+        "buildingMist",
+        "buildingSand",
+        "buildingSlate",
+        "plazaTile",
+        "roofDark",
+        "wood"
+      ]
+    },
+    {
+      "key": "commercial-building-e",
+      "sourceId": "kenney-glb:city-kit-commercial/building-e",
+      "title": "building e",
+      "kit": "City Kit Commercial",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Fbuilding-e/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-commercial",
+      "credit": "building e from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#commercial-building-e",
+      "sha256": "8412cc82534c6482f7b7137c6f9c86232b11235683f5f7e8af6ccf56bb7347c5",
+      "bytes": 88932,
+      "triangles": 1509,
+      "dimensions": {
+        "width": 1.64,
+        "height": 0.893,
+        "depth": 1.0079
+      },
+      "palette": [
+        "buildingCream",
+        "buildingMist",
+        "buildingSlate",
+        "plazaTile",
+        "roofDark"
+      ]
+    },
+    {
+      "key": "commercial-building-f",
+      "sourceId": "kenney-glb:city-kit-commercial/building-f",
+      "title": "building f",
+      "kit": "City Kit Commercial",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Fbuilding-f/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-commercial",
+      "credit": "building f from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#commercial-building-f",
+      "sha256": "3e0433982d50585b7c33fdf86d94596f12ba692393df7d49f00bd0d896b38664",
+      "bytes": 97104,
+      "triangles": 1794,
+      "dimensions": {
+        "width": 0.84,
+        "height": 1.693,
+        "depth": 1.03
+      },
+      "palette": [
+        "buildingClay",
+        "buildingCream",
+        "buildingMist",
+        "buildingSlate",
+        "plazaTile",
+        "roofDark"
+      ]
+    },
+    {
+      "key": "commercial-building-g",
+      "sourceId": "kenney-glb:city-kit-commercial/building-g",
+      "title": "building g",
+      "kit": "City Kit Commercial",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Fbuilding-g/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-commercial",
+      "credit": "building g from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#commercial-building-g",
+      "sha256": "4db7850ae1e928b5a783d9d55a0025c9e028319ae2b4cfa682536e4fa9826d81",
+      "bytes": 109512,
+      "triangles": 2006,
+      "dimensions": {
+        "width": 0.97,
+        "height": 1.693,
+        "depth": 0.922
+      },
+      "palette": [
+        "buildingCream",
+        "buildingMist",
+        "buildingSand",
+        "buildingSlate",
+        "roofDark",
+        "wood"
+      ]
+    },
+    {
+      "key": "commercial-building-h",
+      "sourceId": "kenney-glb:city-kit-commercial/building-h",
+      "title": "building h",
+      "kit": "City Kit Commercial",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Fbuilding-h/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-commercial",
+      "credit": "building h from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#commercial-building-h",
+      "sha256": "75209eb37616480fb7a46377704f2159a8523c3922d9f13c93b9c0dd4e35ea98",
+      "bytes": 84792,
+      "triangles": 1512,
+      "dimensions": {
+        "width": 0.8836,
+        "height": 1.293,
+        "depth": 1.0079
+      },
+      "palette": [
+        "buildingCream",
+        "buildingMist",
+        "buildingSlate",
+        "plazaTile",
+        "roofDark"
+      ]
+    },
+    {
+      "key": "commercial-building-i",
+      "sourceId": "kenney-glb:city-kit-commercial/building-i",
+      "title": "building i",
+      "kit": "City Kit Commercial",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Fbuilding-i/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-commercial",
+      "credit": "building i from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#commercial-building-i",
+      "sha256": "84e9f56e6941bf1595d6139c13f0c27b79d51c7bc0ab2e1c3ff5548925a3d142",
+      "bytes": 138444,
+      "triangles": 2544,
+      "dimensions": {
+        "width": 1.24,
+        "height": 1.68,
+        "depth": 1.302
+      },
+      "palette": [
+        "buildingCream",
+        "buildingMist",
+        "buildingSand",
+        "buildingSlate",
+        "roofDark",
+        "wood"
+      ]
+    },
+    {
+      "key": "commercial-skyscraper-a",
+      "sourceId": "kenney-glb:city-kit-commercial/building-skyscraper-a",
+      "title": "building skyscraper a",
+      "kit": "City Kit Commercial",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Fbuilding-skyscraper-a/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-commercial",
+      "credit": "building skyscraper a from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#commercial-skyscraper-a",
+      "sha256": "d92b15e9ad676660d020d8c8d85836f1ded582c2bff48c0a88a75b2abcb84f2b",
+      "bytes": 82636,
+      "triangles": 1292,
+      "dimensions": {
+        "width": 1.36,
+        "height": 2.88,
+        "depth": 1.36
+      },
+      "palette": [
+        "buildingCream",
+        "buildingMist",
+        "buildingSlate",
+        "roofDark"
+      ]
+    },
+    {
+      "key": "commercial-skyscraper-b",
+      "sourceId": "kenney-glb:city-kit-commercial/building-skyscraper-b",
+      "title": "building skyscraper b",
+      "kit": "City Kit Commercial",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Fbuilding-skyscraper-b/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-commercial",
+      "credit": "building skyscraper b from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#commercial-skyscraper-b",
+      "sha256": "1752e34cf72e991c1dfdaeafd3f4887714c03c078f7ce08ffacde0568439ccd9",
+      "bytes": 99284,
+      "triangles": 1592,
+      "dimensions": {
+        "width": 1.36,
+        "height": 4.48,
+        "depth": 1.36
+      },
+      "palette": [
+        "buildingCream",
+        "buildingMist",
+        "buildingSlate",
+        "roofDark"
+      ]
+    },
+    {
+      "key": "commercial-skyscraper-c",
+      "sourceId": "kenney-glb:city-kit-commercial/building-skyscraper-c",
+      "title": "building skyscraper c",
+      "kit": "City Kit Commercial",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Fbuilding-skyscraper-c/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-commercial",
+      "credit": "building skyscraper c from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#commercial-skyscraper-c",
+      "sha256": "e386aa2d8d1ea005867a56c188ef40f56a6c86350ee11a312a23109b2d4efb04",
+      "bytes": 100440,
+      "triangles": 1704,
+      "dimensions": {
+        "width": 1.28,
+        "height": 4.08,
+        "depth": 1.3879
+      },
+      "palette": [
+        "buildingCream",
+        "buildingMist",
+        "buildingSand",
+        "buildingSlate",
+        "plazaTile",
+        "roofDark",
+        "wood"
+      ]
+    },
+    {
+      "key": "commercial-skyscraper-d",
+      "sourceId": "kenney-glb:city-kit-commercial/building-skyscraper-d",
+      "title": "building skyscraper d",
+      "kit": "City Kit Commercial",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Fbuilding-skyscraper-d/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-commercial",
+      "credit": "building skyscraper d from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#commercial-skyscraper-d",
+      "sha256": "dcb4047773d1613d90a38ee96e5344b66467ca3f3d162685c8230b258c7e27d3",
+      "bytes": 112960,
+      "triangles": 1892,
+      "dimensions": {
+        "width": 1.28,
+        "height": 5.47,
+        "depth": 1.3879
+      },
+      "palette": [
+        "buildingCream",
+        "buildingMist",
+        "buildingSand",
+        "buildingSlate",
+        "plazaTile",
+        "roofDark",
+        "wood"
+      ]
+    },
+    {
+      "key": "commercial-low-a",
+      "sourceId": "kenney-glb:city-kit-commercial/low-detail-building-a",
+      "title": "low detail building a",
+      "kit": "City Kit Commercial",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Flow-detail-building-a/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-commercial",
+      "credit": "low detail building a from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#commercial-low-a",
+      "sha256": "f6a802d631b93bc3e9f504ceb1f224660ef9b9fec2bf2b67c7396e9613ee369f",
+      "bytes": 26496,
+      "triangles": 188,
+      "dimensions": {
+        "width": 0.5,
+        "height": 2,
+        "depth": 0.5
+      },
+      "palette": [
+        "buildingCream",
+        "buildingMist",
+        "buildingSlate"
+      ]
+    },
+    {
+      "key": "commercial-low-b",
+      "sourceId": "kenney-glb:city-kit-commercial/low-detail-building-b",
+      "title": "low detail building b",
+      "kit": "City Kit Commercial",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Flow-detail-building-b/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-commercial",
+      "credit": "low detail building b from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#commercial-low-b",
+      "sha256": "8d4e319ef26c45aaa1abcd44d881900c7b3e381a52521a10651dcba82362897d",
+      "bytes": 27480,
+      "triangles": 200,
+      "dimensions": {
+        "width": 0.5,
+        "height": 2.225,
+        "depth": 0.5
+      },
+      "palette": [
+        "buildingCream",
+        "buildingMist",
+        "buildingSlate"
+      ]
+    },
+    {
+      "key": "commercial-low-c",
+      "sourceId": "kenney-glb:city-kit-commercial/low-detail-building-c",
+      "title": "low detail building c",
+      "kit": "City Kit Commercial",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Flow-detail-building-c/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-commercial",
+      "credit": "low detail building c from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#commercial-low-c",
+      "sha256": "4161b1b4ab94b9ea45c5e79366738c68b82b0dccda426f108011b87ff2978221",
+      "bytes": 24928,
+      "triangles": 142,
+      "dimensions": {
+        "width": 0.5,
+        "height": 2.25,
+        "depth": 0.5
+      },
+      "palette": [
+        "buildingCream",
+        "buildingMist",
+        "buildingSlate"
+      ]
+    },
+    {
+      "key": "commercial-low-d",
+      "sourceId": "kenney-glb:city-kit-commercial/low-detail-building-d",
+      "title": "low detail building d",
+      "kit": "City Kit Commercial",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Flow-detail-building-d/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-commercial",
+      "credit": "low detail building d from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#commercial-low-d",
+      "sha256": "434e6f6ac70a602f6bae8f573466b1e06298c04506e6a465fa10de3a5a1fd5d6",
+      "bytes": 22416,
+      "triangles": 106,
+      "dimensions": {
+        "width": 0.5,
+        "height": 1.75,
+        "depth": 0.5
+      },
+      "palette": [
+        "buildingCream",
+        "buildingMist",
+        "buildingSlate"
+      ]
+    },
+    {
+      "key": "commercial-low-e",
+      "sourceId": "kenney-glb:city-kit-commercial/low-detail-building-e",
+      "title": "low detail building e",
+      "kit": "City Kit Commercial",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Flow-detail-building-e/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-commercial",
+      "credit": "low detail building e from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#commercial-low-e",
+      "sha256": "4c4e9ecfed77b6fabe9163ef37cf9d73d7f60f5eaadeb7f65ae2d7cfde889c86",
+      "bytes": 22048,
+      "triangles": 96,
+      "dimensions": {
+        "width": 0.5,
+        "height": 1.8,
+        "depth": 0.5
+      },
+      "palette": [
+        "buildingCream",
+        "buildingMist",
+        "buildingSlate"
+      ]
+    },
+    {
+      "key": "commercial-low-f",
+      "sourceId": "kenney-glb:city-kit-commercial/low-detail-building-f",
+      "title": "low detail building f",
+      "kit": "City Kit Commercial",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Flow-detail-building-f/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-commercial",
+      "credit": "low detail building f from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#commercial-low-f",
+      "sha256": "5372961c114d39c61bc6da19af105d3374c5cc88959dbbd939b69276d7ee3f6b",
+      "bytes": 21156,
+      "triangles": 88,
+      "dimensions": {
+        "width": 0.5,
+        "height": 2,
+        "depth": 0.5
+      },
+      "palette": [
+        "buildingCream",
+        "buildingMist",
+        "buildingSlate"
+      ]
+    },
+    {
+      "key": "commercial-low-h",
+      "sourceId": "kenney-glb:city-kit-commercial/low-detail-building-h",
+      "title": "low detail building h",
+      "kit": "City Kit Commercial",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Flow-detail-building-h/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-commercial",
+      "credit": "low detail building h from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#commercial-low-h",
+      "sha256": "1ee8332a0df55747f22f0f1e13009e5280f55584f0047f26e33a1677de94923a",
+      "bytes": 34820,
+      "triangles": 378,
+      "dimensions": {
+        "width": 0.5,
+        "height": 2.1,
+        "depth": 0.5
+      },
+      "palette": [
+        "buildingCream",
+        "buildingMist",
+        "buildingSlate"
+      ]
+    },
+    {
+      "key": "commercial-low-wide-a",
+      "sourceId": "kenney-glb:city-kit-commercial/low-detail-building-wide-a",
+      "title": "low detail building wide a",
+      "kit": "City Kit Commercial",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Flow-detail-building-wide-a/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-commercial",
+      "credit": "low detail building wide a from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#commercial-low-wide-a",
+      "sha256": "5059be2999ceef06f67c317d30cf664cfea8e5cbcd4337044eb991db5d3c2653",
+      "bytes": 25308,
+      "triangles": 156,
+      "dimensions": {
+        "width": 1,
+        "height": 1.1,
+        "depth": 0.5
+      },
+      "palette": [
+        "buildingCream",
+        "buildingMist",
+        "buildingSlate"
+      ]
+    },
+    {
+      "key": "commercial-low-wide-b",
+      "sourceId": "kenney-glb:city-kit-commercial/low-detail-building-wide-b",
+      "title": "low detail building wide b",
+      "kit": "City Kit Commercial",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Flow-detail-building-wide-b/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-commercial",
+      "credit": "low detail building wide b from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#commercial-low-wide-b",
+      "sha256": "d9b0f55a35980f031bca39a2eac21205850e70d7a3fc96fa64ec266108a0b6d8",
+      "bytes": 29176,
+      "triangles": 246,
+      "dimensions": {
+        "width": 1,
+        "height": 1.15,
+        "depth": 0.5
+      },
+      "palette": [
+        "buildingCream",
+        "buildingMist",
+        "buildingSlate"
+      ]
+    },
+    {
+      "key": "suburban-house-g",
+      "sourceId": "kenney-glb:city-kit-suburban/building-type-g",
+      "title": "building type g",
+      "kit": "City Kit Suburban",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-suburban%2Fbuilding-type-g/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-suburban",
+      "credit": "building type g from City Kit Suburban by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#suburban-house-g",
+      "sha256": "155b5297a6bc3adfce51ead4c4b2ace19bc0a92249f67417b17a834d5333c888",
+      "bytes": 61068,
+      "triangles": 1067,
+      "dimensions": {
+        "width": 1.45,
+        "height": 0.7682,
+        "depth": 1.178
+      },
+      "palette": [
+        "buildingClay",
+        "buildingCream",
+        "buildingMist",
+        "buildingSlate",
+        "plazaTile",
+        "roofDark"
+      ]
+    },
+    {
+      "key": "suburban-house-h",
+      "sourceId": "kenney-glb:city-kit-suburban/building-type-h",
+      "title": "building type h",
+      "kit": "City Kit Suburban",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-suburban%2Fbuilding-type-h/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-suburban",
+      "credit": "building type h from City Kit Suburban by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#suburban-house-h",
+      "sha256": "b584bade285930f67f2bbd8751dd40c36f023e4cffe28966731f0af8718e341e",
+      "bytes": 51892,
+      "triangles": 770,
+      "dimensions": {
+        "width": 1.3,
+        "height": 0.7375,
+        "depth": 0.916
+      },
+      "palette": [
+        "buildingCream",
+        "buildingMist",
+        "buildingSlate",
+        "plazaTile",
+        "roofDark"
+      ]
+    },
+    {
+      "key": "suburban-house-i",
+      "sourceId": "kenney-glb:city-kit-suburban/building-type-i",
+      "title": "building type i",
+      "kit": "City Kit Suburban",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-suburban%2Fbuilding-type-i/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-suburban",
+      "credit": "building type i from City Kit Suburban by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#suburban-house-i",
+      "sha256": "ced5289028651f18dd0361435db26cfbe33529fe9cbccc4a723043faead19220",
+      "bytes": 53732,
+      "triangles": 800,
+      "dimensions": {
+        "width": 1.2864,
+        "height": 0.7375,
+        "depth": 1.028
+      },
+      "palette": [
+        "buildingClay",
+        "buildingCream",
+        "buildingMist",
+        "buildingSlate",
+        "plazaTile",
+        "roofDark"
+      ]
+    },
+    {
+      "key": "suburban-house-j",
+      "sourceId": "kenney-glb:city-kit-suburban/building-type-j",
+      "title": "building type j",
+      "kit": "City Kit Suburban",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-suburban%2Fbuilding-type-j/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-suburban",
+      "credit": "building type j from City Kit Suburban by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#suburban-house-j",
+      "sha256": "b962644f464ffdd5a220ed1eeaedce15b6ad243cf29bfc511e358008f7104da9",
+      "bytes": 69476,
+      "triangles": 1210,
+      "dimensions": {
+        "width": 1.37,
+        "height": 1.0375,
+        "depth": 0.916
+      },
+      "palette": [
+        "buildingCream",
+        "buildingMist",
+        "buildingSlate",
+        "plazaTile",
+        "roofDark"
+      ]
+    },
+    {
+      "key": "suburban-house-k",
+      "sourceId": "kenney-glb:city-kit-suburban/building-type-k",
+      "title": "building type k",
+      "kit": "City Kit Suburban",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-suburban%2Fbuilding-type-k/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-suburban",
+      "credit": "building type k from City Kit Suburban by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#suburban-house-k",
+      "sha256": "6e47bc30be6315aace7e1e8da91ccbd5e329a9834cc9cca09146c3ef907b8cec",
+      "bytes": 61832,
+      "triangles": 1024,
+      "dimensions": {
+        "width": 0.9209,
+        "height": 1.1496,
+        "depth": 1.02
+      },
+      "palette": [
+        "buildingClay",
+        "buildingCream",
+        "buildingMist",
+        "buildingSlate",
+        "plazaTile",
+        "roofDark"
+      ]
+    },
+    {
+      "key": "suburban-house-p",
+      "sourceId": "kenney-glb:city-kit-suburban/building-type-p",
+      "title": "building type p",
+      "kit": "City Kit Suburban",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-suburban%2Fbuilding-type-p/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-suburban",
+      "credit": "building type p from City Kit Suburban by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#suburban-house-p",
+      "sha256": "f9a414a68a30114f2bbc5e556aa4ecb1ae54ae6e95ff1f0cd28a26026049eef5",
+      "bytes": 73592,
+      "triangles": 1282,
+      "dimensions": {
+        "width": 1.24,
+        "height": 0.918,
+        "depth": 0.99
+      },
+      "palette": [
+        "buildingClay",
+        "buildingCream",
+        "buildingMist",
+        "buildingSlate",
+        "plazaTile",
+        "roofDark"
+      ]
+    },
+    {
+      "key": "suburban-house-q",
+      "sourceId": "kenney-glb:city-kit-suburban/building-type-q",
+      "title": "building type q",
+      "kit": "City Kit Suburban",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-suburban%2Fbuilding-type-q/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-suburban",
+      "credit": "building type q from City Kit Suburban by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#suburban-house-q",
+      "sha256": "14f9e5734117a67d4c7de149ad057b9d58ca14ee6365a0f2d8f0253024914161",
+      "bytes": 69140,
+      "triangles": 1140,
+      "dimensions": {
+        "width": 1.24,
+        "height": 0.918,
+        "depth": 0.8856
+      },
+      "palette": [
+        "buildingClay",
+        "buildingCream",
+        "buildingMist",
+        "buildingSlate",
+        "plazaTile",
+        "roofDark"
+      ]
+    },
+    {
+      "key": "industrial-building-h",
+      "sourceId": "kenney-glb:city-kit-industrial/building-h",
+      "title": "building h",
+      "kit": "City Kit Industrial",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-industrial%2Fbuilding-h/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-industrial",
+      "credit": "building h from City Kit Industrial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#industrial-building-h",
+      "sha256": "9003e44fad8a3d178d663339e2cab822e60945111bf1cb0712936ae5274e308e",
+      "bytes": 54108,
+      "triangles": 698,
+      "dimensions": {
+        "width": 1.3217,
+        "height": 0.7335,
+        "depth": 1.31
+      },
+      "palette": [
+        "buildingCream",
+        "buildingMist",
+        "buildingSand",
+        "buildingSlate",
+        "roofDark",
+        "wood"
+      ]
+    },
+    {
+      "key": "industrial-building-i",
+      "sourceId": "kenney-glb:city-kit-industrial/building-i",
+      "title": "building i",
+      "kit": "City Kit Industrial",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-industrial%2Fbuilding-i/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-industrial",
+      "credit": "building i from City Kit Industrial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#industrial-building-i",
+      "sha256": "90f9b35566883fbd8885394798795485c1eb6dda54aa0003d1a71d68563c7610",
+      "bytes": 55740,
+      "triangles": 798,
+      "dimensions": {
+        "width": 1.0281,
+        "height": 0.7335,
+        "depth": 1.3
+      },
+      "palette": [
+        "buildingClay",
+        "buildingCream",
+        "buildingMist",
+        "buildingSand",
+        "buildingSlate",
+        "plazaTile",
+        "roofDark",
+        "wood"
+      ]
+    },
+    {
+      "key": "industrial-building-j",
+      "sourceId": "kenney-glb:city-kit-industrial/building-j",
+      "title": "building j",
+      "kit": "City Kit Industrial",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-industrial%2Fbuilding-j/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-industrial",
+      "credit": "building j from City Kit Industrial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#industrial-building-j",
+      "sha256": "c34d8b003fab124b567b62607199f0143858d2955d37f3f707d82e46010eb608",
+      "bytes": 58648,
+      "triangles": 886,
+      "dimensions": {
+        "width": 1.0266,
+        "height": 0.8611,
+        "depth": 1.3
+      },
+      "palette": [
+        "buildingClay",
+        "buildingCream",
+        "buildingMist",
+        "buildingSlate",
+        "plazaTile",
+        "roofDark"
+      ]
+    },
+    {
+      "key": "industrial-building-k",
+      "sourceId": "kenney-glb:city-kit-industrial/building-k",
+      "title": "building k",
+      "kit": "City Kit Industrial",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-industrial%2Fbuilding-k/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-industrial",
+      "credit": "building k from City Kit Industrial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#industrial-building-k",
+      "sha256": "54e537eaecd1f2280ecdd7ab78aa93104dcde093589fe009fe49c20904eaa56c",
+      "bytes": 53156,
+      "triangles": 702,
+      "dimensions": {
+        "width": 1.3029,
+        "height": 0.7727,
+        "depth": 0.9136
+      },
+      "palette": [
+        "buildingCream",
+        "buildingMist",
+        "buildingSlate",
+        "roofDark"
+      ]
+    },
+    {
+      "key": "industrial-building-o",
+      "sourceId": "kenney-glb:city-kit-industrial/building-o",
+      "title": "building o",
+      "kit": "City Kit Industrial",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-industrial%2Fbuilding-o/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-industrial",
+      "credit": "building o from City Kit Industrial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#industrial-building-o",
+      "sha256": "cb4674f565624c317012567116904fff5f1910a013639e3f1e9558e12fce048e",
+      "bytes": 59640,
+      "triangles": 868,
+      "dimensions": {
+        "width": 0.8836,
+        "height": 0.918,
+        "depth": 1.24
+      },
+      "palette": [
+        "buildingCream",
+        "buildingMist",
+        "buildingSlate",
+        "roofDark"
+      ]
+    },
+    {
+      "key": "industrial-building-s",
+      "sourceId": "kenney-glb:city-kit-industrial/building-s",
+      "title": "building s",
+      "kit": "City Kit Industrial",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-industrial%2Fbuilding-s/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-industrial",
+      "credit": "building s from City Kit Industrial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#industrial-building-s",
+      "sha256": "1587a82dac542701899463339c80755b8d0dd780c0cc22cd68f097eb9be08551",
+      "bytes": 61156,
+      "triangles": 876,
+      "dimensions": {
+        "width": 2.12,
+        "height": 0.8368,
+        "depth": 0.9163
+      },
+      "palette": [
+        "buildingCream",
+        "buildingMist",
+        "buildingSand",
+        "buildingSlate",
+        "roofDark",
+        "wood"
+      ]
+    },
+    {
+      "key": "industrial-water-tower",
+      "sourceId": "kenney-glb:city-kit-industrial/water-tower",
+      "title": "water tower",
+      "kit": "City Kit Industrial",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-industrial%2Fwater-tower/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-industrial",
+      "credit": "water tower from City Kit Industrial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#industrial-water-tower",
+      "sha256": "f2237b28e43cd5b7f19eb7dcffc1da87fe7b07c44ee582ef18e1798e2180355d",
+      "bytes": 47596,
+      "triangles": 968,
+      "dimensions": {
+        "width": 0.8522,
+        "height": 2.1417,
+        "depth": 0.8318
+      },
+      "palette": [
+        "buildingCream",
+        "buildingMist",
+        "buildingSand",
+        "buildingSlate",
+        "roofDark",
+        "wood"
+      ]
+    },
+    {
+      "key": "industrial-container-a",
+      "sourceId": "kenney-glb:city-kit-industrial/shipping-container-a",
+      "title": "shipping container a",
+      "kit": "City Kit Industrial",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-industrial%2Fshipping-container-a/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-industrial",
+      "credit": "shipping container a from City Kit Industrial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#industrial-container-a",
+      "sha256": "b557cf95cbf968ccb01908bf2d01e5f165b6760b1e4b835f3064bf4ffc3d7404",
+      "bytes": 36676,
+      "triangles": 402,
+      "dimensions": {
+        "width": 0.3726,
+        "height": 0.3481,
+        "depth": 0.8226
+      },
+      "palette": [
+        "accentPost",
+        "buildingMist",
+        "buildingSlate"
+      ]
+    },
+    {
+      "key": "nature-tree-default",
+      "sourceId": "kenney-glb:nature-kit/tree_default",
+      "title": "tree default",
+      "kit": "Nature Kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/nature-kit%2Ftree_default/engine.glb",
+      "page": "https://kenney.nl/assets/nature-kit",
+      "credit": "tree default from Nature Kit by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#nature-tree-default",
+      "sha256": "7002b27bdfd9c7fa27cbe7c57cf510a0901859d9008c1c447cda5805a520cae7",
+      "bytes": 6960,
+      "triangles": 114,
+      "dimensions": {
+        "width": 0.755,
+        "height": 1.7079,
+        "depth": 0.6538
+      },
+      "palette": [
+        "leaf",
+        "wood"
+      ]
+    },
+    {
+      "key": "nature-tree-oak",
+      "sourceId": "kenney-glb:nature-kit/tree_oak",
+      "title": "tree oak",
+      "kit": "Nature Kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/nature-kit%2Ftree_oak/engine.glb",
+      "page": "https://kenney.nl/assets/nature-kit",
+      "credit": "tree oak from Nature Kit by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#nature-tree-oak",
+      "sha256": "56aa34da7dc12451d755dafbf3e9a9e133d2117d39afe777455ac9df3af06331",
+      "bytes": 10640,
+      "triangles": 196,
+      "dimensions": {
+        "width": 0.6406,
+        "height": 1.2262,
+        "depth": 0.7396
+      },
+      "palette": [
+        "leaf",
+        "wood"
+      ]
+    },
+    {
+      "key": "nature-tree-cone",
+      "sourceId": "kenney-glb:nature-kit/tree_cone",
+      "title": "tree cone",
+      "kit": "Nature Kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/nature-kit%2Ftree_cone/engine.glb",
+      "page": "https://kenney.nl/assets/nature-kit",
+      "credit": "tree cone from Nature Kit by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#nature-tree-cone",
+      "sha256": "f7b5463d2d9f0e962a164d06c1a2e221444cb49255f4b9205a2075ca8ceeeb2f",
+      "bytes": 8024,
+      "triangles": 132,
+      "dimensions": {
+        "width": 0.5297,
+        "height": 1.4303,
+        "depth": 0.5297
+      },
+      "palette": [
+        "leaf",
+        "wood"
+      ]
+    },
+    {
+      "key": "nature-bush",
+      "sourceId": "kenney-glb:nature-kit/plant_bush",
+      "title": "plant bush",
+      "kit": "Nature Kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/nature-kit%2Fplant_bush/engine.glb",
+      "page": "https://kenney.nl/assets/nature-kit",
+      "credit": "plant bush from Nature Kit by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#nature-bush",
+      "sha256": "72ba312673832d34ead5f34156272d883b90e90c6d2c44c6c13dd664bf501e73",
+      "bytes": 3144,
+      "triangles": 32,
+      "dimensions": {
+        "width": 0.396,
+        "height": 0.2444,
+        "depth": 0.396
+      },
+      "palette": [
+        "leaf"
+      ]
+    },
+    {
+      "key": "nature-bush-large",
+      "sourceId": "kenney-glb:nature-kit/plant_bushLarge",
+      "title": "plant bushLarge",
+      "kit": "Nature Kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/nature-kit%2Fplant_bushLarge/engine.glb",
+      "page": "https://kenney.nl/assets/nature-kit",
+      "credit": "plant bushLarge from Nature Kit by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#nature-bush-large",
+      "sha256": "86cd3a045d0abff60f93d91362c356cc5c57bc8177cc0a05c77dfae229d4a1b2",
+      "bytes": 4596,
+      "triangles": 60,
+      "dimensions": {
+        "width": 0.3743,
+        "height": 0.2429,
+        "depth": 0.3357
+      },
+      "palette": [
+        "leaf"
+      ]
+    },
+    {
+      "key": "nature-grass",
+      "sourceId": "kenney-glb:nature-kit/grass_leafs",
+      "title": "grass leafs",
+      "kit": "Nature Kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/nature-kit%2Fgrass_leafs/engine.glb",
+      "page": "https://kenney.nl/assets/nature-kit",
+      "credit": "grass leafs from Nature Kit by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#nature-grass",
+      "sha256": "5819065970ae094c5b5c5a48b751464dcd51ea3704da0e093472b83ff141b0ab",
+      "bytes": 2716,
+      "triangles": 36,
+      "dimensions": {
+        "width": 0.2345,
+        "height": 0.1425,
+        "depth": 0.2573
+      },
+      "palette": [
+        "leaf"
+      ]
+    },
+    {
+      "key": "retro-bench",
+      "sourceId": "kenney-glb:retro-urban-kit/detail-bench",
+      "title": "detail bench",
+      "kit": "Retro Urban Kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/retro-urban-kit%2Fdetail-bench/engine.glb",
+      "page": "https://kenney.nl/assets/retro-urban-kit",
+      "credit": "detail bench from Retro Urban Kit by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#retro-bench",
+      "sha256": "c12554839abc233ea932ae5fbf15437796317a9465c2396155ee70af8e7e0f3f",
+      "bytes": 20048,
+      "triangles": 84,
+      "dimensions": {
+        "width": 0.6039,
+        "height": 0.4091,
+        "depth": 0.3221
+      },
+      "palette": [
+        "buildingMist",
+        "metal",
+        "plazaTile",
+        "road",
+        "trunk"
+      ]
+    },
+    {
+      "key": "retro-light-single",
+      "sourceId": "kenney-glb:retro-urban-kit/detail-light-single",
+      "title": "detail light single",
+      "kit": "Retro Urban Kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/retro-urban-kit%2Fdetail-light-single/engine.glb",
+      "page": "https://kenney.nl/assets/retro-urban-kit",
+      "credit": "detail light single from Retro Urban Kit by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#retro-light-single",
+      "sha256": "6f22a9be52d1b0e0bd31c24ab270f60ced62455199a5a4ccae8564ea7a3aa97f",
+      "bytes": 10936,
+      "triangles": 68,
+      "dimensions": {
+        "width": 0.0862,
+        "height": 0.96,
+        "depth": 0.2642
+      },
+      "palette": [
+        "buildingMist",
+        "metal"
+      ]
+    },
+    {
+      "key": "retro-light-double",
+      "sourceId": "kenney-glb:retro-urban-kit/detail-light-double",
+      "title": "detail light double",
+      "kit": "Retro Urban Kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/retro-urban-kit%2Fdetail-light-double/engine.glb",
+      "page": "https://kenney.nl/assets/retro-urban-kit",
+      "credit": "detail light double from Retro Urban Kit by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#retro-light-double",
+      "sha256": "e38c190e83ccd5a3a8b07d4b9beba2251d1cdfb4516c595ce3a1052824900fbb",
+      "bytes": 11984,
+      "triangles": 96,
+      "dimensions": {
+        "width": 0.0862,
+        "height": 0.96,
+        "depth": 0.4422
+      },
+      "palette": [
+        "buildingMist",
+        "metal"
+      ]
+    },
+    {
+      "key": "retro-dumpster",
+      "sourceId": "kenney-glb:retro-urban-kit/detail-dumpster-closed",
+      "title": "detail dumpster closed",
+      "kit": "Retro Urban Kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/retro-urban-kit%2Fdetail-dumpster-closed/engine.glb",
+      "page": "https://kenney.nl/assets/retro-urban-kit",
+      "credit": "detail dumpster closed from Retro Urban Kit by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#retro-dumpster",
+      "sha256": "c226958e376b35be7bcdcfc7854d20dcc1498ca518ac8643ba3333c61c5ec9ae",
+      "bytes": 22588,
+      "triangles": 22,
+      "dimensions": {
+        "width": 0.6,
+        "height": 0.5447,
+        "depth": 0.4537
+      },
+      "palette": [
+        "buildingCream",
+        "buildingMist",
+        "ground",
+        "metal",
+        "plazaTile",
+        "road",
+        "roofDark"
+      ]
+    },
+    {
+      "key": "retro-barrier",
+      "sourceId": "kenney-glb:retro-urban-kit/detail-barrier-type-a",
+      "title": "detail barrier type a",
+      "kit": "Retro Urban Kit",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/retro-urban-kit%2Fdetail-barrier-type-a/engine.glb",
+      "page": "https://kenney.nl/assets/retro-urban-kit",
+      "credit": "detail barrier type a from Retro Urban Kit by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#retro-barrier",
+      "sha256": "396cc215720bd95c724ed94b8a254af42728037a199389bb52ff96db53fadeb8",
+      "bytes": 12820,
+      "triangles": 44,
+      "dimensions": {
+        "width": 0.433,
+        "height": 0.4,
+        "depth": 0.134
+      },
+      "palette": [
+        "accentLedger",
+        "buildingMist",
+        "ground",
+        "metal",
+        "road"
+      ]
+    },
+    {
+      "key": "roads-sign-stop",
+      "sourceId": "kenney-glb:city-kit-roads/road-sign-stop",
+      "title": "road sign stop",
+      "kit": "City Kit Roads",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-roads%2Froad-sign-stop/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-roads",
+      "credit": "road sign stop from City Kit Roads by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#roads-sign-stop",
+      "sha256": "a2d0bc87cd2ceeae41110e3c414e7b5e8524b9042ad8d55588ce50b58b14bac7",
+      "bytes": 21880,
+      "triangles": 104,
+      "dimensions": {
+        "width": 0.0775,
+        "height": 0.4941,
+        "depth": 0.1382
+      },
+      "palette": [
+        "accentPost",
+        "buildingCream",
+        "buildingMist",
+        "buildingSlate"
+      ]
+    },
+    {
+      "key": "commercial-parasol-a",
+      "sourceId": "kenney-glb:city-kit-commercial/detail-parasol-a",
+      "title": "detail parasol a",
+      "kit": "City Kit Commercial",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Fdetail-parasol-a/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-commercial",
+      "credit": "detail parasol a from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#commercial-parasol-a",
+      "sha256": "ee2bae1040d18d89bc84d4525748dd23a23204e111301658fbd00c6dacbc67f3",
+      "bytes": 21652,
+      "triangles": 96,
+      "dimensions": {
+        "width": 0.3464,
+        "height": 0.45,
+        "depth": 0.4
+      },
+      "palette": [
+        "accentWallet",
+        "buildingCream",
+        "buildingSlate",
+        "roofDark"
+      ]
+    },
+    {
+      "key": "commercial-parasol-b",
+      "sourceId": "kenney-glb:city-kit-commercial/detail-parasol-b",
+      "title": "detail parasol b",
+      "kit": "City Kit Commercial",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Fdetail-parasol-b/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-commercial",
+      "credit": "detail parasol b from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#commercial-parasol-b",
+      "sha256": "5e61c963d91ded053a76824d2c84e17298b62a8f5b2a1e7edb9e063d2026268e",
+      "bytes": 22564,
+      "triangles": 120,
+      "dimensions": {
+        "width": 0.3464,
+        "height": 0.45,
+        "depth": 0.4
+      },
+      "palette": [
+        "accentWallet",
+        "buildingCream",
+        "buildingSlate",
+        "roofDark"
+      ]
+    },
+    {
+      "key": "suburban-planter",
+      "sourceId": "kenney-glb:city-kit-suburban/planter",
+      "title": "planter",
+      "kit": "City Kit Suburban",
+      "author": "Kenney",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-suburban%2Fplanter/engine.glb",
+      "page": "https://kenney.nl/assets/city-kit-suburban",
+      "credit": "planter from City Kit Suburban by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "file": "src/world/assets/city-models.json#suburban-planter",
+      "sha256": "53b317046e1650bfcd1cf8e51438915e89e6208069d8186169b5617092399655",
+      "bytes": 25204,
+      "triangles": 204,
+      "dimensions": {
+        "width": 0.4,
+        "height": 0.1771,
+        "depth": 0.3
+      },
+      "palette": [
+        "accentWallet",
+        "buildingClay",
+        "buildingSlate",
+        "roofDark"
+      ]
+    }
+  ]
+}
