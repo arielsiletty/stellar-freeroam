@@ -36,6 +36,7 @@ import {
   type StellarEndpoints,
   type StellarService,
   type TxHandle,
+  type TxStatusResult,
 } from './StellarService';
 import {
   bytesToHex,
@@ -346,6 +347,20 @@ export class LiveStellarService implements StellarService {
     this.ledgerWatcher.dispose();
   }
 
+  /** Remove the local wallet, deployed contracts and cached reads (delete-all-data). */
+  clearLocalData(): void {
+    this.wallet.clear();
+    this.deployed.length = 0;
+    this.readCache.clear();
+    this.cacheLedger = null;
+    if (!this.storage) return;
+    try {
+      this.storage.removeItem?.(CONTRACTS_STORAGE_KEY);
+    } catch {
+      // Storage may be blocked; the in-memory state is still discarded.
+    }
+  }
+
   // ---- wallet -----------------------------------------------------------
 
   hasWallet(): boolean {
@@ -454,6 +469,28 @@ export class LiveStellarService implements StellarService {
       return { reachable: true, latencyMs: Math.max(0, Math.round(this.now() - start)) };
     } catch {
       return { reachable: false, latencyMs: null };
+    }
+  }
+
+  async checkTransaction(hash: string): Promise<TxStatusResult | undefined> {
+    try {
+      const response = await requestWithRetry(this.context, () => this.rpc.getTransaction(hash));
+      if (response.status === this.sdk.rpc.Api.GetTransactionStatus.SUCCESS) {
+        return {
+          state: 'success',
+          ledger: response.ledger,
+          feeStroops: this.timing.baseFeeStroops,
+        };
+      }
+      if (response.status === this.sdk.rpc.Api.GetTransactionStatus.FAILED) {
+        return {
+          state: 'failed',
+          errorKey: ERROR_KEY_BY_CODE['tx-failed'],
+        };
+      }
+      return undefined;
+    } catch {
+      return undefined;
     }
   }
 

@@ -20,6 +20,7 @@ import type {
   SorobanValue,
   StellarService,
   TxHandle,
+  TxStatusResult,
 } from './StellarService';
 
 export type MockFailureKind =
@@ -55,19 +56,22 @@ class MutableTxHandle implements TxHandle {
   hash: string | null = null;
   state: TxState = 'idle';
   readonly kind: 'fund' | 'payment' | 'deploy' | 'invoke';
-  private ledger: number | undefined;
-  private feeStroops: string | undefined;
-  private errorKey: string | undefined;
+  ledger: number | undefined;
+  feeStroops: string | undefined;
+  errorKey: string | undefined;
   private readonly listeners = new Set<(state: TxState) => void>();
   private resolveResult: ((state: TxState) => void) | null = null;
   private finalized = false;
+  private readonly onUpdate: ((handle: MutableTxHandle) => void) | undefined;
   readonly result: Promise<TxState>;
 
   constructor(
     kind: 'fund' | 'payment' | 'deploy' | 'invoke',
     private readonly bus: EventBus,
+    onUpdate?: (handle: MutableTxHandle) => void,
   ) {
     this.kind = kind;
+    this.onUpdate = onUpdate;
     this.result = new Promise<TxState>((resolve) => {
       this.resolveResult = resolve;
     });
@@ -84,8 +88,19 @@ class MutableTxHandle implements TxHandle {
     this.hash = hash;
   }
 
+  setLedger(ledger: number): void {
+    this.ledger = ledger;
+  }
+
+  setFee(feeStroops: string): void {
+    this.feeStroops = feeStroops;
+  }
+
   cancel(): void {
     if (this.finalized) return;
+    // Cancellation only applies before signing/submission. Once bytes may have
+    // reached the network the outcome is resolved by lookup, never resent.
+    if (this.state !== 'idle' && this.state !== 'preparing' && this.state !== 'signing') return;
     this.setState('failed', new StellarError('tx-cancelled', 'Transaction cancelled').errorKey);
   }
 
@@ -93,6 +108,7 @@ class MutableTxHandle implements TxHandle {
     if (this.finalized) return;
     this.state = state;
     if (errorKey !== undefined) this.errorKey = errorKey;
+    this.onUpdate?.(this);
     for (const listener of [...this.listeners]) listener(state);
     const detail: TxDetail = {
       hash: this.hash ?? '',
@@ -192,6 +208,7 @@ export class MockStellarService implements StellarService {
   private readonly contracts = new Map<string, DeployedContract>();
   private readonly contractState = new Map<string, SorobanValue>();
   private readonly failures: MockFailureKind[] = [];
+  private readonly statuses = new Map<string, TxStatusResult>();
   private reachable = true;
   private pendingTimers = new Set<number>();
   private nextTimerId = 1;
@@ -261,6 +278,19 @@ export class MockStellarService implements StellarService {
     this.pendingTimers.clear();
   }
 
+  /** Discard the local wallet and all mock chain state (delete-all-data). */
+  clearLocalData(): void {
+    this.address = null;
+    this.secret = null;
+    this.funded = false;
+    this.balanceStroops = 0n;
+    this.sequence = 0n;
+    this.contracts.clear();
+    this.contractState.clear();
+    this.statuses.clear();
+    this.failures.length = 0;
+  }
+
   // ---- wallet -----------------------------------------------------------
 
   hasWallet(): boolean {
@@ -311,7 +341,7 @@ export class MockStellarService implements StellarService {
   }
 
   async fundWithFriendbot(): Promise<TxHandle> {
-    const handle = new MutableTxHandle('fund', this.bus);
+    const handle = new MutableTxHandle('fund', this.bus, (handle) => this.recordStatus(handle));
     void this.runTx(
       handle,
       async () => {
@@ -340,7 +370,7 @@ export class MockStellarService implements StellarService {
   }
 
   async sendPayment(to: string, amountXlm: string): Promise<TxHandle> {
-    const handle = new MutableTxHandle('payment', this.bus);
+    const handle = new MutableTxHandle('payment', this.bus, (handle) => this.recordStatus(handle));
     void this.runTx(handle, async () => {
       if (!this.funded) throw new StellarError('unfunded');
       let amount: bigint;
@@ -392,7 +422,7 @@ export class MockStellarService implements StellarService {
     _wasmBase64: string,
     args: readonly SorobanValue[],
   ): Promise<TxHandle> {
-    const handle = new MutableTxHandle('deploy', this.bus);
+    const handle = new MutableTxHandle('deploy', this.bus, (handle) => this.recordStatus(handle));
     let deployed: DeployedContract | null = null;
     void this.runTx(
       handle,
@@ -438,7 +468,7 @@ export class MockStellarService implements StellarService {
     fn: string,
     args: readonly SorobanValue[],
   ): Promise<TxHandle> {
-    const handle = new MutableTxHandle('invoke', this.bus);
+    const handle = new MutableTxHandle('invoke', this.bus, (handle) => this.recordStatus(handle));
     void this.runTx(handle, async () => {
       if (!this.funded) throw new StellarError('unfunded');
       this.throwIfUnreachable();
@@ -491,6 +521,13 @@ export class MockStellarService implements StellarService {
   async networkStatus(): Promise<NetworkStatus> {
     if (!this.reachable) return { reachable: false, latencyMs: null };
     return { reachable: true, latencyMs: this.latencyMs };
+  }
+
+  async checkTransaction(hash: string): Promise<TxStatusResult | undefined> {
+    await this.delay();
+    const status = this.statuses.get(hash);
+    if (!status) return undefined;
+    return { ...status };
   }
 
   // ---- internals --------------------------------------------------------
@@ -565,6 +602,8 @@ export class MockStellarService implements StellarService {
         handle.setState('submitted');
         handle.setState('waiting');
         await this.delay();
+        handle.setLedger(this.ledgerSequence);
+        handle.setFee(config.network.baseFeeStroops);
         handle.setState('unknown', 'errors.network.timeout');
         return;
       }
@@ -576,12 +615,24 @@ export class MockStellarService implements StellarService {
       handle.setState('submitted');
       handle.setState('waiting');
       await this.delay();
+      handle.setLedger(this.ledgerSequence);
+      handle.setFee(config.network.baseFeeStroops);
       handle.setState('success');
       onSuccess?.();
     } catch (error) {
       const key = error instanceof StellarError ? error.errorKey : errorKeyOf(error);
       handle.setState('failed', key);
     }
+  }
+
+  private recordStatus(handle: MutableTxHandle): void {
+    if (handle.hash === null) return;
+    this.statuses.set(handle.hash, {
+      state: handle.state,
+      ...(handle.ledger !== undefined ? { ledger: handle.ledger } : {}),
+      ...(handle.feeStroops !== undefined ? { feeStroops: handle.feeStroops } : {}),
+      ...(handle.errorKey !== undefined ? { errorKey: handle.errorKey } : {}),
+    });
   }
 
   private takeFailure(kind: MockFailureKind): boolean {

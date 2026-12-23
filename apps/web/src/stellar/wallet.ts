@@ -12,6 +12,7 @@ export const WALLET_STORAGE_KEY = 'stellar-freeroam.wallet.v1';
 export interface WalletStorage {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
+  removeItem?(key: string): void;
 }
 
 interface StoredWallet {
@@ -100,5 +101,16 @@ export class LocalWallet {
     this.secret = secret;
     this.address = address;
     return address;
+  }
+
+  clear(): void {
+    this.secret = null;
+    this.address = null;
+    if (!this.storage) return;
+    try {
+      this.storage.removeItem?.(WALLET_STORAGE_KEY);
+    } catch {
+      // Storage may be blocked; the in-memory key is still discarded.
+    }
   }
 }

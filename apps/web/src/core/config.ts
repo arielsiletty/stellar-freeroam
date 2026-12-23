@@ -727,6 +727,18 @@ export interface DustConfig {
   readonly color: number;
 }
 
+/** Mission and action flow tuning (WP08 policy). */
+export interface MissionsConfig {
+  /** Recipient resident used by the chapter 2 Post Office payment. */
+  readonly paymentRecipient: string;
+  /** Amount sent by the chapter 2 payment, in XLM. */
+  readonly paymentAmountXlm: string;
+  /** Characters kept at each end when displaying the recipient address. */
+  readonly paymentRecipientDisplayChars: number;
+  /** Distance in metres at which the HUD expands short hints into full copy. */
+  readonly hintNearDistance: number;
+}
+
 export interface Config {
   readonly movement: MovementConfig;
   readonly camera: CameraConfig;
@@ -746,6 +758,7 @@ export interface Config {
   readonly greybox: GreyboxConfig;
   readonly districts: DistrictsConfig;
   readonly districtWorld: DistrictWorldConfig;
+  readonly missions: MissionsConfig;
   readonly stats: StatsConfig;
   readonly ui: UiConfig;
 }
@@ -1265,6 +1278,12 @@ export const config: Config = {
     signLabelMaxDistance: 24, // policy m
     districtLabelHeightOffset: 1.6, // policy m above landmark top
     labelUpdateSeconds: 0.05, // policy: 20 Hz DOM projection
+  },
+  missions: {
+    paymentRecipient: 'GBDTU7CBYVF7FMINOOEGWAY5N6HAZHESLUSXRCMQXRG6PUI7HJNLGQ6H',
+    paymentAmountXlm: '1',
+    paymentRecipientDisplayChars: 4,
+    hintNearDistance: 10,
   },
   stats: {
     frameSamples: 300, // policy: ~5 s of frames at 60 FPS

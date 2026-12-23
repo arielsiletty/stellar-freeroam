@@ -71,6 +71,14 @@ export interface ContractCallResult {
   readonly errorKey?: string;
 }
 
+/** Result of looking up a previously submitted transaction by hash. */
+export interface TxStatusResult {
+  readonly state: TxState;
+  readonly ledger?: number;
+  readonly feeStroops?: string;
+  readonly errorKey?: string;
+}
+
 export interface DeployedContract {
   readonly contractId: string;
   readonly templateId: string;
@@ -138,6 +146,18 @@ export interface StellarService {
 
   /** Lightweight reachability probe. */
   networkStatus(): Promise<NetworkStatus>;
+
+  /**
+   * Look up a submitted transaction by hash without resending it. Optional so
+   * older test fakes remain valid; the live and mock services implement it.
+   */
+  checkTransaction?(hash: string): Promise<TxStatusResult | undefined>;
+
+  /** Remove the local wallet, deployments and cached data (delete-all-data). */
+  clearLocalData?(): void;
+
+  /** Stop background watchers and timers. The service is not reused after disposal. */
+  dispose?(): void;
 }
 
 /** Stellar network configuration for the live service. */

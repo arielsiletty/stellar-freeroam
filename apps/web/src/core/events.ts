@@ -59,6 +59,7 @@ export type GameEvent =
   | { readonly type: 'tx'; readonly kind: TxKind; readonly state: TxState; readonly detail?: TxDetail }
   | { readonly type: 'ledger'; readonly sequence: number; readonly closedAt: string }
   | { readonly type: 'interact'; readonly id: string; readonly verbKey: string }
+  | { readonly type: 'tx-detail-opened'; readonly kind?: TxKind }
   | { readonly type: 'mission'; readonly id: string; readonly status: MissionStatus }
   | { readonly type: 'notice'; readonly level: NoticeLevel; readonly key: string }
   | { readonly type: 'screen'; readonly screen: ScreenId }
