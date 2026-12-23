@@ -52,6 +52,7 @@ const OVERRIDES: Record<'id' | 'en', Record<string, string>> = {
     'map.markerLabel': 'Penanda {name}',
     'history.amount': '{amount} XLM',
     'history.count': '{count} transaksi',
+    'hud.badgeCelebration': 'Lencana: {name}',
   },
   en: {
     'app.name': 'Stellar Freeroam',
@@ -90,6 +91,7 @@ const OVERRIDES: Record<'id' | 'en', Record<string, string>> = {
     'map.markerLabel': 'Marker {name}',
     'history.amount': '{amount} XLM',
     'history.count': '{count} transactions',
+    'hud.badgeCelebration': 'Badge: {name}',
   },
 };
 
