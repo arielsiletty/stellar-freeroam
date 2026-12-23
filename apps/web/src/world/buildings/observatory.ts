@@ -1,5 +1,6 @@
 import { config } from '@core/config';
 import { palette } from '@world/palette';
+import { appendModel, getModel } from '@world/assets/models';
 import type { GeometryBuilder } from '@world/procedural/geometryBuilder';
 import type { StaticBoxSpec } from '@world/physics';
 import type { ObservatoryLayout } from '@world/layout';
@@ -23,15 +24,13 @@ export function buildObservatory(
   const { x, z } = layout;
   const bodyTop = d.observatoryHeight;
 
-  lit.addBox(
+  const towerBase = getModel('castle-tower-base');
+  const towerScale = d.observatoryWidth / towerBase.width;
+  appendModel(lit, 'castle-tower-base', {
     x,
-    bodyTop * HALF,
     z,
-    d.observatoryWidth,
-    d.observatoryHeight,
-    d.observatoryDepth,
-    palette.buildingPlum,
-  );
+    scale: towerScale,
+  });
   lit.addBox(
     x,
     bodyTop + d.observatoryRoofHeight * HALF,
@@ -121,9 +120,9 @@ export function buildObservatory(
       cx: x,
       cy: d.observatoryHeight * HALF,
       cz: z,
-      hx: d.observatoryWidth * HALF,
+      hx: (towerBase.width * towerScale) * HALF,
       hy: d.observatoryHeight * HALF,
-      hz: d.observatoryDepth * HALF,
+      hz: (towerBase.depth * towerScale) * HALF,
     },
   ];
 }

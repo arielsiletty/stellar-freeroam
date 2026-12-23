@@ -62,8 +62,6 @@ const TREE_CLEARANCE = GREYBOX.treeClearance;
 const PLAZA_LAMP_INSET = GREYBOX.plazaLampInset;
 /** Plaza dressing sits this fraction of the clear half-extent from the centre. */
 const PLAZA_PROP_INSET = 0.76;
-/** Scale factor turning the baked parasol model (≈0.4 m tall) into ~3.2 m. */
-const PLAZA_PROP_SCALE = 7.2;
 /** Distance (m) from a road edge to a stop sign post. */
 const STOP_SIGN_OFFSET = 0.85;
 
@@ -371,18 +369,29 @@ export function createCity(): BuiltCity {
       const beaconZ = zone.z + beaconOffset.z;
       const beaconChunk = chunkAt(beaconX, beaconZ);
       const beaconBase = g.districtTileThickness;
+      const plinthTop = beaconBase + g.districtBeaconBaseHeight;
       beaconChunk.lit.addBox(
         beaconX,
-        beaconBase + g.districtBeaconHeight * HALF,
+        beaconBase + g.districtBeaconBaseHeight * HALF,
+        beaconZ,
+        g.districtBeaconBaseWidth,
+        g.districtBeaconBaseHeight,
+        g.districtBeaconBaseWidth,
+        palette.buildingSlate,
+      );
+      beaconChunk.lit.addBox(
+        beaconX,
+        plinthTop + g.districtBeaconHeight * HALF,
         beaconZ,
         g.districtBeaconWidth,
         g.districtBeaconHeight,
         g.districtBeaconDepth,
         zone.accent,
       );
+      const lanternY = plinthTop + g.districtBeaconHeight;
       beaconChunk.glow.addBox(
         beaconX,
-        beaconBase + g.districtBeaconHeight + g.districtBeaconCapHeight * HALF,
+        lanternY + g.districtBeaconCapHeight * HALF,
         beaconZ,
         g.districtBeaconCapWidth,
         g.districtBeaconCapHeight,
@@ -392,11 +401,11 @@ export function createCity(): BuiltCity {
       colliders.push({
         kind: 'prop',
         cx: beaconX,
-        cy: beaconBase + g.districtBeaconHeight * HALF,
+        cy: beaconBase + g.districtBeaconBaseHeight * HALF,
         cz: beaconZ,
-        hx: g.districtBeaconWidth * HALF,
-        hy: g.districtBeaconHeight * HALF,
-        hz: g.districtBeaconDepth * HALF,
+        hx: g.districtBeaconBaseWidth * HALF,
+        hy: g.districtBeaconBaseHeight * HALF,
+        hz: g.districtBeaconBaseWidth * HALF,
       });
     }
   }
@@ -509,11 +518,11 @@ export function createCity(): BuiltCity {
     if (benchDx * benchDx + benchDz * benchDz <= fountainClearance * fountainClearance) {
       continue;
     }
-    appendModel(plazaChunk.lit, 'retro-bench', {
+    appendModel(plazaChunk.lit, 'prop-bench', {
       x: spot.x,
       z: spot.z,
       rotY: spot.rotY,
-      scale: 2.9,
+      scale: 1.25,
     });
     const cos = Math.abs(Math.cos(spot.rotY));
     const sin = Math.abs(Math.sin(spot.rotY));
@@ -591,7 +600,7 @@ export function createCity(): BuiltCity {
     appendModel(chunkAt(x, z).lit, key, { x, z, rotY, scale });
   };
 
-  // Plaza seating corners: parasols over cafe tables, planters at the fence.
+  // Plaza market corners: medieval stalls, produce crates and hay bales.
   const plazaCorners: readonly { readonly sx: number; readonly sz: number }[] = [
     { sx: -1, sz: -1 },
     { sx: 1, sz: -1 },
@@ -601,9 +610,9 @@ export function createCity(): BuiltCity {
   for (const corner of plazaCorners) {
     const px = spawnX + corner.sx * g.plazaClearHalf * PLAZA_PROP_INSET;
     const pz = spawnZ + corner.sz * g.plazaClearHalf * PLAZA_PROP_INSET;
-    prop(corner.sx < 0 ? 'commercial-parasol-a' : 'commercial-parasol-b', px, pz, corner.sx * 0.45, PLAZA_PROP_SCALE);
-    prop('suburban-planter', px - corner.sx * 2.1, pz, corner.sz * 0.3, 4.2);
-    prop('nature-bush-large', px + corner.sx * 1.9, pz - corner.sz * 1.6, corner.sz, 5.4);
+    prop('village-stall', px, pz, corner.sx * 0.45, 1.15);
+    prop('market-produce-crate', px - corner.sx * 2.1, pz, corner.sz * 0.3, 2.2);
+    prop('farm-hay-bale', px + corner.sx * 1.9, pz - corner.sz * 1.6, corner.sz, 1.8);
   }
 
   // District dressing around each landmark (placed on the district side facing
@@ -615,25 +624,25 @@ export function createCity(): BuiltCity {
     readonly rotY: number;
     readonly scale: number;
   }[] = [
-    { x: layout.wallet.houseX + 8.2, z: layout.wallet.houseZ + 5.4, key: 'suburban-planter', rotY: 0.2, scale: 5 },
-    { x: layout.wallet.houseX - 7.6, z: layout.wallet.houseZ + 6.4, key: 'retro-bench', rotY: 0.8, scale: 2.9 },
-    { x: layout.post.officeX - 7.6, z: layout.post.officeZ - 6.2, key: 'commercial-parasol-a', rotY: 0.5, scale: 8 },
-    { x: layout.post.officeX + 7.4, z: layout.post.officeZ - 6.8, key: 'retro-dumpster', rotY: 0.15, scale: 3 },
-    { x: layout.workshop.workshopX - 8.4, z: layout.workshop.workshopZ + 5.8, key: 'retro-dumpster', rotY: -0.2, scale: 3.1 },
-    { x: layout.workshop.workshopX + 7.8, z: layout.workshop.workshopZ + 6.2, key: 'industrial-container-a', rotY: 0.35, scale: 5.4 },
-    { x: layout.workshop.workshopX + 7.8, z: layout.workshop.workshopZ + 8.6, key: 'retro-barrier', rotY: 0.1, scale: 3 },
-    { x: layout.observatory.x + 8.2, z: layout.observatory.z + 6.6, key: 'retro-bench', rotY: -0.65, scale: 2.9 },
-    { x: layout.observatory.x - 7.8, z: layout.observatory.z + 6.0, key: 'nature-tree-oak', rotY: 0.4, scale: 3.5 },
-    { x: layout.soroswap.x - 5.4, z: layout.soroswap.z + 5.4, key: 'retro-bench', rotY: 0.35, scale: 2.9 },
-    { x: layout.soroswap.x + 3.8, z: layout.soroswap.z + 5.4, key: 'suburban-planter', rotY: 0.1, scale: 4.6 },
-    { x: layout.fountain.x + 5.2, z: layout.fountain.z - 3.6, key: 'nature-tree-cone', rotY: 0.2, scale: 3.4 },
-    { x: layout.fountain.x - 5.2, z: layout.fountain.z - 3.6, key: 'nature-tree-cone', rotY: 1.1, scale: 3.0 },
+    { x: layout.wallet.houseX + 8.2, z: layout.wallet.houseZ + 5.4, key: 'prop-signpost', rotY: 0.2, scale: 1.3 },
+    { x: layout.wallet.houseX - 7.6, z: layout.wallet.houseZ + 6.4, key: 'prop-signpost', rotY: 0.8, scale: 1.3 },
+    { x: layout.post.officeX - 7.6, z: layout.post.officeZ - 6.2, key: 'village-stall', rotY: 0.5, scale: 1.1 },
+    { x: layout.post.officeX + 7.4, z: layout.post.officeZ - 6.8, key: 'market-produce-crate', rotY: 0.15, scale: 2.2 },
+    { x: layout.workshop.workshopX - 8.4, z: layout.workshop.workshopZ + 5.8, key: 'interiors-anvil', rotY: -0.2, scale: 1.5 },
+    { x: layout.workshop.workshopX + 7.8, z: layout.workshop.workshopZ + 6.2, key: 'camp-firewood', rotY: 0.35, scale: 1.8 },
+    { x: layout.workshop.workshopX + 7.8, z: layout.workshop.workshopZ + 8.6, key: 'prop-signpost', rotY: 0.1, scale: 1.3 },
+    { x: layout.observatory.x + 8.2, z: layout.observatory.z + 6.6, key: 'prop-bench', rotY: -0.65, scale: 1.4 },
+    { x: layout.observatory.x - 7.8, z: layout.observatory.z + 6.0, key: 'nature-rocks', rotY: 0.4, scale: 1.8 },
+    { x: layout.soroswap.x - 5.4, z: layout.soroswap.z + 5.4, key: 'market-produce-crate', rotY: 0.35, scale: 2.2 },
+    { x: layout.soroswap.x + 3.8, z: layout.soroswap.z + 5.4, key: 'village-stall', rotY: 0.1, scale: 1.1 },
+    { x: layout.fountain.x + 5.2, z: layout.fountain.z - 3.6, key: 'nature-rocks', rotY: 0.2, scale: 1.8 },
+    { x: layout.fountain.x - 5.2, z: layout.fountain.z - 3.6, key: 'prop-signpost', rotY: 1.1, scale: 1.3 },
   ];
   for (const item of districtProps) {
     prop(item.key, item.x, item.z, item.rotY, item.scale);
   }
 
-  // Stop signs at internal road intersections.
+  // Wooden waymarker signposts at internal road intersections.
   const seams: number[] = [];
   for (let seam = 1; seam < CHUNKS_PER_SIDE - 1; seam += 1) {
     if (seam * 2 === CHUNKS_PER_SIDE) continue;
@@ -642,8 +651,7 @@ export function createCity(): BuiltCity {
   const signOffset = g.roadHalfWidth + STOP_SIGN_OFFSET;
   for (const sx of seams) {
     for (const sz of seams) {
-      prop('roads-sign-stop', sx + signOffset, sz + signOffset, -Math.PI * 0.25, 3.6);
-      prop('roads-sign-stop', sx - signOffset, sz - signOffset, Math.PI * 0.75, 3.6);
+      prop('prop-signpost', sx + signOffset, sz + signOffset, -Math.PI * 0.25, 1.5);
     }
   }
 

@@ -1,17 +1,17 @@
 import { config } from '@core/config';
 import { palette } from '@world/palette';
+import { appendModel, getModel } from '@world/assets/models';
 import type { GeometryBuilder } from '@world/procedural/geometryBuilder';
 import type { StaticBoxSpec } from '@world/physics';
 import type { WalletLayout } from '@world/layout';
 
 const HALF = 0.5;
 const SIGN_POST_INSET_FRACTION = 0.36;
-const DOOR_WIDTH_FRACTION = 0.22;
 const WINDOW_WIDTH_FRACTION = 0.16;
 const WINDOW_HEIGHT_FRACTION = 0.18;
 const FRAME_STRIP_HEIGHT_FRACTION = 0.12;
 
-/** Build the Wallet Home house and its balance-sign board. */
+/** Build the Wallet Home cottage and its balance-sign board. */
 export function buildWalletHome(
   lit: GeometryBuilder,
   glow: GeometryBuilder,
@@ -25,31 +25,16 @@ export function buildWalletHome(
   const roofHeight = d.walletHouseRoofHeight;
   const overhang = d.walletHouseRoofOverhang;
 
-  lit.addBox(houseX, height * HALF, houseZ, width, height, depth, palette.buildingCream);
-
-  // Roof slab with an overhang plus a smaller raised cap to read as low-poly roof.
-  lit.addBox(
-    houseX,
-    height + roofHeight * HALF,
-    houseZ,
-    width + overhang * 2,
-    roofHeight,
-    depth + overhang * 2,
-    palette.roofWarm,
-  );
+  const house = getModel('village-house-timber-a');
+  const scale = Math.min(width / house.width, depth / house.depth);
+  appendModel(lit, 'village-house-timber-a', {
+    x: houseX,
+    z: houseZ,
+    rotY: Math.PI,
+    scale,
+  });
 
   const frontZ = houseZ - depth * HALF;
-  const doorWidth = width * DOOR_WIDTH_FRACTION;
-  const doorHeight = height * 0.48;
-  lit.addBox(
-    houseX,
-    doorHeight * HALF,
-    frontZ - d.walletSignBoardDepth * HALF,
-    doorWidth,
-    doorHeight,
-    d.walletSignBoardDepth,
-    palette.wood,
-  );
 
   const windowWidth = width * WINDOW_WIDTH_FRACTION;
   const windowHeight = height * WINDOW_HEIGHT_FRACTION;
@@ -71,7 +56,7 @@ export function buildWalletHome(
     houseX,
     height + roofHeight * 0.5,
     houseZ - depth * HALF - overhang - d.walletSignBoardDepth * HALF,
-    width,
+    width * 0.82,
     roofHeight * FRAME_STRIP_HEIGHT_FRACTION,
     d.walletSignBoardDepth,
     palette.accentWallet,

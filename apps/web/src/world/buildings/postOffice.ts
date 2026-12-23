@@ -1,5 +1,6 @@
 import { config } from '@core/config';
 import { palette } from '@world/palette';
+import { appendModel, getModel } from '@world/assets/models';
 import type { GeometryBuilder } from '@world/procedural/geometryBuilder';
 import type { StaticBoxSpec } from '@world/physics';
 import type { PostOfficeLayout } from '@world/layout';
@@ -10,7 +11,7 @@ const WINDOW_WIDTH_FRACTION = 0.18;
 const WINDOW_HEIGHT_FRACTION = 0.22;
 const WINDOW_OFFSET_FRACTION = 0.25;
 
-/** Build the Post Office payment counter and adjacent Fee Booth. */
+/** Build the Post Office cottage, counter and adjacent Fee Booth. */
 export function buildPostOffice(
   lit: GeometryBuilder,
   glow: GeometryBuilder,
@@ -19,24 +20,17 @@ export function buildPostOffice(
   const d = config.districtWorld;
   const { officeX, officeZ, counterX, counterZ, feeBoothX, feeBoothZ } = layout;
 
-  lit.addBox(
-    officeX,
-    d.postOfficeHeight * HALF,
-    officeZ,
-    d.postOfficeWidth,
-    d.postOfficeHeight,
-    d.postOfficeDepth,
-    palette.buildingSand,
+  const office = getModel('village-house-thatch-b');
+  const officeScale = Math.min(
+    d.postOfficeWidth / office.width,
+    d.postOfficeDepth / office.depth,
   );
-  lit.addBox(
-    officeX,
-    d.postOfficeHeight + d.postOfficeRoofHeight * HALF,
-    officeZ,
-    d.postOfficeWidth + d.postOfficeRoofOverhang * 2,
-    d.postOfficeRoofHeight,
-    d.postOfficeDepth + d.postOfficeRoofOverhang * 2,
-    palette.roofWarm,
-  );
+  appendModel(lit, 'village-house-thatch-b', {
+    x: officeX,
+    z: officeZ,
+    rotY: Math.PI,
+    scale: officeScale,
+  });
 
   const officeFrontZ = officeZ - d.postOfficeDepth * HALF;
   const windowWidth = d.postOfficeWidth * WINDOW_WIDTH_FRACTION;
@@ -57,7 +51,7 @@ export function buildPostOffice(
     officeX,
     d.postOfficeHeight + d.postOfficeRoofHeight * HALF,
     officeZ - d.postOfficeDepth * HALF - d.postOfficeRoofOverhang,
-    d.postOfficeWidth,
+    d.postOfficeWidth * 0.8,
     d.postOfficeRoofHeight * SIGN_STRIP_FRACTION,
     d.postOfficeRoofOverhang,
     palette.accentPost,
@@ -83,25 +77,18 @@ export function buildPostOffice(
     palette.buildingCream,
   );
 
-  // Fee Booth body, roof, sign board and glowing accent strip.
-  lit.addBox(
-    feeBoothX,
-    d.feeBoothHeight * HALF,
-    feeBoothZ,
-    d.feeBoothWidth,
-    d.feeBoothHeight,
-    d.feeBoothDepth,
-    palette.buildingSlate,
+  // Fee Booth: compact medieval hut with an accent sign board.
+  const booth = getModel('village-hut-a');
+  const boothScale = Math.min(
+    d.feeBoothWidth / booth.width,
+    d.feeBoothDepth / booth.depth,
   );
-  lit.addBox(
-    feeBoothX,
-    d.feeBoothHeight + d.feeBoothRoofHeight * HALF,
-    feeBoothZ,
-    d.feeBoothWidth + d.feeBoothRoofOverhang * 2,
-    d.feeBoothRoofHeight,
-    d.feeBoothDepth + d.feeBoothRoofOverhang * 2,
-    palette.roofDark,
-  );
+  appendModel(lit, 'village-hut-a', {
+    x: feeBoothX,
+    z: feeBoothZ,
+    rotY: Math.PI,
+    scale: boothScale,
+  });
 
   const boothSignZ = feeBoothZ - d.feeBoothDepth * HALF - d.feeBoothSignDepth * HALF;
   const boothSignY = d.feeBoothHeight + d.feeBoothSignHeight * HALF;

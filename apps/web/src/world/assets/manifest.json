@@ -1,1435 +1,2286 @@
 {
   "version": 1,
   "generator": "apps/web/scripts/bake-assets.ts",
-  "source": "CodePawl Kenney GLB repack (https://assets.codepawl.com), original models by Kenney (kenney.nl)",
+  "source": "Official Avramania Free Low-Poly Medieval Collection (215 CC0 Models), downloaded from https://avramania.itch.io/free-collection",
   "licence": "CC0-1.0",
-  "modelCount": 52,
-  "totalTriangles": 37167,
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "creatorUrl": "https://avramania.com/",
+  "modelCount": 70,
+  "totalTriangles": 72472,
   "models": [
     {
-      "key": "commercial-building-a",
-      "sourceId": "kenney-glb:city-kit-commercial/building-a",
-      "title": "building a",
-      "kit": "City Kit Commercial",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Fbuilding-a/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-commercial",
-      "credit": "building a from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#commercial-building-a",
-      "sha256": "9e130b2dd8e4a1503a12019dce35ab9e1b0304ce520afbd089af178060f10a8c",
-      "bytes": 74272,
-      "triangles": 1252,
-      "dimensions": {
-        "width": 0.8836,
-        "height": 1.293,
-        "depth": 0.94
-      },
-      "palette": [
-        "buildingCream",
-        "buildingMist",
-        "buildingSand",
-        "buildingSlate",
-        "roofDark",
-        "wood"
-      ]
-    },
-    {
-      "key": "commercial-building-b",
-      "sourceId": "kenney-glb:city-kit-commercial/building-b",
-      "title": "building b",
-      "kit": "City Kit Commercial",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Fbuilding-b/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-commercial",
-      "credit": "building b from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#commercial-building-b",
-      "sha256": "e09f89b48d9568c4d06f9094cd694c95bf2d2c04a28e7eb29520b4a8971c4000",
-      "bytes": 74448,
-      "triangles": 1276,
-      "dimensions": {
-        "width": 0.97,
-        "height": 1.293,
-        "depth": 0.94
-      },
-      "palette": [
-        "buildingCream",
-        "buildingMist",
-        "buildingSlate",
-        "roofDark"
-      ]
-    },
-    {
-      "key": "commercial-building-c",
-      "sourceId": "kenney-glb:city-kit-commercial/building-c",
-      "title": "building c",
-      "kit": "City Kit Commercial",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Fbuilding-c/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-commercial",
-      "credit": "building c from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#commercial-building-c",
-      "sha256": "437c2dc29787a356bec212284a41683cf7643b0a8dace487682225e0534ff8cc",
-      "bytes": 68968,
-      "triangles": 1195,
-      "dimensions": {
-        "width": 0.8836,
-        "height": 0.893,
-        "depth": 1.09
-      },
-      "palette": [
-        "buildingClay",
-        "buildingCream",
-        "buildingMist",
-        "buildingSlate",
-        "plazaTile",
-        "roofDark"
-      ]
-    },
-    {
-      "key": "commercial-building-d",
-      "sourceId": "kenney-glb:city-kit-commercial/building-d",
-      "title": "building d",
-      "kit": "City Kit Commercial",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Fbuilding-d/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-commercial",
-      "credit": "building d from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#commercial-building-d",
-      "sha256": "ce9ecda4f2c58dfb5d29feb5cfe1096d4cff3c8c0784bd8e4a492a6fe9c7391f",
-      "bytes": 65648,
-      "triangles": 1100,
-      "dimensions": {
-        "width": 0.84,
-        "height": 1.293,
-        "depth": 0.9
-      },
-      "palette": [
-        "buildingClay",
-        "buildingCream",
-        "buildingMist",
-        "buildingSand",
-        "buildingSlate",
-        "plazaTile",
-        "roofDark",
-        "wood"
-      ]
-    },
-    {
-      "key": "commercial-building-e",
-      "sourceId": "kenney-glb:city-kit-commercial/building-e",
-      "title": "building e",
-      "kit": "City Kit Commercial",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Fbuilding-e/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-commercial",
-      "credit": "building e from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#commercial-building-e",
-      "sha256": "8412cc82534c6482f7b7137c6f9c86232b11235683f5f7e8af6ccf56bb7347c5",
-      "bytes": 88932,
-      "triangles": 1509,
-      "dimensions": {
-        "width": 1.64,
-        "height": 0.893,
-        "depth": 1.0079
-      },
-      "palette": [
-        "buildingCream",
-        "buildingMist",
-        "buildingSlate",
-        "plazaTile",
-        "roofDark"
-      ]
-    },
-    {
-      "key": "commercial-building-f",
-      "sourceId": "kenney-glb:city-kit-commercial/building-f",
-      "title": "building f",
-      "kit": "City Kit Commercial",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Fbuilding-f/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-commercial",
-      "credit": "building f from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#commercial-building-f",
-      "sha256": "3e0433982d50585b7c33fdf86d94596f12ba692393df7d49f00bd0d896b38664",
-      "bytes": 97104,
-      "triangles": 1794,
-      "dimensions": {
-        "width": 0.84,
-        "height": 1.693,
-        "depth": 1.03
-      },
-      "palette": [
-        "buildingClay",
-        "buildingCream",
-        "buildingMist",
-        "buildingSlate",
-        "plazaTile",
-        "roofDark"
-      ]
-    },
-    {
-      "key": "commercial-building-g",
-      "sourceId": "kenney-glb:city-kit-commercial/building-g",
-      "title": "building g",
-      "kit": "City Kit Commercial",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Fbuilding-g/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-commercial",
-      "credit": "building g from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#commercial-building-g",
-      "sha256": "4db7850ae1e928b5a783d9d55a0025c9e028319ae2b4cfa682536e4fa9826d81",
-      "bytes": 109512,
-      "triangles": 2006,
-      "dimensions": {
-        "width": 0.97,
-        "height": 1.693,
-        "depth": 0.922
-      },
-      "palette": [
-        "buildingCream",
-        "buildingMist",
-        "buildingSand",
-        "buildingSlate",
-        "roofDark",
-        "wood"
-      ]
-    },
-    {
-      "key": "commercial-building-h",
-      "sourceId": "kenney-glb:city-kit-commercial/building-h",
-      "title": "building h",
-      "kit": "City Kit Commercial",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Fbuilding-h/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-commercial",
-      "credit": "building h from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#commercial-building-h",
-      "sha256": "75209eb37616480fb7a46377704f2159a8523c3922d9f13c93b9c0dd4e35ea98",
-      "bytes": 84792,
-      "triangles": 1512,
-      "dimensions": {
-        "width": 0.8836,
-        "height": 1.293,
-        "depth": 1.0079
-      },
-      "palette": [
-        "buildingCream",
-        "buildingMist",
-        "buildingSlate",
-        "plazaTile",
-        "roofDark"
-      ]
-    },
-    {
-      "key": "commercial-building-i",
-      "sourceId": "kenney-glb:city-kit-commercial/building-i",
-      "title": "building i",
-      "kit": "City Kit Commercial",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Fbuilding-i/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-commercial",
-      "credit": "building i from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#commercial-building-i",
-      "sha256": "84e9f56e6941bf1595d6139c13f0c27b79d51c7bc0ab2e1c3ff5548925a3d142",
-      "bytes": 138444,
-      "triangles": 2544,
-      "dimensions": {
-        "width": 1.24,
-        "height": 1.68,
-        "depth": 1.302
-      },
-      "palette": [
-        "buildingCream",
-        "buildingMist",
-        "buildingSand",
-        "buildingSlate",
-        "roofDark",
-        "wood"
-      ]
-    },
-    {
-      "key": "commercial-skyscraper-a",
-      "sourceId": "kenney-glb:city-kit-commercial/building-skyscraper-a",
-      "title": "building skyscraper a",
-      "kit": "City Kit Commercial",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Fbuilding-skyscraper-a/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-commercial",
-      "credit": "building skyscraper a from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#commercial-skyscraper-a",
-      "sha256": "d92b15e9ad676660d020d8c8d85836f1ded582c2bff48c0a88a75b2abcb84f2b",
-      "bytes": 82636,
-      "triangles": 1292,
-      "dimensions": {
-        "width": 1.36,
-        "height": 2.88,
-        "depth": 1.36
-      },
-      "palette": [
-        "buildingCream",
-        "buildingMist",
-        "buildingSlate",
-        "roofDark"
-      ]
-    },
-    {
-      "key": "commercial-skyscraper-b",
-      "sourceId": "kenney-glb:city-kit-commercial/building-skyscraper-b",
-      "title": "building skyscraper b",
-      "kit": "City Kit Commercial",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Fbuilding-skyscraper-b/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-commercial",
-      "credit": "building skyscraper b from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#commercial-skyscraper-b",
-      "sha256": "1752e34cf72e991c1dfdaeafd3f4887714c03c078f7ce08ffacde0568439ccd9",
-      "bytes": 99284,
-      "triangles": 1592,
-      "dimensions": {
-        "width": 1.36,
-        "height": 4.48,
-        "depth": 1.36
-      },
-      "palette": [
-        "buildingCream",
-        "buildingMist",
-        "buildingSlate",
-        "roofDark"
-      ]
-    },
-    {
-      "key": "commercial-skyscraper-c",
-      "sourceId": "kenney-glb:city-kit-commercial/building-skyscraper-c",
-      "title": "building skyscraper c",
-      "kit": "City Kit Commercial",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Fbuilding-skyscraper-c/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-commercial",
-      "credit": "building skyscraper c from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#commercial-skyscraper-c",
-      "sha256": "e386aa2d8d1ea005867a56c188ef40f56a6c86350ee11a312a23109b2d4efb04",
-      "bytes": 100440,
-      "triangles": 1704,
-      "dimensions": {
-        "width": 1.28,
-        "height": 4.08,
-        "depth": 1.3879
-      },
-      "palette": [
-        "buildingCream",
-        "buildingMist",
-        "buildingSand",
-        "buildingSlate",
-        "plazaTile",
-        "roofDark",
-        "wood"
-      ]
-    },
-    {
-      "key": "commercial-skyscraper-d",
-      "sourceId": "kenney-glb:city-kit-commercial/building-skyscraper-d",
-      "title": "building skyscraper d",
-      "kit": "City Kit Commercial",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Fbuilding-skyscraper-d/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-commercial",
-      "credit": "building skyscraper d from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#commercial-skyscraper-d",
-      "sha256": "dcb4047773d1613d90a38ee96e5344b66467ca3f3d162685c8230b258c7e27d3",
-      "bytes": 112960,
-      "triangles": 1892,
-      "dimensions": {
-        "width": 1.28,
-        "height": 5.47,
-        "depth": 1.3879
-      },
-      "palette": [
-        "buildingCream",
-        "buildingMist",
-        "buildingSand",
-        "buildingSlate",
-        "plazaTile",
-        "roofDark",
-        "wood"
-      ]
-    },
-    {
-      "key": "commercial-low-a",
-      "sourceId": "kenney-glb:city-kit-commercial/low-detail-building-a",
-      "title": "low detail building a",
-      "kit": "City Kit Commercial",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Flow-detail-building-a/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-commercial",
-      "credit": "low detail building a from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#commercial-low-a",
-      "sha256": "f6a802d631b93bc3e9f504ceb1f224660ef9b9fec2bf2b67c7396e9613ee369f",
-      "bytes": 26496,
-      "triangles": 188,
-      "dimensions": {
-        "width": 0.5,
-        "height": 2,
-        "depth": 0.5
-      },
-      "palette": [
-        "buildingCream",
-        "buildingMist",
-        "buildingSlate"
-      ]
-    },
-    {
-      "key": "commercial-low-b",
-      "sourceId": "kenney-glb:city-kit-commercial/low-detail-building-b",
-      "title": "low detail building b",
-      "kit": "City Kit Commercial",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Flow-detail-building-b/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-commercial",
-      "credit": "low detail building b from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#commercial-low-b",
-      "sha256": "8d4e319ef26c45aaa1abcd44d881900c7b3e381a52521a10651dcba82362897d",
-      "bytes": 27480,
-      "triangles": 200,
-      "dimensions": {
-        "width": 0.5,
-        "height": 2.225,
-        "depth": 0.5
-      },
-      "palette": [
-        "buildingCream",
-        "buildingMist",
-        "buildingSlate"
-      ]
-    },
-    {
-      "key": "commercial-low-c",
-      "sourceId": "kenney-glb:city-kit-commercial/low-detail-building-c",
-      "title": "low detail building c",
-      "kit": "City Kit Commercial",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Flow-detail-building-c/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-commercial",
-      "credit": "low detail building c from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#commercial-low-c",
-      "sha256": "4161b1b4ab94b9ea45c5e79366738c68b82b0dccda426f108011b87ff2978221",
-      "bytes": 24928,
-      "triangles": 142,
-      "dimensions": {
-        "width": 0.5,
-        "height": 2.25,
-        "depth": 0.5
-      },
-      "palette": [
-        "buildingCream",
-        "buildingMist",
-        "buildingSlate"
-      ]
-    },
-    {
-      "key": "commercial-low-d",
-      "sourceId": "kenney-glb:city-kit-commercial/low-detail-building-d",
-      "title": "low detail building d",
-      "kit": "City Kit Commercial",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Flow-detail-building-d/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-commercial",
-      "credit": "low detail building d from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#commercial-low-d",
-      "sha256": "434e6f6ac70a602f6bae8f573466b1e06298c04506e6a465fa10de3a5a1fd5d6",
-      "bytes": 22416,
-      "triangles": 106,
-      "dimensions": {
-        "width": 0.5,
-        "height": 1.75,
-        "depth": 0.5
-      },
-      "palette": [
-        "buildingCream",
-        "buildingMist",
-        "buildingSlate"
-      ]
-    },
-    {
-      "key": "commercial-low-e",
-      "sourceId": "kenney-glb:city-kit-commercial/low-detail-building-e",
-      "title": "low detail building e",
-      "kit": "City Kit Commercial",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Flow-detail-building-e/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-commercial",
-      "credit": "low detail building e from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#commercial-low-e",
-      "sha256": "4c4e9ecfed77b6fabe9163ef37cf9d73d7f60f5eaadeb7f65ae2d7cfde889c86",
-      "bytes": 22048,
-      "triangles": 96,
-      "dimensions": {
-        "width": 0.5,
-        "height": 1.8,
-        "depth": 0.5
-      },
-      "palette": [
-        "buildingCream",
-        "buildingMist",
-        "buildingSlate"
-      ]
-    },
-    {
-      "key": "commercial-low-f",
-      "sourceId": "kenney-glb:city-kit-commercial/low-detail-building-f",
-      "title": "low detail building f",
-      "kit": "City Kit Commercial",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Flow-detail-building-f/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-commercial",
-      "credit": "low detail building f from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#commercial-low-f",
-      "sha256": "5372961c114d39c61bc6da19af105d3374c5cc88959dbbd939b69276d7ee3f6b",
-      "bytes": 21156,
-      "triangles": 88,
-      "dimensions": {
-        "width": 0.5,
-        "height": 2,
-        "depth": 0.5
-      },
-      "palette": [
-        "buildingCream",
-        "buildingMist",
-        "buildingSlate"
-      ]
-    },
-    {
-      "key": "commercial-low-h",
-      "sourceId": "kenney-glb:city-kit-commercial/low-detail-building-h",
-      "title": "low detail building h",
-      "kit": "City Kit Commercial",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Flow-detail-building-h/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-commercial",
-      "credit": "low detail building h from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#commercial-low-h",
-      "sha256": "1ee8332a0df55747f22f0f1e13009e5280f55584f0047f26e33a1677de94923a",
-      "bytes": 34820,
-      "triangles": 378,
-      "dimensions": {
-        "width": 0.5,
-        "height": 2.1,
-        "depth": 0.5
-      },
-      "palette": [
-        "buildingCream",
-        "buildingMist",
-        "buildingSlate"
-      ]
-    },
-    {
-      "key": "commercial-low-wide-a",
-      "sourceId": "kenney-glb:city-kit-commercial/low-detail-building-wide-a",
-      "title": "low detail building wide a",
-      "kit": "City Kit Commercial",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Flow-detail-building-wide-a/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-commercial",
-      "credit": "low detail building wide a from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#commercial-low-wide-a",
-      "sha256": "5059be2999ceef06f67c317d30cf664cfea8e5cbcd4337044eb991db5d3c2653",
-      "bytes": 25308,
-      "triangles": 156,
-      "dimensions": {
-        "width": 1,
-        "height": 1.1,
-        "depth": 0.5
-      },
-      "palette": [
-        "buildingCream",
-        "buildingMist",
-        "buildingSlate"
-      ]
-    },
-    {
-      "key": "commercial-low-wide-b",
-      "sourceId": "kenney-glb:city-kit-commercial/low-detail-building-wide-b",
-      "title": "low detail building wide b",
-      "kit": "City Kit Commercial",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Flow-detail-building-wide-b/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-commercial",
-      "credit": "low detail building wide b from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#commercial-low-wide-b",
-      "sha256": "d9b0f55a35980f031bca39a2eac21205850e70d7a3fc96fa64ec266108a0b6d8",
-      "bytes": 29176,
-      "triangles": 246,
-      "dimensions": {
-        "width": 1,
-        "height": 1.15,
-        "depth": 0.5
-      },
-      "palette": [
-        "buildingCream",
-        "buildingMist",
-        "buildingSlate"
-      ]
-    },
-    {
-      "key": "suburban-house-g",
-      "sourceId": "kenney-glb:city-kit-suburban/building-type-g",
-      "title": "building type g",
-      "kit": "City Kit Suburban",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-suburban%2Fbuilding-type-g/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-suburban",
-      "credit": "building type g from City Kit Suburban by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#suburban-house-g",
-      "sha256": "155b5297a6bc3adfce51ead4c4b2ace19bc0a92249f67417b17a834d5333c888",
-      "bytes": 61068,
-      "triangles": 1067,
-      "dimensions": {
-        "width": 1.45,
-        "height": 0.7682,
-        "depth": 1.178
-      },
-      "palette": [
-        "buildingClay",
-        "buildingCream",
-        "buildingMist",
-        "buildingSlate",
-        "plazaTile",
-        "roofDark"
-      ]
-    },
-    {
-      "key": "suburban-house-h",
-      "sourceId": "kenney-glb:city-kit-suburban/building-type-h",
-      "title": "building type h",
-      "kit": "City Kit Suburban",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-suburban%2Fbuilding-type-h/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-suburban",
-      "credit": "building type h from City Kit Suburban by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#suburban-house-h",
-      "sha256": "b584bade285930f67f2bbd8751dd40c36f023e4cffe28966731f0af8718e341e",
-      "bytes": 51892,
-      "triangles": 770,
-      "dimensions": {
-        "width": 1.3,
-        "height": 0.7375,
-        "depth": 0.916
-      },
-      "palette": [
-        "buildingCream",
-        "buildingMist",
-        "buildingSlate",
-        "plazaTile",
-        "roofDark"
-      ]
-    },
-    {
-      "key": "suburban-house-i",
-      "sourceId": "kenney-glb:city-kit-suburban/building-type-i",
-      "title": "building type i",
-      "kit": "City Kit Suburban",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-suburban%2Fbuilding-type-i/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-suburban",
-      "credit": "building type i from City Kit Suburban by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#suburban-house-i",
-      "sha256": "ced5289028651f18dd0361435db26cfbe33529fe9cbccc4a723043faead19220",
-      "bytes": 53732,
-      "triangles": 800,
-      "dimensions": {
-        "width": 1.2864,
-        "height": 0.7375,
-        "depth": 1.028
-      },
-      "palette": [
-        "buildingClay",
-        "buildingCream",
-        "buildingMist",
-        "buildingSlate",
-        "plazaTile",
-        "roofDark"
-      ]
-    },
-    {
-      "key": "suburban-house-j",
-      "sourceId": "kenney-glb:city-kit-suburban/building-type-j",
-      "title": "building type j",
-      "kit": "City Kit Suburban",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-suburban%2Fbuilding-type-j/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-suburban",
-      "credit": "building type j from City Kit Suburban by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#suburban-house-j",
-      "sha256": "b962644f464ffdd5a220ed1eeaedce15b6ad243cf29bfc511e358008f7104da9",
-      "bytes": 69476,
-      "triangles": 1210,
-      "dimensions": {
-        "width": 1.37,
-        "height": 1.0375,
-        "depth": 0.916
-      },
-      "palette": [
-        "buildingCream",
-        "buildingMist",
-        "buildingSlate",
-        "plazaTile",
-        "roofDark"
-      ]
-    },
-    {
-      "key": "suburban-house-k",
-      "sourceId": "kenney-glb:city-kit-suburban/building-type-k",
-      "title": "building type k",
-      "kit": "City Kit Suburban",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-suburban%2Fbuilding-type-k/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-suburban",
-      "credit": "building type k from City Kit Suburban by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#suburban-house-k",
-      "sha256": "6e47bc30be6315aace7e1e8da91ccbd5e329a9834cc9cca09146c3ef907b8cec",
-      "bytes": 61832,
-      "triangles": 1024,
-      "dimensions": {
-        "width": 0.9209,
-        "height": 1.1496,
-        "depth": 1.02
-      },
-      "palette": [
-        "buildingClay",
-        "buildingCream",
-        "buildingMist",
-        "buildingSlate",
-        "plazaTile",
-        "roofDark"
-      ]
-    },
-    {
-      "key": "suburban-house-p",
-      "sourceId": "kenney-glb:city-kit-suburban/building-type-p",
-      "title": "building type p",
-      "kit": "City Kit Suburban",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-suburban%2Fbuilding-type-p/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-suburban",
-      "credit": "building type p from City Kit Suburban by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#suburban-house-p",
-      "sha256": "f9a414a68a30114f2bbc5e556aa4ecb1ae54ae6e95ff1f0cd28a26026049eef5",
-      "bytes": 73592,
-      "triangles": 1282,
-      "dimensions": {
-        "width": 1.24,
-        "height": 0.918,
-        "depth": 0.99
-      },
-      "palette": [
-        "buildingClay",
-        "buildingCream",
-        "buildingMist",
-        "buildingSlate",
-        "plazaTile",
-        "roofDark"
-      ]
-    },
-    {
-      "key": "suburban-house-q",
-      "sourceId": "kenney-glb:city-kit-suburban/building-type-q",
-      "title": "building type q",
-      "kit": "City Kit Suburban",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-suburban%2Fbuilding-type-q/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-suburban",
-      "credit": "building type q from City Kit Suburban by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#suburban-house-q",
-      "sha256": "14f9e5734117a67d4c7de149ad057b9d58ca14ee6365a0f2d8f0253024914161",
-      "bytes": 69140,
-      "triangles": 1140,
-      "dimensions": {
-        "width": 1.24,
-        "height": 0.918,
-        "depth": 0.8856
-      },
-      "palette": [
-        "buildingClay",
-        "buildingCream",
-        "buildingMist",
-        "buildingSlate",
-        "plazaTile",
-        "roofDark"
-      ]
-    },
-    {
-      "key": "industrial-building-h",
-      "sourceId": "kenney-glb:city-kit-industrial/building-h",
-      "title": "building h",
-      "kit": "City Kit Industrial",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-industrial%2Fbuilding-h/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-industrial",
-      "credit": "building h from City Kit Industrial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#industrial-building-h",
-      "sha256": "9003e44fad8a3d178d663339e2cab822e60945111bf1cb0712936ae5274e308e",
-      "bytes": 54108,
-      "triangles": 698,
-      "dimensions": {
-        "width": 1.3217,
-        "height": 0.7335,
-        "depth": 1.31
-      },
-      "palette": [
-        "buildingCream",
-        "buildingMist",
-        "buildingSand",
-        "buildingSlate",
-        "roofDark",
-        "wood"
-      ]
-    },
-    {
-      "key": "industrial-building-i",
-      "sourceId": "kenney-glb:city-kit-industrial/building-i",
-      "title": "building i",
-      "kit": "City Kit Industrial",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-industrial%2Fbuilding-i/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-industrial",
-      "credit": "building i from City Kit Industrial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#industrial-building-i",
-      "sha256": "90f9b35566883fbd8885394798795485c1eb6dda54aa0003d1a71d68563c7610",
-      "bytes": 55740,
-      "triangles": 798,
-      "dimensions": {
-        "width": 1.0281,
-        "height": 0.7335,
-        "depth": 1.3
-      },
-      "palette": [
-        "buildingClay",
-        "buildingCream",
-        "buildingMist",
-        "buildingSand",
-        "buildingSlate",
-        "plazaTile",
-        "roofDark",
-        "wood"
-      ]
-    },
-    {
-      "key": "industrial-building-j",
-      "sourceId": "kenney-glb:city-kit-industrial/building-j",
-      "title": "building j",
-      "kit": "City Kit Industrial",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-industrial%2Fbuilding-j/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-industrial",
-      "credit": "building j from City Kit Industrial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#industrial-building-j",
-      "sha256": "c34d8b003fab124b567b62607199f0143858d2955d37f3f707d82e46010eb608",
-      "bytes": 58648,
-      "triangles": 886,
-      "dimensions": {
-        "width": 1.0266,
-        "height": 0.8611,
-        "depth": 1.3
-      },
-      "palette": [
-        "buildingClay",
-        "buildingCream",
-        "buildingMist",
-        "buildingSlate",
-        "plazaTile",
-        "roofDark"
-      ]
-    },
-    {
-      "key": "industrial-building-k",
-      "sourceId": "kenney-glb:city-kit-industrial/building-k",
-      "title": "building k",
-      "kit": "City Kit Industrial",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-industrial%2Fbuilding-k/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-industrial",
-      "credit": "building k from City Kit Industrial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#industrial-building-k",
-      "sha256": "54e537eaecd1f2280ecdd7ab78aa93104dcde093589fe009fe49c20904eaa56c",
-      "bytes": 53156,
-      "triangles": 702,
-      "dimensions": {
-        "width": 1.3029,
-        "height": 0.7727,
-        "depth": 0.9136
-      },
-      "palette": [
-        "buildingCream",
-        "buildingMist",
-        "buildingSlate",
-        "roofDark"
-      ]
-    },
-    {
-      "key": "industrial-building-o",
-      "sourceId": "kenney-glb:city-kit-industrial/building-o",
-      "title": "building o",
-      "kit": "City Kit Industrial",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-industrial%2Fbuilding-o/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-industrial",
-      "credit": "building o from City Kit Industrial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#industrial-building-o",
-      "sha256": "cb4674f565624c317012567116904fff5f1910a013639e3f1e9558e12fce048e",
-      "bytes": 59640,
-      "triangles": 868,
-      "dimensions": {
-        "width": 0.8836,
-        "height": 0.918,
-        "depth": 1.24
-      },
-      "palette": [
-        "buildingCream",
-        "buildingMist",
-        "buildingSlate",
-        "roofDark"
-      ]
-    },
-    {
-      "key": "industrial-building-s",
-      "sourceId": "kenney-glb:city-kit-industrial/building-s",
-      "title": "building s",
-      "kit": "City Kit Industrial",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-industrial%2Fbuilding-s/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-industrial",
-      "credit": "building s from City Kit Industrial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#industrial-building-s",
-      "sha256": "1587a82dac542701899463339c80755b8d0dd780c0cc22cd68f097eb9be08551",
-      "bytes": 61156,
-      "triangles": 876,
-      "dimensions": {
-        "width": 2.12,
-        "height": 0.8368,
-        "depth": 0.9163
-      },
-      "palette": [
-        "buildingCream",
-        "buildingMist",
-        "buildingSand",
-        "buildingSlate",
-        "roofDark",
-        "wood"
-      ]
-    },
-    {
-      "key": "industrial-water-tower",
-      "sourceId": "kenney-glb:city-kit-industrial/water-tower",
-      "title": "water tower",
-      "kit": "City Kit Industrial",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-industrial%2Fwater-tower/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-industrial",
-      "credit": "water tower from City Kit Industrial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#industrial-water-tower",
-      "sha256": "f2237b28e43cd5b7f19eb7dcffc1da87fe7b07c44ee582ef18e1798e2180355d",
-      "bytes": 47596,
-      "triangles": 968,
-      "dimensions": {
-        "width": 0.8522,
-        "height": 2.1417,
-        "depth": 0.8318
-      },
-      "palette": [
-        "buildingCream",
-        "buildingMist",
-        "buildingSand",
-        "buildingSlate",
-        "roofDark",
-        "wood"
-      ]
-    },
-    {
-      "key": "industrial-container-a",
-      "sourceId": "kenney-glb:city-kit-industrial/shipping-container-a",
-      "title": "shipping container a",
-      "kit": "City Kit Industrial",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-industrial%2Fshipping-container-a/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-industrial",
-      "credit": "shipping container a from City Kit Industrial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#industrial-container-a",
-      "sha256": "b557cf95cbf968ccb01908bf2d01e5f165b6760b1e4b835f3064bf4ffc3d7404",
-      "bytes": 36676,
-      "triangles": 402,
-      "dimensions": {
-        "width": 0.3726,
-        "height": 0.3481,
-        "depth": 0.8226
-      },
-      "palette": [
-        "accentPost",
-        "buildingMist",
-        "buildingSlate"
-      ]
-    },
-    {
       "key": "nature-tree-default",
-      "sourceId": "kenney-glb:nature-kit/tree_default",
-      "title": "tree default",
-      "kit": "Nature Kit",
-      "author": "Kenney",
+      "sourceId": "avramania:Farm_Harvest/mdvl_farm_apple_tree_01",
+      "title": "mdvl_farm_apple_tree_01",
+      "kit": "Farm & Harvest",
+      "author": "Avramania",
       "licence": "CC0-1.0",
       "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/nature-kit%2Ftree_default/engine.glb",
-      "page": "https://kenney.nl/assets/nature-kit",
-      "credit": "tree default from Nature Kit by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#farm-harvest",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "apple tree (mdvl_farm_apple_tree_01.glb) from Farm & Harvest by Avramania, CC0 1.0.",
       "file": "src/world/assets/city-models.json#nature-tree-default",
-      "sha256": "7002b27bdfd9c7fa27cbe7c57cf510a0901859d9008c1c447cda5805a520cae7",
-      "bytes": 6960,
-      "triangles": 114,
+      "sources": [
+        "Farm_Harvest/glTF/mdvl_farm_apple_tree_01.glb"
+      ],
+      "composite": false,
+      "sha256": "9b3771015b885b752958f87c374a6bdf7410fb22b2ec09e48c29b69f4391e581",
+      "bytes": 90808,
+      "triangles": 1044,
       "dimensions": {
-        "width": 0.755,
-        "height": 1.7079,
-        "depth": 0.6538
+        "width": 3.6,
+        "height": 4.4,
+        "depth": 3.42
       },
       "palette": [
+        "ground",
+        "leaf",
+        "roofDark"
+      ]
+    },
+    {
+      "key": "nature-oak",
+      "sourceId": "avramania:Nature_Terrain/mdvl_nature_oak_01",
+      "title": "mdvl_nature_oak_01",
+      "kit": "Nature & Terrain",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#nature-terrain",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "oak tree (mdvl_nature_oak_01.glb) from Nature & Terrain by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#nature-oak",
+      "sources": [
+        "Nature_Terrain/glTF/mdvl_nature_oak_01.glb"
+      ],
+      "composite": false,
+      "sha256": "ed1ab7bd7dc4ba41cbcf945ab8ff000fb3589607fdd0489b7499e11d4786c869",
+      "bytes": 243692,
+      "triangles": 3100,
+      "dimensions": {
+        "width": 2.6857,
+        "height": 4.3227,
+        "depth": 4.254
+      },
+      "palette": [
+        "ground",
         "leaf",
         "wood"
       ]
     },
     {
-      "key": "nature-tree-oak",
-      "sourceId": "kenney-glb:nature-kit/tree_oak",
-      "title": "tree oak",
-      "kit": "Nature Kit",
-      "author": "Kenney",
+      "key": "nature-pine",
+      "sourceId": "avramania:Nature_Terrain/mdvl_nature_pine_01",
+      "title": "mdvl_nature_pine_01",
+      "kit": "Nature & Terrain",
+      "author": "Avramania",
       "licence": "CC0-1.0",
       "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/nature-kit%2Ftree_oak/engine.glb",
-      "page": "https://kenney.nl/assets/nature-kit",
-      "credit": "tree oak from Nature Kit by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#nature-tree-oak",
-      "sha256": "56aa34da7dc12451d755dafbf3e9a9e133d2117d39afe777455ac9df3af06331",
-      "bytes": 10640,
-      "triangles": 196,
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#nature-terrain",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "pine tree (mdvl_nature_pine_01.glb) from Nature & Terrain by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#nature-pine",
+      "sources": [
+        "Nature_Terrain/glTF/mdvl_nature_pine_01.glb"
+      ],
+      "composite": false,
+      "sha256": "fc2c4b7ad19b6b2f567451e72e1b14dfab94854d6318655e4b5c0ceb1fddd0f6",
+      "bytes": 190828,
+      "triangles": 3032,
       "dimensions": {
-        "width": 0.6406,
-        "height": 1.2262,
-        "depth": 0.7396
+        "width": 3.7311,
+        "height": 7.05,
+        "depth": 3.6273
       },
       "palette": [
+        "accentWallet",
+        "ground",
         "leaf",
-        "wood"
-      ]
-    },
-    {
-      "key": "nature-tree-cone",
-      "sourceId": "kenney-glb:nature-kit/tree_cone",
-      "title": "tree cone",
-      "kit": "Nature Kit",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/nature-kit%2Ftree_cone/engine.glb",
-      "page": "https://kenney.nl/assets/nature-kit",
-      "credit": "tree cone from Nature Kit by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#nature-tree-cone",
-      "sha256": "f7b5463d2d9f0e962a164d06c1a2e221444cb49255f4b9205a2075ca8ceeeb2f",
-      "bytes": 8024,
-      "triangles": 132,
-      "dimensions": {
-        "width": 0.5297,
-        "height": 1.4303,
-        "depth": 0.5297
-      },
-      "palette": [
-        "leaf",
-        "wood"
-      ]
-    },
-    {
-      "key": "nature-bush",
-      "sourceId": "kenney-glb:nature-kit/plant_bush",
-      "title": "plant bush",
-      "kit": "Nature Kit",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/nature-kit%2Fplant_bush/engine.glb",
-      "page": "https://kenney.nl/assets/nature-kit",
-      "credit": "plant bush from Nature Kit by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#nature-bush",
-      "sha256": "72ba312673832d34ead5f34156272d883b90e90c6d2c44c6c13dd664bf501e73",
-      "bytes": 3144,
-      "triangles": 32,
-      "dimensions": {
-        "width": 0.396,
-        "height": 0.2444,
-        "depth": 0.396
-      },
-      "palette": [
-        "leaf"
-      ]
-    },
-    {
-      "key": "nature-bush-large",
-      "sourceId": "kenney-glb:nature-kit/plant_bushLarge",
-      "title": "plant bushLarge",
-      "kit": "Nature Kit",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/nature-kit%2Fplant_bushLarge/engine.glb",
-      "page": "https://kenney.nl/assets/nature-kit",
-      "credit": "plant bushLarge from Nature Kit by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#nature-bush-large",
-      "sha256": "86cd3a045d0abff60f93d91362c356cc5c57bc8177cc0a05c77dfae229d4a1b2",
-      "bytes": 4596,
-      "triangles": 60,
-      "dimensions": {
-        "width": 0.3743,
-        "height": 0.2429,
-        "depth": 0.3357
-      },
-      "palette": [
-        "leaf"
-      ]
-    },
-    {
-      "key": "nature-grass",
-      "sourceId": "kenney-glb:nature-kit/grass_leafs",
-      "title": "grass leafs",
-      "kit": "Nature Kit",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/nature-kit%2Fgrass_leafs/engine.glb",
-      "page": "https://kenney.nl/assets/nature-kit",
-      "credit": "grass leafs from Nature Kit by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#nature-grass",
-      "sha256": "5819065970ae094c5b5c5a48b751464dcd51ea3704da0e093472b83ff141b0ab",
-      "bytes": 2716,
-      "triangles": 36,
-      "dimensions": {
-        "width": 0.2345,
-        "height": 0.1425,
-        "depth": 0.2573
-      },
-      "palette": [
-        "leaf"
-      ]
-    },
-    {
-      "key": "retro-bench",
-      "sourceId": "kenney-glb:retro-urban-kit/detail-bench",
-      "title": "detail bench",
-      "kit": "Retro Urban Kit",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/retro-urban-kit%2Fdetail-bench/engine.glb",
-      "page": "https://kenney.nl/assets/retro-urban-kit",
-      "credit": "detail bench from Retro Urban Kit by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#retro-bench",
-      "sha256": "c12554839abc233ea932ae5fbf15437796317a9465c2396155ee70af8e7e0f3f",
-      "bytes": 20048,
-      "triangles": 84,
-      "dimensions": {
-        "width": 0.6039,
-        "height": 0.4091,
-        "depth": 0.3221
-      },
-      "palette": [
-        "buildingMist",
-        "metal",
-        "plazaTile",
         "road",
         "trunk"
       ]
     },
     {
-      "key": "retro-light-single",
-      "sourceId": "kenney-glb:retro-urban-kit/detail-light-single",
-      "title": "detail light single",
-      "kit": "Retro Urban Kit",
-      "author": "Kenney",
+      "key": "nature-deadtree",
+      "sourceId": "avramania:Nature_Terrain/mdvl_nature_deadtree_01",
+      "title": "mdvl_nature_deadtree_01",
+      "kit": "Nature & Terrain",
+      "author": "Avramania",
       "licence": "CC0-1.0",
       "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/retro-urban-kit%2Fdetail-light-single/engine.glb",
-      "page": "https://kenney.nl/assets/retro-urban-kit",
-      "credit": "detail light single from Retro Urban Kit by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#retro-light-single",
-      "sha256": "6f22a9be52d1b0e0bd31c24ab270f60ced62455199a5a4ccae8564ea7a3aa97f",
-      "bytes": 10936,
-      "triangles": 68,
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#nature-terrain",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "dead tree (mdvl_nature_deadtree_01.glb) from Nature & Terrain by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#nature-deadtree",
+      "sources": [
+        "Nature_Terrain/glTF/mdvl_nature_deadtree_01.glb"
+      ],
+      "composite": false,
+      "sha256": "b48feba6a38de83c0852361bd9dfa5a31822357091f8938a06f8e12e7c15dde1",
+      "bytes": 154464,
+      "triangles": 1486,
       "dimensions": {
-        "width": 0.0862,
-        "height": 0.96,
-        "depth": 0.2642
+        "width": 2.7962,
+        "height": 4.8782,
+        "depth": 4.4335
       },
       "palette": [
-        "buildingMist",
-        "metal"
+        "road"
       ]
     },
     {
-      "key": "retro-light-double",
-      "sourceId": "kenney-glb:retro-urban-kit/detail-light-double",
-      "title": "detail light double",
-      "kit": "Retro Urban Kit",
-      "author": "Kenney",
+      "key": "nature-bush",
+      "sourceId": "avramania:Nature_Terrain/mdvl_nature_bush_01",
+      "title": "mdvl_nature_bush_01",
+      "kit": "Nature & Terrain",
+      "author": "Avramania",
       "licence": "CC0-1.0",
       "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/retro-urban-kit%2Fdetail-light-double/engine.glb",
-      "page": "https://kenney.nl/assets/retro-urban-kit",
-      "credit": "detail light double from Retro Urban Kit by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#retro-light-double",
-      "sha256": "e38c190e83ccd5a3a8b07d4b9beba2251d1cdfb4516c595ce3a1052824900fbb",
-      "bytes": 11984,
-      "triangles": 96,
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#nature-terrain",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "bush (mdvl_nature_bush_01.glb) from Nature & Terrain by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#nature-bush",
+      "sources": [
+        "Nature_Terrain/glTF/mdvl_nature_bush_01.glb"
+      ],
+      "composite": false,
+      "sha256": "ab36ddb0ea073c92ea8b4a72b935f54d7a281222b9e721a2f93a237edfa553d7",
+      "bytes": 79448,
+      "triangles": 750,
       "dimensions": {
-        "width": 0.0862,
-        "height": 0.96,
-        "depth": 0.4422
+        "width": 1.0486,
+        "height": 1.0825,
+        "depth": 1.1277
       },
       "palette": [
-        "buildingMist",
-        "metal"
-      ]
-    },
-    {
-      "key": "retro-dumpster",
-      "sourceId": "kenney-glb:retro-urban-kit/detail-dumpster-closed",
-      "title": "detail dumpster closed",
-      "kit": "Retro Urban Kit",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/retro-urban-kit%2Fdetail-dumpster-closed/engine.glb",
-      "page": "https://kenney.nl/assets/retro-urban-kit",
-      "credit": "detail dumpster closed from Retro Urban Kit by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#retro-dumpster",
-      "sha256": "c226958e376b35be7bcdcfc7854d20dcc1498ca518ac8643ba3333c61c5ec9ae",
-      "bytes": 22588,
-      "triangles": 22,
-      "dimensions": {
-        "width": 0.6,
-        "height": 0.5447,
-        "depth": 0.4537
-      },
-      "palette": [
-        "buildingCream",
-        "buildingMist",
         "ground",
-        "metal",
-        "plazaTile",
-        "road",
-        "roofDark"
+        "leaf",
+        "trunk"
       ]
     },
     {
-      "key": "retro-barrier",
-      "sourceId": "kenney-glb:retro-urban-kit/detail-barrier-type-a",
-      "title": "detail barrier type a",
-      "kit": "Retro Urban Kit",
-      "author": "Kenney",
+      "key": "nature-fern",
+      "sourceId": "avramania:Nature_Terrain/mdvl_nature_fern_01",
+      "title": "mdvl_nature_fern_01",
+      "kit": "Nature & Terrain",
+      "author": "Avramania",
       "licence": "CC0-1.0",
       "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/retro-urban-kit%2Fdetail-barrier-type-a/engine.glb",
-      "page": "https://kenney.nl/assets/retro-urban-kit",
-      "credit": "detail barrier type a from Retro Urban Kit by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#retro-barrier",
-      "sha256": "396cc215720bd95c724ed94b8a254af42728037a199389bb52ff96db53fadeb8",
-      "bytes": 12820,
-      "triangles": 44,
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#nature-terrain",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "fern (mdvl_nature_fern_01.glb) from Nature & Terrain by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#nature-fern",
+      "sources": [
+        "Nature_Terrain/glTF/mdvl_nature_fern_01.glb"
+      ],
+      "composite": false,
+      "sha256": "81e1396ccf426f7cfe081a0ebf7a577b1515387559872ce0f040d453998077bd",
+      "bytes": 49532,
+      "triangles": 468,
       "dimensions": {
-        "width": 0.433,
-        "height": 0.4,
-        "depth": 0.134
+        "width": 1.2603,
+        "height": 0.4645,
+        "depth": 1.3059
       },
       "palette": [
-        "accentLedger",
-        "buildingMist",
-        "ground",
+        "leaf"
+      ]
+    },
+    {
+      "key": "nature-flowers",
+      "sourceId": "avramania:Nature_Terrain/mdvl_nature_flowers_01",
+      "title": "mdvl_nature_flowers_01",
+      "kit": "Nature & Terrain",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#nature-terrain",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "wild flowers (mdvl_nature_flowers_01.glb) from Nature & Terrain by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#nature-flowers",
+      "sources": [
+        "Nature_Terrain/glTF/mdvl_nature_flowers_01.glb"
+      ],
+      "composite": false,
+      "sha256": "f9cd491fb88f20268f42702970d6d6cbda1f8013f355d40208b8ba377fa2808d",
+      "bytes": 58280,
+      "triangles": 644,
+      "dimensions": {
+        "width": 0.4432,
+        "height": 0.3638,
+        "depth": 0.4529
+      },
+      "palette": [
+        "accentObservatory",
+        "accentWorkshop",
+        "lampGlow",
+        "leaf",
+        "roofWarm"
+      ]
+    },
+    {
+      "key": "nature-grass",
+      "sourceId": "avramania:Nature_Terrain/mdvl_nature_grass_01",
+      "title": "mdvl_nature_grass_01",
+      "kit": "Nature & Terrain",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#nature-terrain",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "grass tuft (mdvl_nature_grass_01.glb) from Nature & Terrain by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#nature-grass",
+      "sources": [
+        "Nature_Terrain/glTF/mdvl_nature_grass_01.glb"
+      ],
+      "composite": false,
+      "sha256": "a7e4c5ba7e91f4bc1137d40386be9e34526c34fc95d869e8cacb2d2a51cefe15",
+      "bytes": 27964,
+      "triangles": 330,
+      "dimensions": {
+        "width": 0.2975,
+        "height": 0.2986,
+        "depth": 0.2555
+      },
+      "palette": [
+        "leaf"
+      ]
+    },
+    {
+      "key": "nature-rocks",
+      "sourceId": "avramania:Nature_Terrain/mdvl_nature_rocks_01",
+      "title": "mdvl_nature_rocks_01",
+      "kit": "Nature & Terrain",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#nature-terrain",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "rocks (mdvl_nature_rocks_01.glb) from Nature & Terrain by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#nature-rocks",
+      "sources": [
+        "Nature_Terrain/glTF/mdvl_nature_rocks_01.glb"
+      ],
+      "composite": false,
+      "sha256": "9c9287de88d7823446586234704767fcfe19bfdd96d67f59c8d8e5a8cc516302",
+      "bytes": 14916,
+      "triangles": 236,
+      "dimensions": {
+        "width": 1.1293,
+        "height": 0.89,
+        "depth": 1.0377
+      },
+      "palette": [
+        "buildingSlate",
         "metal",
         "road"
       ]
     },
     {
-      "key": "roads-sign-stop",
-      "sourceId": "kenney-glb:city-kit-roads/road-sign-stop",
-      "title": "road sign stop",
-      "kit": "City Kit Roads",
-      "author": "Kenney",
+      "key": "nature-boulder",
+      "sourceId": "avramania:Nature_Terrain/mdvl_nature_boulder_01",
+      "title": "mdvl_nature_boulder_01",
+      "kit": "Nature & Terrain",
+      "author": "Avramania",
       "licence": "CC0-1.0",
       "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-roads%2Froad-sign-stop/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-roads",
-      "credit": "road sign stop from City Kit Roads by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#roads-sign-stop",
-      "sha256": "a2d0bc87cd2ceeae41110e3c414e7b5e8524b9042ad8d55588ce50b58b14bac7",
-      "bytes": 21880,
-      "triangles": 104,
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#nature-terrain",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "boulder (mdvl_nature_boulder_01.glb) from Nature & Terrain by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#nature-boulder",
+      "sources": [
+        "Nature_Terrain/glTF/mdvl_nature_boulder_01.glb"
+      ],
+      "composite": false,
+      "sha256": "b7573746c6ff58b919305640a43fa9d0ef696067baf656bd8a5d4206f3d68eb2",
+      "bytes": 6588,
+      "triangles": 64,
       "dimensions": {
-        "width": 0.0775,
-        "height": 0.4941,
-        "depth": 0.1382
+        "width": 1.537,
+        "height": 0.77,
+        "depth": 1.3449
       },
       "palette": [
-        "accentPost",
-        "buildingCream",
-        "buildingMist",
         "buildingSlate"
       ]
     },
     {
-      "key": "commercial-parasol-a",
-      "sourceId": "kenney-glb:city-kit-commercial/detail-parasol-a",
-      "title": "detail parasol a",
-      "kit": "City Kit Commercial",
-      "author": "Kenney",
+      "key": "nature-rock-mossy",
+      "sourceId": "avramania:Nature_Terrain/mdvl_nature_rock_mossy_01",
+      "title": "mdvl_nature_rock_mossy_01",
+      "kit": "Nature & Terrain",
+      "author": "Avramania",
       "licence": "CC0-1.0",
       "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Fdetail-parasol-a/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-commercial",
-      "credit": "detail parasol a from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#commercial-parasol-a",
-      "sha256": "ee2bae1040d18d89bc84d4525748dd23a23204e111301658fbd00c6dacbc67f3",
-      "bytes": 21652,
-      "triangles": 96,
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#nature-terrain",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "mossy rock (mdvl_nature_rock_mossy_01.glb) from Nature & Terrain by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#nature-rock-mossy",
+      "sources": [
+        "Nature_Terrain/glTF/mdvl_nature_rock_mossy_01.glb"
+      ],
+      "composite": false,
+      "sha256": "58338b1af7524b71e5a5336b301504cc8ec5b739bb2e4c1fd64de19b8e6c603a",
+      "bytes": 27204,
+      "triangles": 580,
       "dimensions": {
-        "width": 0.3464,
-        "height": 0.45,
-        "depth": 0.4
+        "width": 1.2061,
+        "height": 0.6122,
+        "depth": 1.2559
       },
       "palette": [
-        "accentWallet",
-        "buildingCream",
         "buildingSlate",
-        "roofDark"
+        "ground",
+        "leaf"
       ]
     },
     {
-      "key": "commercial-parasol-b",
-      "sourceId": "kenney-glb:city-kit-commercial/detail-parasol-b",
-      "title": "detail parasol b",
-      "kit": "City Kit Commercial",
-      "author": "Kenney",
+      "key": "nature-pebbles",
+      "sourceId": "avramania:Nature_Terrain/mdvl_nature_pebbles_01",
+      "title": "mdvl_nature_pebbles_01",
+      "kit": "Nature & Terrain",
+      "author": "Avramania",
       "licence": "CC0-1.0",
       "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-commercial%2Fdetail-parasol-b/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-commercial",
-      "credit": "detail parasol b from City Kit Commercial by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#commercial-parasol-b",
-      "sha256": "5e61c963d91ded053a76824d2c84e17298b62a8f5b2a1e7edb9e063d2026268e",
-      "bytes": 22564,
-      "triangles": 120,
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#nature-terrain",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "pebbles (mdvl_nature_pebbles_01.glb) from Nature & Terrain by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#nature-pebbles",
+      "sources": [
+        "Nature_Terrain/glTF/mdvl_nature_pebbles_01.glb"
+      ],
+      "composite": false,
+      "sha256": "1706b8f61292f8e67b56f9e81c3744db0fbc5216bf2fa5c93074139adc7ceaba",
+      "bytes": 24460,
+      "triangles": 364,
       "dimensions": {
-        "width": 0.3464,
-        "height": 0.45,
-        "depth": 0.4
+        "width": 1.0519,
+        "height": 0.169,
+        "depth": 0.8457
       },
       "palette": [
-        "accentWallet",
-        "buildingCream",
-        "buildingSlate",
-        "roofDark"
-      ]
-    },
-    {
-      "key": "suburban-planter",
-      "sourceId": "kenney-glb:city-kit-suburban/planter",
-      "title": "planter",
-      "kit": "City Kit Suburban",
-      "author": "Kenney",
-      "licence": "CC0-1.0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceUrl": "https://assets.codepawl.com/f/kenney-glb/city-kit-suburban%2Fplanter/engine.glb",
-      "page": "https://kenney.nl/assets/city-kit-suburban",
-      "credit": "planter from City Kit Suburban by Kenney (kenney.nl), CC0. Repacked as GLB by CodePawl.",
-      "file": "src/world/assets/city-models.json#suburban-planter",
-      "sha256": "53b317046e1650bfcd1cf8e51438915e89e6208069d8186169b5617092399655",
-      "bytes": 25204,
-      "triangles": 204,
-      "dimensions": {
-        "width": 0.4,
-        "height": 0.1771,
-        "depth": 0.3
-      },
-      "palette": [
-        "accentWallet",
         "buildingClay",
         "buildingSlate",
+        "metal",
+        "road"
+      ]
+    },
+    {
+      "key": "nature-mushrooms",
+      "sourceId": "avramania:Nature_Terrain/mdvl_nature_mushrooms_01",
+      "title": "mdvl_nature_mushrooms_01",
+      "kit": "Nature & Terrain",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#nature-terrain",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "mushrooms (mdvl_nature_mushrooms_01.glb) from Nature & Terrain by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#nature-mushrooms",
+      "sources": [
+        "Nature_Terrain/glTF/mdvl_nature_mushrooms_01.glb"
+      ],
+      "composite": false,
+      "sha256": "9862c9dc7c0a0de471e9feb06c12ff14c085051c045b19f143c0eec8bfa1e0cf",
+      "bytes": 79052,
+      "triangles": 746,
+      "dimensions": {
+        "width": 0.389,
+        "height": 0.4548,
+        "depth": 0.4815
+      },
+      "palette": [
+        "buildingCream",
+        "roofWarm"
+      ]
+    },
+    {
+      "key": "nature-log",
+      "sourceId": "avramania:Nature_Terrain/mdvl_nature_log_01",
+      "title": "mdvl_nature_log_01",
+      "kit": "Nature & Terrain",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#nature-terrain",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "fallen log (mdvl_nature_log_01.glb) from Nature & Terrain by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#nature-log",
+      "sources": [
+        "Nature_Terrain/glTF/mdvl_nature_log_01.glb"
+      ],
+      "composite": false,
+      "sha256": "1c46973fad5442eb47a1e8ead0696fade735bd5b2039fe0783816b8751aade16",
+      "bytes": 99440,
+      "triangles": 946,
+      "dimensions": {
+        "width": 1.5254,
+        "height": 1.4915,
+        "depth": 2.5986
+      },
+      "palette": [
+        "road"
+      ]
+    },
+    {
+      "key": "nature-lilypad",
+      "sourceId": "avramania:Nature_Terrain/mdvl_nature_lilypad_01",
+      "title": "mdvl_nature_lilypad_01",
+      "kit": "Nature & Terrain",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#nature-terrain",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "lilypad (mdvl_nature_lilypad_01.glb) from Nature & Terrain by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#nature-lilypad",
+      "sources": [
+        "Nature_Terrain/glTF/mdvl_nature_lilypad_01.glb"
+      ],
+      "composite": false,
+      "sha256": "51be811f6529985f24c0121b3c5a229bb9bd44eea526958963ed54720d611f2e",
+      "bytes": 22936,
+      "triangles": 284,
+      "dimensions": {
+        "width": 0.5273,
+        "height": 0.0927,
+        "depth": 0.8077
+      },
+      "palette": [
+        "accentWorkshop",
+        "buildingCream",
+        "ground",
+        "leaf"
+      ]
+    },
+    {
+      "key": "village-stall",
+      "sourceId": "avramania:Village_Builder/mdvl_village_stall_01",
+      "title": "mdvl_village_stall_01",
+      "kit": "Village Builder",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#village-builder",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "market stall (mdvl_village_stall_01.glb) from Village Builder by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#village-stall",
+      "sources": [
+        "Village_Builder/glTF/mdvl_village_stall_01.glb"
+      ],
+      "composite": false,
+      "sha256": "b76bc13b6f6f6923686f457d0d87e977ca27c4bd4de6fab70f63f6fae6633404",
+      "bytes": 53036,
+      "triangles": 752,
+      "dimensions": {
+        "width": 2.2286,
+        "height": 2.2977,
+        "depth": 1.1715
+      },
+      "palette": [
+        "buildingCream",
+        "buildingPlum",
+        "buildingSand",
+        "ground",
+        "roofDark",
+        "roofWarm",
+        "trunk",
+        "wood"
+      ]
+    },
+    {
+      "key": "village-well",
+      "sourceId": "avramania:Village_Builder/mdvl_village_well_01",
+      "title": "mdvl_village_well_01",
+      "kit": "Village Builder",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#village-builder",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "village well (mdvl_village_well_01.glb) from Village Builder by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#village-well",
+      "sources": [
+        "Village_Builder/glTF/mdvl_village_well_01.glb"
+      ],
+      "composite": false,
+      "sha256": "cd3dfdf6b70667e2d62cbcd5a2147c2076c7438f7d6499b9afba6d727bc5ee7c",
+      "bytes": 74620,
+      "triangles": 1004,
+      "dimensions": {
+        "width": 1.685,
+        "height": 2.2173,
+        "depth": 1.437
+      },
+      "palette": [
+        "accentFriendbot",
+        "buildingSand",
+        "buildingSlate",
+        "plazaTile",
+        "road",
+        "roofDark",
+        "trunk"
+      ]
+    },
+    {
+      "key": "village-sign-inn",
+      "sourceId": "avramania:Village_Builder/mdvl_village_sign_inn_01",
+      "title": "mdvl_village_sign_inn_01",
+      "kit": "Village Builder",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#village-builder",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "inn sign (mdvl_village_sign_inn_01.glb) from Village Builder by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#village-sign-inn",
+      "sources": [
+        "Village_Builder/glTF/mdvl_village_sign_inn_01.glb"
+      ],
+      "composite": false,
+      "sha256": "28eb2b3b1f6910b12255ae0084b263ab94cdc56171e91c6950749a1edfb76928",
+      "bytes": 32580,
+      "triangles": 456,
+      "dimensions": {
+        "width": 0.1282,
+        "height": 0.666,
+        "depth": 0.54
+      },
+      "palette": [
+        "buildingCream",
+        "buildingMist",
+        "ground",
+        "metal",
+        "road",
         "roofDark"
+      ]
+    },
+    {
+      "key": "prop-bench",
+      "sourceId": "avramania:Props_Tools_Fencing/mdvl_props_public_bench_01",
+      "title": "mdvl_props_public_bench_01",
+      "kit": "Props, Tools & Fencing",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#props-tools-fencing",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "public bench (mdvl_props_public_bench_01.glb) from Props, Tools & Fencing by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#prop-bench",
+      "sources": [
+        "Props_Tools_Fencing/glTF/mdvl_props_public_bench_01.glb"
+      ],
+      "composite": false,
+      "sha256": "0327878782a213687587fbc3e3a864adf88c95a2a20ea22b4d133057930961fb",
+      "bytes": 49648,
+      "triangles": 616,
+      "dimensions": {
+        "width": 1.4,
+        "height": 0.9861,
+        "depth": 0.5105
+      },
+      "palette": [
+        "buildingClay",
+        "trunk"
+      ]
+    },
+    {
+      "key": "prop-signpost",
+      "sourceId": "avramania:Props_Tools_Fencing/mdvl_props_signpost_01",
+      "title": "mdvl_props_signpost_01",
+      "kit": "Props, Tools & Fencing",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#props-tools-fencing",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "signpost (mdvl_props_signpost_01.glb) from Props, Tools & Fencing by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#prop-signpost",
+      "sources": [
+        "Props_Tools_Fencing/glTF/mdvl_props_signpost_01.glb"
+      ],
+      "composite": false,
+      "sha256": "dba6d7f4c5d02d908889b49f48a8ee8d17055c1653289c31942a6a0327d70d42",
+      "bytes": 16372,
+      "triangles": 192,
+      "dimensions": {
+        "width": 1.34,
+        "height": 2.066,
+        "depth": 0.1358
+      },
+      "palette": [
+        "plazaTile",
+        "roofDark",
+        "wood"
+      ]
+    },
+    {
+      "key": "prop-fence-wood",
+      "sourceId": "avramania:Props_Tools_Fencing/mdvl_props_fence_wood_01",
+      "title": "mdvl_props_fence_wood_01",
+      "kit": "Props, Tools & Fencing",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#props-tools-fencing",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "wooden fence (mdvl_props_fence_wood_01.glb) from Props, Tools & Fencing by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#prop-fence-wood",
+      "sources": [
+        "Props_Tools_Fencing/glTF/mdvl_props_fence_wood_01.glb"
+      ],
+      "composite": false,
+      "sha256": "9e12167bea31a5c0c8259b0b228737c38a5041b1d5766eec6d6468b77dfa1596",
+      "bytes": 21400,
+      "triangles": 264,
+      "dimensions": {
+        "width": 1,
+        "height": 1.256,
+        "depth": 0.1
+      },
+      "palette": [
+        "road",
+        "wood"
+      ]
+    },
+    {
+      "key": "prop-wall-stone",
+      "sourceId": "avramania:Props_Tools_Fencing/mdvl_props_wall_stone_01",
+      "title": "mdvl_props_wall_stone_01",
+      "kit": "Props, Tools & Fencing",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#props-tools-fencing",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "stone wall (mdvl_props_wall_stone_01.glb) from Props, Tools & Fencing by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#prop-wall-stone",
+      "sources": [
+        "Props_Tools_Fencing/glTF/mdvl_props_wall_stone_01.glb"
+      ],
+      "composite": false,
+      "sha256": "ec77b49d5fae5f92db8e95d55e7e9c43867bd36d0c2ba893811254683e2d5392",
+      "bytes": 58660,
+      "triangles": 792,
+      "dimensions": {
+        "width": 1.01,
+        "height": 0.9947,
+        "depth": 0.3223
+      },
+      "palette": [
+        "buildingSlate",
+        "plazaTile",
+        "road"
+      ]
+    },
+    {
+      "key": "prop-grave-marker",
+      "sourceId": "avramania:Props_Tools_Fencing/mdvl_props_grave_marker_01",
+      "title": "mdvl_props_grave_marker_01",
+      "kit": "Props, Tools & Fencing",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#props-tools-fencing",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "grave marker (mdvl_props_grave_marker_01.glb) from Props, Tools & Fencing by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#prop-grave-marker",
+      "sources": [
+        "Props_Tools_Fencing/glTF/mdvl_props_grave_marker_01.glb"
+      ],
+      "composite": false,
+      "sha256": "0d92e857f6ddda3de5defc7ab7feaed4eac2d325334d21efb4e218e86dd738c4",
+      "bytes": 37652,
+      "triangles": 340,
+      "dimensions": {
+        "width": 0.5309,
+        "height": 0.8036,
+        "depth": 0.3079
+      },
+      "palette": [
+        "buildingSlate",
+        "road"
+      ]
+    },
+    {
+      "key": "prop-tombstone",
+      "sourceId": "avramania:Props_Tools_Fencing/mdvl_props_tombstone_01",
+      "title": "mdvl_props_tombstone_01",
+      "kit": "Props, Tools & Fencing",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#props-tools-fencing",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "tombstone (mdvl_props_tombstone_01.glb) from Props, Tools & Fencing by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#prop-tombstone",
+      "sources": [
+        "Props_Tools_Fencing/glTF/mdvl_props_tombstone_01.glb"
+      ],
+      "composite": false,
+      "sha256": "eeab442aaad46fa90cb86767069308aba95e39cb78de90c43eb643662af75772",
+      "bytes": 22980,
+      "triangles": 304,
+      "dimensions": {
+        "width": 0.74,
+        "height": 1,
+        "depth": 0.35
+      },
+      "palette": [
+        "buildingSlate",
+        "metal",
+        "road"
+      ]
+    },
+    {
+      "key": "prop-water-trough",
+      "sourceId": "avramania:Props_Tools_Fencing/mdvl_props_water_trough_01",
+      "title": "mdvl_props_water_trough_01",
+      "kit": "Props, Tools & Fencing",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#props-tools-fencing",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "water trough (mdvl_props_water_trough_01.glb) from Props, Tools & Fencing by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#prop-water-trough",
+      "sources": [
+        "Props_Tools_Fencing/glTF/mdvl_props_water_trough_01.glb"
+      ],
+      "composite": false,
+      "sha256": "b0d6f77f68db57d0933195d377e1ff6410439345c1cec0862fcfec8c9d95e058",
+      "bytes": 101396,
+      "triangles": 1304,
+      "dimensions": {
+        "width": 1.344,
+        "height": 0.649,
+        "depth": 0.684
+      },
+      "palette": [
+        "accentFriendbot",
+        "buildingSlate",
+        "plazaTile",
+        "road"
+      ]
+    },
+    {
+      "key": "interiors-anvil",
+      "sourceId": "avramania:Interiors_Furniture/mdvl_interiors_anvil_01",
+      "title": "mdvl_interiors_anvil_01",
+      "kit": "Interiors & Furniture",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#interiors-furniture",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "anvil (mdvl_interiors_anvil_01.glb) from Interiors & Furniture by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#interiors-anvil",
+      "sources": [
+        "Interiors_Furniture/glTF/mdvl_interiors_anvil_01.glb"
+      ],
+      "composite": false,
+      "sha256": "b1ffaf5f4a0db5218c854974b10d24218622164f41ff4d2b2f6565fcb14d5783",
+      "bytes": 30900,
+      "triangles": 394,
+      "dimensions": {
+        "width": 0.6442,
+        "height": 0.7212,
+        "depth": 0.6442
+      },
+      "palette": [
+        "buildingClay",
+        "metal",
+        "road",
+        "roofDark",
+        "trunk",
+        "wood"
+      ]
+    },
+    {
+      "key": "interiors-workbench",
+      "sourceId": "avramania:Interiors_Furniture/mdvl_interiors_workbench_01",
+      "title": "mdvl_interiors_workbench_01",
+      "kit": "Interiors & Furniture",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#interiors-furniture",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "workbench (mdvl_interiors_workbench_01.glb) from Interiors & Furniture by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#interiors-workbench",
+      "sources": [
+        "Interiors_Furniture/glTF/mdvl_interiors_workbench_01.glb"
+      ],
+      "composite": false,
+      "sha256": "ae523263739f83357715548555dd7942db4d23c62565e54260bd7d4287a2a5f2",
+      "bytes": 82548,
+      "triangles": 1064,
+      "dimensions": {
+        "width": 1.6,
+        "height": 1.005,
+        "depth": 0.838
+      },
+      "palette": [
+        "buildingClay",
+        "buildingMist",
+        "metal",
+        "road",
+        "roofDark",
+        "trunk",
+        "wood"
+      ]
+    },
+    {
+      "key": "interiors-chest",
+      "sourceId": "avramania:Interiors_Furniture/mdvl_interiors_chest_01",
+      "title": "mdvl_interiors_chest_01",
+      "kit": "Interiors & Furniture",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#interiors-furniture",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "chest (mdvl_interiors_chest_01.glb) from Interiors & Furniture by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#interiors-chest",
+      "sources": [
+        "Interiors_Furniture/glTF/mdvl_interiors_chest_01.glb"
+      ],
+      "composite": false,
+      "sha256": "38a4f54a48e47029c8973d1bb3889e01e5f206f466ba51bfd6ff86408f3b8562",
+      "bytes": 55456,
+      "triangles": 816,
+      "dimensions": {
+        "width": 0.8367,
+        "height": 0.34,
+        "depth": 0.525
+      },
+      "palette": [
+        "buildingClay",
+        "road",
+        "roofDark",
+        "wood"
+      ]
+    },
+    {
+      "key": "interiors-lantern",
+      "sourceId": "avramania:Interiors_Furniture/mdvl_interiors_lantern_01",
+      "title": "mdvl_interiors_lantern_01",
+      "kit": "Interiors & Furniture",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#interiors-furniture",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "lantern (mdvl_interiors_lantern_01.glb) from Interiors & Furniture by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#interiors-lantern",
+      "sources": [
+        "Interiors_Furniture/glTF/mdvl_interiors_lantern_01.glb"
+      ],
+      "composite": false,
+      "sha256": "232fceb9a59173ee11d16699d9fe1adbf84f624fd2cd2db8a2ae6f5866756cd7",
+      "bytes": 37460,
+      "triangles": 338,
+      "dimensions": {
+        "width": 0.1328,
+        "height": 0.2886,
+        "depth": 0.1325
+      },
+      "palette": [
+        "lampGlow",
+        "trunk",
+        "wood"
+      ]
+    },
+    {
+      "key": "interiors-woodpile",
+      "sourceId": "avramania:Interiors_Furniture/mdvl_interiors_woodpile_01",
+      "title": "mdvl_interiors_woodpile_01",
+      "kit": "Interiors & Furniture",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#interiors-furniture",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "woodpile (mdvl_interiors_woodpile_01.glb) from Interiors & Furniture by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#interiors-woodpile",
+      "sources": [
+        "Interiors_Furniture/glTF/mdvl_interiors_woodpile_01.glb"
+      ],
+      "composite": false,
+      "sha256": "ff7104c618c850dfcefe78d4f9217f270b3dd5d205f09a5c58fc48b91fcf6ab6",
+      "bytes": 55580,
+      "triangles": 804,
+      "dimensions": {
+        "width": 1.0189,
+        "height": 0.6963,
+        "depth": 0.8928
+      },
+      "palette": [
+        "buildingClay",
+        "plazaTile",
+        "roofDark",
+        "trunk",
+        "wood"
+      ]
+    },
+    {
+      "key": "weapons-rack",
+      "sourceId": "avramania:Weapons_Shields/mdvl_weapons_rack_01",
+      "title": "mdvl_weapons_rack_01",
+      "kit": "Weapons & Shields",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#weapons-shields",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "weapon rack (mdvl_weapons_rack_01.glb) from Weapons & Shields by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#weapons-rack",
+      "sources": [
+        "Weapons_Shields/glTF/mdvl_weapons_rack_01.glb"
+      ],
+      "composite": false,
+      "sha256": "ff76c9f1aeb132a97ef09c41714ce8ed14cc05d87ac281111a5cb5b486914e19",
+      "bytes": 33196,
+      "triangles": 436,
+      "dimensions": {
+        "width": 1.248,
+        "height": 1.542,
+        "depth": 0.42
+      },
+      "palette": [
+        "road",
+        "roofDark",
+        "wood"
+      ]
+    },
+    {
+      "key": "castle-curtain-gate",
+      "sourceId": "avramania:Castle_Siege/mdvl_castle_curtain_gate_01",
+      "title": "mdvl_castle_curtain_gate_01",
+      "kit": "Castle & Siege",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#castle-siege",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "castle gatehouse (mdvl_castle_curtain_gate_01.glb) from Castle & Siege by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#castle-curtain-gate",
+      "sources": [
+        "Castle_Siege/glTF/mdvl_castle_curtain_gate_01.glb"
+      ],
+      "composite": false,
+      "sha256": "cfc0389640225f73460861c7c91d2980214f4addaadc30d64685367e22359699",
+      "bytes": 401204,
+      "triangles": 5744,
+      "dimensions": {
+        "width": 4.02,
+        "height": 7.038,
+        "depth": 2.15
+      },
+      "palette": [
+        "buildingCream",
+        "buildingMist",
+        "buildingSlate",
+        "metal",
+        "plazaTile",
+        "roofDark"
+      ]
+    },
+    {
+      "key": "castle-gate-doors",
+      "sourceId": "avramania:Castle_Siege/mdvl_castle_gate_doors_01",
+      "title": "mdvl_castle_gate_doors_01",
+      "kit": "Castle & Siege",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#castle-siege",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "castle gate doors (mdvl_castle_gate_doors_01.glb) from Castle & Siege by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#castle-gate-doors",
+      "sources": [
+        "Castle_Siege/glTF/mdvl_castle_gate_doors_01.glb"
+      ],
+      "composite": false,
+      "sha256": "c3ccec67d42c116ae2eba9d90c0f31688dfc8df81a57694aea00d79860a48c55",
+      "bytes": 167560,
+      "triangles": 1464,
+      "dimensions": {
+        "width": 2.392,
+        "height": 3.143,
+        "depth": 0.157
+      },
+      "palette": [
+        "buildingClay",
+        "buildingSlate",
+        "roofDark",
+        "trunk",
+        "wood"
+      ]
+    },
+    {
+      "key": "castle-portcullis",
+      "sourceId": "avramania:Castle_Siege/mdvl_castle_portcullis_01",
+      "title": "mdvl_castle_portcullis_01",
+      "kit": "Castle & Siege",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#castle-siege",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "portcullis (mdvl_castle_portcullis_01.glb) from Castle & Siege by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#castle-portcullis",
+      "sources": [
+        "Castle_Siege/glTF/mdvl_castle_portcullis_01.glb"
+      ],
+      "composite": false,
+      "sha256": "f549fc6ad92c64ccc34193d232d81e93bbf9c1bf241ed90e5a8421b6399b57f1",
+      "bytes": 104312,
+      "triangles": 870,
+      "dimensions": {
+        "width": 2.476,
+        "height": 3.332,
+        "depth": 0.0836
+      },
+      "palette": [
+        "buildingSlate",
+        "metal",
+        "roofDark",
+        "trunk"
+      ]
+    },
+    {
+      "key": "castle-tower-base",
+      "sourceId": "avramania:Castle_Siege/mdvl_castle_tower_round_base_01",
+      "title": "mdvl_castle_tower_round_base_01",
+      "kit": "Castle & Siege",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#castle-siege",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "round tower base (mdvl_castle_tower_round_base_01.glb) from Castle & Siege by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#castle-tower-base",
+      "sources": [
+        "Castle_Siege/glTF/mdvl_castle_tower_round_base_01.glb"
+      ],
+      "composite": false,
+      "sha256": "0ac85ef4747c880124876a38489a0193b2ecf6dd5d9c509b2bcbf06d9bbad615",
+      "bytes": 60148,
+      "triangles": 828,
+      "dimensions": {
+        "width": 4.08,
+        "height": 2.4,
+        "depth": 4.08
+      },
+      "palette": [
+        "buildingMist",
+        "buildingSlate",
+        "ground",
+        "metal",
+        "plazaTile",
+        "roofDark"
+      ]
+    },
+    {
+      "key": "castle-tower-mid",
+      "sourceId": "avramania:Castle_Siege/mdvl_castle_tower_round_mid_01",
+      "title": "mdvl_castle_tower_round_mid_01",
+      "kit": "Castle & Siege",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#castle-siege",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "round tower mid (mdvl_castle_tower_round_mid_01.glb) from Castle & Siege by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#castle-tower-mid",
+      "sources": [
+        "Castle_Siege/glTF/mdvl_castle_tower_round_mid_01.glb"
+      ],
+      "composite": false,
+      "sha256": "39df762c9ada269de2aa230c697225c3620048186a816e0c67ba2eb80b4bced6",
+      "bytes": 75828,
+      "triangles": 1052,
+      "dimensions": {
+        "width": 3.616,
+        "height": 2.4,
+        "depth": 3.616
+      },
+      "palette": [
+        "buildingMist",
+        "buildingSlate",
+        "metal",
+        "plazaTile",
+        "roofDark",
+        "trunk"
+      ]
+    },
+    {
+      "key": "castle-tower-top",
+      "sourceId": "avramania:Castle_Siege/mdvl_castle_tower_round_top_01",
+      "title": "mdvl_castle_tower_round_top_01",
+      "kit": "Castle & Siege",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#castle-siege",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "round tower top (mdvl_castle_tower_round_top_01.glb) from Castle & Siege by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#castle-tower-top",
+      "sources": [
+        "Castle_Siege/glTF/mdvl_castle_tower_round_top_01.glb"
+      ],
+      "composite": false,
+      "sha256": "6019ad38a32315b9241dc4b2a660ce136bda735eabc1825e608221b4f08acfaa",
+      "bytes": 87312,
+      "triangles": 1292,
+      "dimensions": {
+        "width": 4.4366,
+        "height": 2.011,
+        "depth": 4.477
+      },
+      "palette": [
+        "buildingCream",
+        "buildingMist",
+        "buildingSlate",
+        "metal",
+        "plazaTile"
+      ]
+    },
+    {
+      "key": "castle-tower-roof",
+      "sourceId": "avramania:Castle_Siege/mdvl_castle_tower_round_roof_01",
+      "title": "mdvl_castle_tower_round_roof_01",
+      "kit": "Castle & Siege",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#castle-siege",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "round tower roof (mdvl_castle_tower_round_roof_01.glb) from Castle & Siege by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#castle-tower-roof",
+      "sources": [
+        "Castle_Siege/glTF/mdvl_castle_tower_round_roof_01.glb"
+      ],
+      "composite": false,
+      "sha256": "69568ee1963ff94d43d0e361265609d4625dbaa0e1d13c9784c1d7a2c5bc8809",
+      "bytes": 42756,
+      "triangles": 586,
+      "dimensions": {
+        "width": 4.26,
+        "height": 2.45,
+        "depth": 4.26
+      },
+      "palette": [
+        "buildingSlate",
+        "roofDark",
+        "wood"
+      ]
+    },
+    {
+      "key": "castle-banner",
+      "sourceId": "avramania:Castle_Siege/mdvl_castle_banner_01",
+      "title": "mdvl_castle_banner_01",
+      "kit": "Castle & Siege",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#castle-siege",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "castle banner (mdvl_castle_banner_01.glb) from Castle & Siege by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#castle-banner",
+      "sources": [
+        "Castle_Siege/glTF/mdvl_castle_banner_01.glb"
+      ],
+      "composite": false,
+      "sha256": "f3bbf88c21d86732638bc600029cffe9d6e9632fbd1de14160cc44e5dd7500a8",
+      "bytes": 91464,
+      "triangles": 1290,
+      "dimensions": {
+        "width": 1.1889,
+        "height": 1.5893,
+        "depth": 0.1634
+      },
+      "palette": [
+        "buildingCream",
+        "road",
+        "roofWarm",
+        "wood"
+      ]
+    },
+    {
+      "key": "castle-brazier",
+      "sourceId": "avramania:Castle_Siege/mdvl_castle_brazier_01",
+      "title": "mdvl_castle_brazier_01",
+      "kit": "Castle & Siege",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#castle-siege",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "brazier (mdvl_castle_brazier_01.glb) from Castle & Siege by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#castle-brazier",
+      "sources": [
+        "Castle_Siege/glTF/mdvl_castle_brazier_01.glb"
+      ],
+      "composite": false,
+      "sha256": "f906818f83ba5fb6c9ae4b317a120016586a513317f8b8c59f965c8933adbe1f",
+      "bytes": 138164,
+      "triangles": 688,
+      "dimensions": {
+        "width": 0.7137,
+        "height": 1.1805,
+        "depth": 0.721
+      },
+      "palette": [
+        "accentWorkshop",
+        "lampGlow",
+        "road",
+        "roofDark",
+        "trunk"
+      ]
+    },
+    {
+      "key": "farm-hay-bale",
+      "sourceId": "avramania:Farm_Harvest/mdvl_farm_hay_bale_01",
+      "title": "mdvl_farm_hay_bale_01",
+      "kit": "Farm & Harvest",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#farm-harvest",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "hay bale (mdvl_farm_hay_bale_01.glb) from Farm & Harvest by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#farm-hay-bale",
+      "sources": [
+        "Farm_Harvest/glTF/mdvl_farm_hay_bale_01.glb"
+      ],
+      "composite": false,
+      "sha256": "47180b81dbb63370296995413d06ccf42cb2292dfcba9758d8d60d861e65c7fc",
+      "bytes": 24124,
+      "triangles": 332,
+      "dimensions": {
+        "width": 0.5784,
+        "height": 0.5163,
+        "depth": 0.8141
+      },
+      "palette": [
+        "lampGlow",
+        "wood"
+      ]
+    },
+    {
+      "key": "farm-scarecrow",
+      "sourceId": "avramania:Farm_Harvest/mdvl_farm_scarecrow_01",
+      "title": "mdvl_farm_scarecrow_01",
+      "kit": "Farm & Harvest",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#farm-harvest",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "scarecrow (mdvl_farm_scarecrow_01.glb) from Farm & Harvest by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#farm-scarecrow",
+      "sources": [
+        "Farm_Harvest/glTF/mdvl_farm_scarecrow_01.glb"
+      ],
+      "composite": false,
+      "sha256": "036ac6735011e9dca74b89d8da8fccda27799ebf61e0a7d4289337b327adc5e9",
+      "bytes": 123916,
+      "triangles": 1714,
+      "dimensions": {
+        "width": 1.3753,
+        "height": 1.885,
+        "depth": 0.5655
+      },
+      "palette": [
+        "buildingCream",
+        "buildingSand",
+        "lampGlow",
+        "roofDark",
+        "roofWarm",
+        "trunk"
+      ]
+    },
+    {
+      "key": "farm-chicken-coop",
+      "sourceId": "avramania:Farm_Harvest/mdvl_farm_chicken_coop_01",
+      "title": "mdvl_farm_chicken_coop_01",
+      "kit": "Farm & Harvest",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#farm-harvest",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "chicken coop (mdvl_farm_chicken_coop_01.glb) from Farm & Harvest by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#farm-chicken-coop",
+      "sources": [
+        "Farm_Harvest/glTF/mdvl_farm_chicken_coop_01.glb"
+      ],
+      "composite": false,
+      "sha256": "b0612403e7bc6686168797c7cfd64262a0a4828c48374c188e9e029cbb965c70",
+      "bytes": 109988,
+      "triangles": 1520,
+      "dimensions": {
+        "width": 1.8929,
+        "height": 1.925,
+        "depth": 1.8155
+      },
+      "palette": [
+        "lampGlow",
+        "road",
+        "roofDark",
+        "trunk",
+        "wood"
+      ]
+    },
+    {
+      "key": "farm-beehive",
+      "sourceId": "avramania:Farm_Harvest/mdvl_farm_beehive_01",
+      "title": "mdvl_farm_beehive_01",
+      "kit": "Farm & Harvest",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#farm-harvest",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "beehive (mdvl_farm_beehive_01.glb) from Farm & Harvest by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#farm-beehive",
+      "sources": [
+        "Farm_Harvest/glTF/mdvl_farm_beehive_01.glb"
+      ],
+      "composite": false,
+      "sha256": "4f261a9b50482640e502395307530b987450c6eaa14cea0ac18f4b1f7955483e",
+      "bytes": 56316,
+      "triangles": 758,
+      "dimensions": {
+        "width": 0.56,
+        "height": 0.881,
+        "depth": 0.5543
+      },
+      "palette": [
+        "buildingSand",
+        "lampGlow",
+        "roofDark",
+        "trunk",
+        "wood"
+      ]
+    },
+    {
+      "key": "farm-feed-trough",
+      "sourceId": "avramania:Farm_Harvest/mdvl_farm_feed_trough_01",
+      "title": "mdvl_farm_feed_trough_01",
+      "kit": "Farm & Harvest",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#farm-harvest",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "feed trough (mdvl_farm_feed_trough_01.glb) from Farm & Harvest by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#farm-feed-trough",
+      "sources": [
+        "Farm_Harvest/glTF/mdvl_farm_feed_trough_01.glb"
+      ],
+      "composite": false,
+      "sha256": "37f3f364e3f4a16183e4354f4ef0d0b8e4ceb824237c903394864cec590fb5e1",
+      "bytes": 18784,
+      "triangles": 252,
+      "dimensions": {
+        "width": 1.22,
+        "height": 0.51,
+        "depth": 0.725
+      },
+      "palette": [
+        "road",
+        "trunk",
+        "wood"
+      ]
+    },
+    {
+      "key": "farm-milking-stool",
+      "sourceId": "avramania:Farm_Harvest/mdvl_farm_milking_stool_01",
+      "title": "mdvl_farm_milking_stool_01",
+      "kit": "Farm & Harvest",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#farm-harvest",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "milking stool (mdvl_farm_milking_stool_01.glb) from Farm & Harvest by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#farm-milking-stool",
+      "sources": [
+        "Farm_Harvest/glTF/mdvl_farm_milking_stool_01.glb"
+      ],
+      "composite": false,
+      "sha256": "db5b63430a29141067aea3498189fa9e2828fd9241667caef69a98aaf90faead",
+      "bytes": 9404,
+      "triangles": 96,
+      "dimensions": {
+        "width": 0.3582,
+        "height": 0.39,
+        "depth": 0.3541
+      },
+      "palette": [
+        "buildingClay",
+        "trunk"
+      ]
+    },
+    {
+      "key": "farm-furrow",
+      "sourceId": "avramania:Farm_Harvest/mdvl_farm_furrow_01",
+      "title": "mdvl_farm_furrow_01",
+      "kit": "Farm & Harvest",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#farm-harvest",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "field furrow (mdvl_farm_furrow_01.glb) from Farm & Harvest by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#farm-furrow",
+      "sources": [
+        "Farm_Harvest/glTF/mdvl_farm_furrow_01.glb"
+      ],
+      "composite": false,
+      "sha256": "a66922f6998474a15bc4730030a4721a59af969b1777def955a8090ce4020c93",
+      "bytes": 58876,
+      "triangles": 660,
+      "dimensions": {
+        "width": 1,
+        "height": 0.1265,
+        "depth": 1
+      },
+      "palette": [
+        "roofDark",
+        "wood"
+      ]
+    },
+    {
+      "key": "market-produce-crate",
+      "sourceId": "avramania:Food_Market/mdvl_food_produce_crate_01",
+      "title": "mdvl_food_produce_crate_01",
+      "kit": "Food & Market",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#food-market",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "produce crate (mdvl_food_produce_crate_01.glb) from Food & Market by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#market-produce-crate",
+      "sources": [
+        "Food_Market/glTF/mdvl_food_produce_crate_01.glb"
+      ],
+      "composite": false,
+      "sha256": "4c4cf439f5a9f3872b5b1e98e228d2bd6d3d983389361df57718d9da54e5fed5",
+      "bytes": 19744,
+      "triangles": 240,
+      "dimensions": {
+        "width": 0.532,
+        "height": 0.121,
+        "depth": 0.352
+      },
+      "palette": [
+        "buildingClay",
+        "plazaTile",
+        "trunk",
+        "wood"
+      ]
+    },
+    {
+      "key": "market-scales",
+      "sourceId": "avramania:Food_Market/mdvl_food_scales_01",
+      "title": "mdvl_food_scales_01",
+      "kit": "Food & Market",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#food-market",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "market scales (mdvl_food_scales_01.glb) from Food & Market by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#market-scales",
+      "sources": [
+        "Food_Market/glTF/mdvl_food_scales_01.glb"
+      ],
+      "composite": false,
+      "sha256": "501c311c30fc87d8c0fb26e3b7135024513ce6352d32f3f0aaf3d322170d7352",
+      "bytes": 46476,
+      "triangles": 686,
+      "dimensions": {
+        "width": 0.5246,
+        "height": 0.5628,
+        "depth": 0.2
+      },
+      "palette": [
+        "buildingSand",
+        "roofDark",
+        "trunk",
+        "wood"
+      ]
+    },
+    {
+      "key": "market-grain-sack",
+      "sourceId": "avramania:Food_Market/mdvl_food_grain_sack_01",
+      "title": "mdvl_food_grain_sack_01",
+      "kit": "Food & Market",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#food-market",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "grain sack (mdvl_food_grain_sack_01.glb) from Food & Market by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#market-grain-sack",
+      "sources": [
+        "Food_Market/glTF/mdvl_food_grain_sack_01.glb"
+      ],
+      "composite": false,
+      "sha256": "101470870388fbd8633717311c9ab07f5f4ee01f014a97a9c7ebb0ce5e663ce3",
+      "bytes": 69020,
+      "triangles": 938,
+      "dimensions": {
+        "width": 0.36,
+        "height": 0.517,
+        "depth": 0.3484
+      },
+      "palette": [
+        "buildingCream",
+        "buildingSand",
+        "lampGlow",
+        "trunk",
+        "wood"
+      ]
+    },
+    {
+      "key": "market-herb-bundle",
+      "sourceId": "avramania:Food_Market/mdvl_food_herb_bundle_01",
+      "title": "mdvl_food_herb_bundle_01",
+      "kit": "Food & Market",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#food-market",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "herb bundle (mdvl_food_herb_bundle_01.glb) from Food & Market by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#market-herb-bundle",
+      "sources": [
+        "Food_Market/glTF/mdvl_food_herb_bundle_01.glb"
+      ],
+      "composite": false,
+      "sha256": "edafea021a6f8c9e8047354760e25468c1502fcf54bb9d2bc7bcf14d2afb46cd",
+      "bytes": 49968,
+      "triangles": 666,
+      "dimensions": {
+        "width": 0.3431,
+        "height": 0.2849,
+        "depth": 0.3443
+      },
+      "palette": [
+        "buildingSand",
+        "ground",
+        "leaf"
+      ]
+    },
+    {
+      "key": "market-coin-stack",
+      "sourceId": "avramania:Food_Market/mdvl_food_coin_stack_01",
+      "title": "mdvl_food_coin_stack_01",
+      "kit": "Food & Market",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#food-market",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "coin stack (mdvl_food_coin_stack_01.glb) from Food & Market by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#market-coin-stack",
+      "sources": [
+        "Food_Market/glTF/mdvl_food_coin_stack_01.glb"
+      ],
+      "composite": false,
+      "sha256": "d4f38f332d2c630ec55e3c038e65ef4b3cc43669a69cb91110b4642432755390",
+      "bytes": 26436,
+      "triangles": 396,
+      "dimensions": {
+        "width": 0.0565,
+        "height": 0.0254,
+        "depth": 0.0471
+      },
+      "palette": [
+        "accentLedger",
+        "buildingMist"
+      ]
+    },
+    {
+      "key": "camp-tent",
+      "sourceId": "avramania:Camp_Travel/mdvl_camp_ridge_tent_01",
+      "title": "mdvl_camp_ridge_tent_01",
+      "kit": "Camp & Travel",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#camp-travel",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "ridge tent (mdvl_camp_ridge_tent_01.glb) from Camp & Travel by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#camp-tent",
+      "sources": [
+        "Camp_Travel/glTF/mdvl_camp_ridge_tent_01.glb"
+      ],
+      "composite": false,
+      "sha256": "ca0fc5dda495b3abc8c719e775b07568537dd3da03e2f68437f05f1ba5ad6f13",
+      "bytes": 160372,
+      "triangles": 2314,
+      "dimensions": {
+        "width": 3.452,
+        "height": 1.729,
+        "depth": 3.737
+      },
+      "palette": [
+        "buildingCream",
+        "buildingPlum",
+        "buildingSand",
+        "lampGlow",
+        "roofDark",
+        "trunk"
+      ]
+    },
+    {
+      "key": "camp-firewood",
+      "sourceId": "avramania:Camp_Travel/mdvl_camp_pack_load_firewood_01",
+      "title": "mdvl_camp_pack_load_firewood_01",
+      "kit": "Camp & Travel",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#camp-travel",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "firewood load (mdvl_camp_pack_load_firewood_01.glb) from Camp & Travel by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#camp-firewood",
+      "sources": [
+        "Camp_Travel/glTF/mdvl_camp_pack_load_firewood_01.glb"
+      ],
+      "composite": false,
+      "sha256": "45fcd27dbce69b1085375a806021c472c6a99b99f123d3cddae8c21dd1e3e12b",
+      "bytes": 39608,
+      "triangles": 568,
+      "dimensions": {
+        "width": 0.5668,
+        "height": 0.3688,
+        "depth": 0.2919
+      },
+      "palette": [
+        "buildingSand",
+        "roofDark",
+        "trunk",
+        "wood"
+      ]
+    },
+    {
+      "key": "graveyard-headstone",
+      "sourceId": "avramania:Graveyard_Crypts/mdvl_graveyard_headstone_skull_01",
+      "title": "mdvl_graveyard_headstone_skull_01",
+      "kit": "Graveyard & Crypts",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#graveyard-crypts",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "skull headstone (mdvl_graveyard_headstone_skull_01.glb) from Graveyard & Crypts by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#graveyard-headstone",
+      "sources": [
+        "Graveyard_Crypts/glTF/mdvl_graveyard_headstone_skull_01.glb"
+      ],
+      "composite": false,
+      "sha256": "9097a7c28fdb3d80f1abec52c37fa116e1dd1a1ef08426047de19468aeb2f695",
+      "bytes": 113560,
+      "triangles": 1330,
+      "dimensions": {
+        "width": 1.0058,
+        "height": 1.05,
+        "depth": 0.4965
+      },
+      "palette": [
+        "buildingSlate",
+        "ground",
+        "leaf",
+        "metal",
+        "road"
+      ]
+    },
+    {
+      "key": "graveyard-leaning-slab",
+      "sourceId": "avramania:Graveyard_Crypts/mdvl_graveyard_leaning_slab_01",
+      "title": "mdvl_graveyard_leaning_slab_01",
+      "kit": "Graveyard & Crypts",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#graveyard-crypts",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "leaning slab (mdvl_graveyard_leaning_slab_01.glb) from Graveyard & Crypts by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#graveyard-leaning-slab",
+      "sources": [
+        "Graveyard_Crypts/glTF/mdvl_graveyard_leaning_slab_01.glb"
+      ],
+      "composite": false,
+      "sha256": "2ce7e1cf309ba3d612b0ba044a99996b6971a253788de6a03bbe8e4d45ad1952",
+      "bytes": 58780,
+      "triangles": 628,
+      "dimensions": {
+        "width": 1.2552,
+        "height": 0.8189,
+        "depth": 0.8648
+      },
+      "palette": [
+        "ground",
+        "leaf",
+        "metal",
+        "road",
+        "roofDark"
+      ]
+    },
+    {
+      "key": "graveyard-railing",
+      "sourceId": "avramania:Graveyard_Crypts/mdvl_graveyard_railing_straight_01",
+      "title": "mdvl_graveyard_railing_straight_01",
+      "kit": "Graveyard & Crypts",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#graveyard-crypts",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "graveyard railing (mdvl_graveyard_railing_straight_01.glb) from Graveyard & Crypts by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#graveyard-railing",
+      "sources": [
+        "Graveyard_Crypts/glTF/mdvl_graveyard_railing_straight_01.glb"
+      ],
+      "composite": false,
+      "sha256": "ef8f1211729d29aae5d08821787cbb3b3e001d35c49de2eccd8e6c4bce642af0",
+      "bytes": 84984,
+      "triangles": 1164,
+      "dimensions": {
+        "width": 2.0413,
+        "height": 1.2284,
+        "depth": 0.0826
+      },
+      "palette": [
+        "roofDark"
+      ]
+    },
+    {
+      "key": "graveyard-wall",
+      "sourceId": "avramania:Graveyard_Crypts/mdvl_graveyard_wall_straight_01",
+      "title": "mdvl_graveyard_wall_straight_01",
+      "kit": "Graveyard & Crypts",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#graveyard-crypts",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "graveyard wall (mdvl_graveyard_wall_straight_01.glb) from Graveyard & Crypts by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#graveyard-wall",
+      "sources": [
+        "Graveyard_Crypts/glTF/mdvl_graveyard_wall_straight_01.glb"
+      ],
+      "composite": false,
+      "sha256": "5b59b114d2b9178ebd5d682862d9f1112dc52d0c2d477cdf6dd86c258f52f4b3",
+      "bytes": 85456,
+      "triangles": 1156,
+      "dimensions": {
+        "width": 2.224,
+        "height": 0.9566,
+        "depth": 0.6351
+      },
+      "palette": [
+        "buildingSlate",
+        "leaf",
+        "metal",
+        "road"
+      ]
+    },
+    {
+      "key": "dungeon-arch",
+      "sourceId": "avramania:Dungeon_Ruins/mdvl_dungeon_arch_01",
+      "title": "mdvl_dungeon_arch_01",
+      "kit": "Dungeon & Ruins",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#dungeon-ruins",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "ruined arch (mdvl_dungeon_arch_01.glb) from Dungeon & Ruins by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#dungeon-arch",
+      "sources": [
+        "Dungeon_Ruins/glTF/mdvl_dungeon_arch_01.glb"
+      ],
+      "composite": false,
+      "sha256": "9bf0c87d3e227fb3c4ccbf6a5991e4b853940c070c7e5cba42f9df88f48eb8dd",
+      "bytes": 43164,
+      "triangles": 582,
+      "dimensions": {
+        "width": 2.02,
+        "height": 2.4,
+        "depth": 0.272
+      },
+      "palette": [
+        "buildingSlate",
+        "metal",
+        "road"
+      ]
+    },
+    {
+      "key": "dungeon-pillar",
+      "sourceId": "avramania:Dungeon_Ruins/mdvl_dungeon_pillar_01",
+      "title": "mdvl_dungeon_pillar_01",
+      "kit": "Dungeon & Ruins",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#dungeon-ruins",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "ruined pillar (mdvl_dungeon_pillar_01.glb) from Dungeon & Ruins by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#dungeon-pillar",
+      "sources": [
+        "Dungeon_Ruins/glTF/mdvl_dungeon_pillar_01.glb"
+      ],
+      "composite": false,
+      "sha256": "5c74ed60ee0e7b52ce197e0490c2ec5817a9f6c5e3fb7bcc62107b127fcf4f6a",
+      "bytes": 40736,
+      "triangles": 540,
+      "dimensions": {
+        "width": 0.7,
+        "height": 2.4,
+        "depth": 0.7
+      },
+      "palette": [
+        "buildingSlate",
+        "metal",
+        "road"
+      ]
+    },
+    {
+      "key": "dungeon-rubble",
+      "sourceId": "avramania:Dungeon_Ruins/mdvl_dungeon_rubble_01",
+      "title": "mdvl_dungeon_rubble_01",
+      "kit": "Dungeon & Ruins",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#dungeon-ruins",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "rubble (mdvl_dungeon_rubble_01.glb) from Dungeon & Ruins by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#dungeon-rubble",
+      "sources": [
+        "Dungeon_Ruins/glTF/mdvl_dungeon_rubble_01.glb"
+      ],
+      "composite": false,
+      "sha256": "5120ea2d8f9e7b23d5b9a9c59bb45a4ff2242b934f59d4ae6236df17dfe349d5",
+      "bytes": 80892,
+      "triangles": 764,
+      "dimensions": {
+        "width": 0.9256,
+        "height": 0.5018,
+        "depth": 1.0649
+      },
+      "palette": [
+        "buildingSlate",
+        "metal",
+        "road"
+      ]
+    },
+    {
+      "key": "dungeon-wall-torch",
+      "sourceId": "avramania:Dungeon_Ruins/mdvl_dungeon_wall_torch_01",
+      "title": "mdvl_dungeon_wall_torch_01",
+      "kit": "Dungeon & Ruins",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#dungeon-ruins",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "wall torch (mdvl_dungeon_wall_torch_01.glb) from Dungeon & Ruins by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#dungeon-wall-torch",
+      "sources": [
+        "Dungeon_Ruins/glTF/mdvl_dungeon_wall_torch_01.glb"
+      ],
+      "composite": false,
+      "sha256": "d1fd09c49676db4d96567adf5059044ed4802622f4acf8869d40f8b776d81d8d",
+      "bytes": 47212,
+      "triangles": 604,
+      "dimensions": {
+        "width": 2.02,
+        "height": 2.4,
+        "depth": 0.5816
+      },
+      "palette": [
+        "buildingCream",
+        "buildingSand",
+        "buildingSlate",
+        "metal",
+        "road",
+        "roofDark"
+      ]
+    },
+    {
+      "key": "village-house-thatch-a",
+      "sourceId": "avramania-composite:mdvl_village_wall_plain_01+mdvl_village_wall_door_01+mdvl_village_wall_window_01+mdvl_village_beam_01+mdvl_village_thatch_straight_01+mdvl_village_thatch_ridge_01",
+      "title": "village-house-thatch-a",
+      "kit": "Village Builder",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#village-builder",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "village house thatch a from Village Builder by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#village-house-thatch-a",
+      "sources": [
+        "Village_Builder/glTF/mdvl_village_wall_plain_01.glb",
+        "Village_Builder/glTF/mdvl_village_wall_door_01.glb",
+        "Village_Builder/glTF/mdvl_village_wall_window_01.glb",
+        "Village_Builder/glTF/mdvl_village_beam_01.glb",
+        "Village_Builder/glTF/mdvl_village_thatch_straight_01.glb",
+        "Village_Builder/glTF/mdvl_village_thatch_ridge_01.glb"
+      ],
+      "composite": true,
+      "sha256": "d578ef5a70c0ca7468ba6cc6dc883ecca005f59e23b09df7e4f4a84f7e143e45",
+      "bytes": 99492,
+      "triangles": 2086,
+      "dimensions": {
+        "width": 5.4608,
+        "height": 5.4748,
+        "depth": 4.7826
+      },
+      "palette": [
+        "buildingCream",
+        "buildingSand",
+        "roofDark",
+        "trunk",
+        "wood"
+      ]
+    },
+    {
+      "key": "village-house-thatch-b",
+      "sourceId": "avramania-composite:mdvl_village_wall_window_01+mdvl_village_wall_door_01+mdvl_village_wall_plain_01+mdvl_village_beam_01+mdvl_village_thatch_straight_01+mdvl_village_thatch_ridge_01",
+      "title": "village-house-thatch-b",
+      "kit": "Village Builder",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#village-builder",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "village house thatch b from Village Builder by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#village-house-thatch-b",
+      "sources": [
+        "Village_Builder/glTF/mdvl_village_wall_window_01.glb",
+        "Village_Builder/glTF/mdvl_village_wall_door_01.glb",
+        "Village_Builder/glTF/mdvl_village_wall_plain_01.glb",
+        "Village_Builder/glTF/mdvl_village_beam_01.glb",
+        "Village_Builder/glTF/mdvl_village_thatch_straight_01.glb",
+        "Village_Builder/glTF/mdvl_village_thatch_ridge_01.glb"
+      ],
+      "composite": true,
+      "sha256": "024ebfbedddb87c13bee7a8c65e55b663765c96337fcf52c9c766cd83ac5e20a",
+      "bytes": 99492,
+      "triangles": 2086,
+      "dimensions": {
+        "width": 6.2248,
+        "height": 5.9104,
+        "depth": 5.4048
+      },
+      "palette": [
+        "buildingCream",
+        "buildingSand",
+        "roofDark",
+        "trunk",
+        "wood"
+      ]
+    },
+    {
+      "key": "village-house-timber-a",
+      "sourceId": "avramania-composite:mdvl_village_wall_plain_01+mdvl_village_wall_door_01+mdvl_village_wall_window_01+mdvl_village_beam_01+mdvl_village_thatch_straight_01+mdvl_village_thatch_ridge_01",
+      "title": "village-house-timber-a",
+      "kit": "Village Builder",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#village-builder",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "village house timber a from Village Builder by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#village-house-timber-a",
+      "sources": [
+        "Village_Builder/glTF/mdvl_village_wall_plain_01.glb",
+        "Village_Builder/glTF/mdvl_village_wall_door_01.glb",
+        "Village_Builder/glTF/mdvl_village_wall_window_01.glb",
+        "Village_Builder/glTF/mdvl_village_beam_01.glb",
+        "Village_Builder/glTF/mdvl_village_thatch_straight_01.glb",
+        "Village_Builder/glTF/mdvl_village_thatch_ridge_01.glb"
+      ],
+      "composite": true,
+      "sha256": "d578ef5a70c0ca7468ba6cc6dc883ecca005f59e23b09df7e4f4a84f7e143e45",
+      "bytes": 99492,
+      "triangles": 2154,
+      "dimensions": {
+        "width": 5.8616,
+        "height": 5.7652,
+        "depth": 5.1974
+      },
+      "palette": [
+        "buildingCream",
+        "buildingSand",
+        "roofDark",
+        "trunk",
+        "wood"
+      ]
+    },
+    {
+      "key": "village-house-timber-b",
+      "sourceId": "avramania-composite:mdvl_village_wall_window_01+mdvl_village_wall_door_01+mdvl_village_wall_plain_01+mdvl_village_beam_01+mdvl_village_thatch_straight_01+mdvl_village_thatch_ridge_01",
+      "title": "village-house-timber-b",
+      "kit": "Village Builder",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#village-builder",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "village house timber b from Village Builder by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#village-house-timber-b",
+      "sources": [
+        "Village_Builder/glTF/mdvl_village_wall_window_01.glb",
+        "Village_Builder/glTF/mdvl_village_wall_door_01.glb",
+        "Village_Builder/glTF/mdvl_village_wall_plain_01.glb",
+        "Village_Builder/glTF/mdvl_village_beam_01.glb",
+        "Village_Builder/glTF/mdvl_village_thatch_straight_01.glb",
+        "Village_Builder/glTF/mdvl_village_thatch_ridge_01.glb"
+      ],
+      "composite": true,
+      "sha256": "024ebfbedddb87c13bee7a8c65e55b663765c96337fcf52c9c766cd83ac5e20a",
+      "bytes": 99492,
+      "triangles": 2322,
+      "dimensions": {
+        "width": 6.4628,
+        "height": 6.0557,
+        "depth": 5.6122
+      },
+      "palette": [
+        "buildingClay",
+        "buildingCream",
+        "buildingSand",
+        "roofDark",
+        "trunk",
+        "wood"
+      ]
+    },
+    {
+      "key": "village-workshop",
+      "sourceId": "avramania-composite:mdvl_village_wall_window_01+mdvl_village_wall_door_01+mdvl_village_wall_plain_01+mdvl_village_beam_01+mdvl_village_thatch_straight_01+mdvl_village_thatch_ridge_01",
+      "title": "village-workshop",
+      "kit": "Village Builder",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#village-builder",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "village workshop from Village Builder by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#village-workshop",
+      "sources": [
+        "Village_Builder/glTF/mdvl_village_wall_window_01.glb",
+        "Village_Builder/glTF/mdvl_village_wall_door_01.glb",
+        "Village_Builder/glTF/mdvl_village_wall_plain_01.glb",
+        "Village_Builder/glTF/mdvl_village_beam_01.glb",
+        "Village_Builder/glTF/mdvl_village_thatch_straight_01.glb",
+        "Village_Builder/glTF/mdvl_village_thatch_ridge_01.glb"
+      ],
+      "composite": true,
+      "sha256": "024ebfbedddb87c13bee7a8c65e55b663765c96337fcf52c9c766cd83ac5e20a",
+      "bytes": 99492,
+      "triangles": 2086,
+      "dimensions": {
+        "width": 5.4608,
+        "height": 7.5078,
+        "depth": 7.7322
+      },
+      "palette": [
+        "buildingCream",
+        "buildingSand",
+        "roofDark",
+        "trunk",
+        "wood"
+      ]
+    },
+    {
+      "key": "village-hut-a",
+      "sourceId": "avramania-composite:mdvl_village_wall_plain_01+mdvl_village_wall_door_01+mdvl_village_thatch_straight_01+mdvl_village_thatch_ridge_01",
+      "title": "village-hut-a",
+      "kit": "Village Builder",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#village-builder",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "village hut a from Village Builder by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#village-hut-a",
+      "sources": [
+        "Village_Builder/glTF/mdvl_village_wall_plain_01.glb",
+        "Village_Builder/glTF/mdvl_village_wall_door_01.glb",
+        "Village_Builder/glTF/mdvl_village_thatch_straight_01.glb",
+        "Village_Builder/glTF/mdvl_village_thatch_ridge_01.glb"
+      ],
+      "composite": true,
+      "sha256": "be10d012a7d92f6568ccf6fde1b7dc36e83536be6d2767c403925960c556edb1",
+      "bytes": 69384,
+      "triangles": 1682,
+      "dimensions": {
+        "width": 4.02,
+        "height": 4.7487,
+        "depth": 3.6513
+      },
+      "palette": [
+        "buildingCream",
+        "buildingSand",
+        "roofDark",
+        "trunk",
+        "wood"
+      ]
+    },
+    {
+      "key": "village-hut-b",
+      "sourceId": "avramania-composite:mdvl_village_wall_plain_01+mdvl_village_wall_door_01+mdvl_village_wall_window_01+mdvl_village_beam_01+mdvl_village_thatch_straight_01+mdvl_village_thatch_ridge_01",
+      "title": "village-hut-b",
+      "kit": "Village Builder",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#village-builder",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "village hut b from Village Builder by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#village-hut-b",
+      "sources": [
+        "Village_Builder/glTF/mdvl_village_wall_plain_01.glb",
+        "Village_Builder/glTF/mdvl_village_wall_door_01.glb",
+        "Village_Builder/glTF/mdvl_village_wall_window_01.glb",
+        "Village_Builder/glTF/mdvl_village_beam_01.glb",
+        "Village_Builder/glTF/mdvl_village_thatch_straight_01.glb",
+        "Village_Builder/glTF/mdvl_village_thatch_ridge_01.glb"
+      ],
+      "composite": true,
+      "sha256": "d578ef5a70c0ca7468ba6cc6dc883ecca005f59e23b09df7e4f4a84f7e143e45",
+      "bytes": 99492,
+      "triangles": 1918,
+      "dimensions": {
+        "width": 4.66,
+        "height": 5.0391,
+        "depth": 4.1604
+      },
+      "palette": [
+        "buildingClay",
+        "buildingCream",
+        "buildingSand",
+        "roofDark",
+        "trunk",
+        "wood"
+      ]
+    },
+    {
+      "key": "castle-tower-ledger",
+      "sourceId": "avramania-composite:mdvl_castle_tower_round_base_01+mdvl_castle_tower_round_mid_01+mdvl_castle_tower_round_roof_01",
+      "title": "castle-tower-ledger",
+      "kit": "Castle & Siege",
+      "author": "Avramania",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://avramania.itch.io/free-collection",
+      "page": "https://avramania.itch.io/free-collection#castle-siege",
+      "creatorUrl": "https://avramania.com/",
+      "credit": "ledger round tower from Castle & Siege by Avramania, CC0 1.0.",
+      "file": "src/world/assets/city-models.json#castle-tower-ledger",
+      "sources": [
+        "Castle_Siege/glTF/mdvl_castle_tower_round_base_01.glb",
+        "Castle_Siege/glTF/mdvl_castle_tower_round_mid_01.glb",
+        "Castle_Siege/glTF/mdvl_castle_tower_round_roof_01.glb"
+      ],
+      "composite": true,
+      "sha256": "65abf5b5696e6bf439de2f8a2a9f65c67254f6b40eb3231ff1890c055dd10694",
+      "bytes": 178732,
+      "triangles": 2466,
+      "dimensions": {
+        "width": 16,
+        "height": 48,
+        "depth": 16
+      },
+      "palette": [
+        "buildingMist",
+        "buildingSlate",
+        "ground",
+        "metal",
+        "plazaTile",
+        "roofDark",
+        "trunk",
+        "wood"
       ]
     }
   ]

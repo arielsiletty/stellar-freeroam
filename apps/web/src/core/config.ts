@@ -348,6 +348,9 @@ export interface GreyboxConfig {
   readonly districtClearHalf: number;
   readonly districtTileSize: number;
   readonly districtTileThickness: number;
+  readonly districtTileBorderWidth: number;
+  readonly districtBeaconBaseWidth: number;
+  readonly districtBeaconBaseHeight: number;
   readonly districtBeaconWidth: number;
   readonly districtBeaconHeight: number;
   readonly districtBeaconDepth: number;
@@ -1044,7 +1047,7 @@ export const config: Config = {
     plazaLampInset: 1, // policy
     buildingJitter: 1.5, // policy
     minBuildingsPerChunk: 1, // policy
-    maxBuildingsPerChunk: 4, // policy: one per sub-cell
+    maxBuildingsPerChunk: 1, // policy: sparse medieval town
     minBuildingWidth: 8, // policy
     maxBuildingWidth: 16, // policy
     minBuildingDepth: 8, // policy
@@ -1068,11 +1071,14 @@ export const config: Config = {
     districtClearHalf: 13, // derived: districtTileSize / 2 + 2
     districtTileSize: 22, // policy: one sub-cell
     districtTileThickness: 0.06, // policy
-    districtBeaconWidth: 2.4, // policy
-    districtBeaconHeight: 8, // policy
-    districtBeaconDepth: 2.4, // policy
-    districtBeaconCapWidth: 2.8, // policy
-    districtBeaconCapHeight: 0.5, // policy
+    districtTileBorderWidth: 0.9, // policy: accent inlay border width (m)
+    districtBeaconBaseWidth: 1.7, // policy: stone plinth footprint (m)
+    districtBeaconBaseHeight: 1.1, // policy: stone plinth height (m)
+    districtBeaconWidth: 0.55, // policy: slender accent shaft width (m)
+    districtBeaconHeight: 7.2, // policy: shaft height above plinth (m)
+    districtBeaconDepth: 0.55, // policy: slender accent shaft depth (m)
+    districtBeaconCapWidth: 0.95, // policy: glowing lantern cap width (m)
+    districtBeaconCapHeight: 0.45, // policy: glowing lantern cap height (m)
     districtCornerOffset: 86, // policy: sub-cell centre of corner chunk
     ledgerOffsetX: 0, // policy: north of the spawn plaza
     ledgerOffsetZ: -36, // policy: sub-cell centre of the chunk north of spawn
@@ -1087,10 +1093,10 @@ export const config: Config = {
     ledgerTowerCapHeight: 0.6, // policy
     roadHalfWidth: 3, // policy: 6 m streets on chunk seams
     roadThickness: 0.02, // policy
-    treeChance: 0.55, // policy
+    treeChance: 0.12, // policy
     treeJitter: 5, // policy
-    treeMinScale: 2.4, // policy: baked Kenney tree (1.71 units) -> ~4.1-6.2 m
-    treeMaxScale: 3.6, // policy
+    treeMinScale: 0.85, // policy: baked Avramania apple tree (4.4 m) -> ~4.1-6.2 m
+    treeMaxScale: 1.4, // policy
     treeTintMin: 0.82, // policy
     treeTintMax: 1.12, // policy
     treeSides: 7, // policy: keeps trees in the 80–150 tri band

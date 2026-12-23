@@ -1,5 +1,6 @@
 import { config } from '@core/config';
 import { palette } from '@world/palette';
+import { appendModel, getModel } from '@world/assets/models';
 import type { GeometryBuilder } from '@world/procedural/geometryBuilder';
 import type { StaticBoxSpec } from '@world/physics';
 import type { SoroswapLayout } from '@world/layout';
@@ -7,7 +8,6 @@ import type { SoroswapLayout } from '@world/layout';
 const HALF = 0.5;
 const BOARD_POST_INSET_FRACTION = 0.36;
 const BOARD_TRIM_FRACTION = 0.12;
-const BAR_INSET_FRACTION = 0.4;
 
 /**
  * Build the Soroswap market gate and its swap board.
@@ -20,23 +20,21 @@ export function buildSoroswapGate(
   const d = config.districtWorld;
   const { x, z, boardX, boardZ } = layout;
 
+  const pillar = getModel('dungeon-pillar');
+  const pillarScale = d.soroswapPillarHeight / pillar.height;
   for (const side of [-1, 1]) {
-    lit.addBox(
-      x + side * d.soroswapPillarOffsetX,
-      d.soroswapPillarHeight * HALF,
+    appendModel(lit, 'dungeon-pillar', {
+      x: x + side * d.soroswapPillarOffsetX,
       z,
-      d.soroswapPillarWidth,
-      d.soroswapPillarHeight,
-      d.soroswapPillarDepth,
-      palette.buildingSlate,
-    );
+      scale: pillarScale,
+    });
     glow.addBox(
       x + side * d.soroswapPillarOffsetX,
       d.soroswapPillarHeight + d.soroswapGateBeamHeight * HALF,
       z,
-      d.soroswapPillarWidth * BOARD_TRIM_FRACTION,
-      d.soroswapGateBeamHeight,
-      d.soroswapPillarDepth,
+      pillar.width * pillarScale,
+      BOARD_TRIM_FRACTION,
+      pillar.depth * pillarScale,
       palette.accentSoroswap,
     );
   }
@@ -61,20 +59,13 @@ export function buildSoroswapGate(
     palette.accentSoroswap,
   );
 
-  const barSpan = d.soroswapGateBeamWidth * (1 - BAR_INSET_FRACTION * 2);
-  for (let i = 0; i < d.soroswapGateBarCount; i += 1) {
-    const t =
-      d.soroswapGateBarCount > 1 ? i / (d.soroswapGateBarCount - 1) - HALF : 0;
-    lit.addBox(
-      x + t * barSpan,
-      d.soroswapGateBarHeight * HALF,
-      z,
-      d.soroswapGateBarWidth,
-      d.soroswapGateBarHeight,
-      d.soroswapGateBarDepth,
-      palette.metal,
-    );
-  }
+  const portcullis = getModel('castle-portcullis');
+  const portcullisScale = d.soroswapGateBarHeight / portcullis.height;
+  appendModel(lit, 'castle-portcullis', {
+    x,
+    z,
+    scale: portcullisScale,
+  });
 
   const postWidth = d.soroswapBoardDepth * HALF;
   const postOffset = d.soroswapBoardWidth * BOARD_POST_INSET_FRACTION;

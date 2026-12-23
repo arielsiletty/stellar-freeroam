@@ -1,58 +1,17 @@
 /**
- * Deterministic selection and placement of the baked Kenney building models for
- * procedural city slots. Keeps the city's seeded layout intact while swapping
- * the greybox boxes for authored low-poly buildings.
+ * Deterministic selection and placement of the baked Avramania village models
+ * for procedural town slots. Keeps the seeded layout intact while swapping the
+ * greybox boxes for authored medieval houses.
  */
 import type { GeometryBuilder } from '@core/geometryBuilder';
 import { appendModel, getModel, pickModel, type ModelFootprint } from './models';
 
-/** Model key sets grouped by district character. */
+/** Model key sets grouped by town-ring character. */
 export const BUILDING_MODEL_SETS = {
-  commercial: [
-    'commercial-building-a',
-    'commercial-building-b',
-    'commercial-building-c',
-    'commercial-building-d',
-    'commercial-building-e',
-    'commercial-building-f',
-    'commercial-building-g',
-    'commercial-building-h',
-    'commercial-building-i',
-  ],
-  skyscraper: [
-    'commercial-skyscraper-a',
-    'commercial-skyscraper-b',
-    'commercial-skyscraper-c',
-    'commercial-skyscraper-d',
-  ],
-  commercialLow: [
-    'commercial-low-a',
-    'commercial-low-b',
-    'commercial-low-c',
-    'commercial-low-d',
-    'commercial-low-e',
-    'commercial-low-f',
-    'commercial-low-h',
-    'commercial-low-wide-a',
-    'commercial-low-wide-b',
-  ],
-  suburban: [
-    'suburban-house-g',
-    'suburban-house-h',
-    'suburban-house-i',
-    'suburban-house-j',
-    'suburban-house-k',
-    'suburban-house-p',
-    'suburban-house-q',
-  ],
-  industrial: [
-    'industrial-building-h',
-    'industrial-building-i',
-    'industrial-building-j',
-    'industrial-building-k',
-    'industrial-building-o',
-    'industrial-building-s',
-  ],
+  timberTown: ['village-house-timber-a', 'village-house-timber-b'],
+  timber: ['village-house-timber-a', 'village-house-timber-b', 'village-house-thatch-a'],
+  thatch: ['village-house-thatch-a', 'village-house-thatch-b'],
+  outskirts: ['village-hut-a', 'village-hut-b'],
 } as const;
 
 /** Maximum height overshoot relative to the procedural slot target. */
@@ -96,10 +55,10 @@ function footprintFor(
 }
 
 /**
- * Choose a building model for a procedural slot from the chunk ring and the
- * slot's hash/height. Central chunks get detailed commercial blocks and
- * skyscrapers, the middle ring mixes commercial, residential and industrial
- * buildings, and the outskirts stay low-density.
+ * Choose a medieval building model for a procedural slot from the chunk ring
+ * and the slot's hash/height. Central chunks receive timber townhouses, the
+ * middle ring mixes thatch and timber cottages, and the outskirts use smaller
+ * huts to stay inside the visible-triangle budget.
  */
 export function selectBuildingModel(
   hash: number,
@@ -114,35 +73,23 @@ export function selectBuildingModel(
   let modelKey: string;
 
   if (ring <= 0.75) {
-    if (slot.height >= 11 && h1 % 3 !== 0) {
-      const index = slot.height >= 17 ? 2 + (h2 % 2) : h2 % 3;
-      modelKey = modelAt(BUILDING_MODEL_SETS.skyscraper, index, 'commercial-skyscraper-a');
-    } else if (h2 % 7 === 0) {
-      modelKey = 'commercial-building-i';
+    if (slot.height >= 10 && h1 % 3 === 0) {
+      modelKey = pickModel(BUILDING_MODEL_SETS.timber, h2);
     } else {
-      modelKey = pickModel(BUILDING_MODEL_SETS.commercial.slice(0, 8), h2);
+      modelKey = modelAt(BUILDING_MODEL_SETS.timberTown, h2 % 2, 'village-house-timber-a');
     }
   } else if (ring <= 1.6) {
-    if (slot.height >= 15) {
-      modelKey =
-        h1 % 2 === 0
-          ? modelAt(BUILDING_MODEL_SETS.skyscraper, h2 % 3, 'commercial-skyscraper-a')
-          : modelAt(BUILDING_MODEL_SETS.commercial, 5 + (h2 % 2), 'commercial-building-f');
-    } else if (h1 % 5 === 0) {
-      modelKey = pickModel(BUILDING_MODEL_SETS.commercialLow, h2);
-    } else if (h1 % 5 === 1) {
-      modelKey = pickModel(BUILDING_MODEL_SETS.industrial, h2);
-    } else if (h1 % 2 === 0) {
-      modelKey = pickModel(BUILDING_MODEL_SETS.commercial.slice(0, 6), h2);
+    if (h1 % 3 === 0) {
+      modelKey = pickModel(BUILDING_MODEL_SETS.timber, noise);
+    } else if (h1 % 3 === 1) {
+      modelKey = pickModel(BUILDING_MODEL_SETS.thatch, h2);
     } else {
-      modelKey = pickModel(BUILDING_MODEL_SETS.suburban, h2);
+      modelKey = pickModel(BUILDING_MODEL_SETS.outskirts, noise);
     }
-  } else if (h1 % 6 === 0 && slot.height >= 10) {
-    modelKey = pickModel(BUILDING_MODEL_SETS.commercialLow, noise);
-  } else if (h1 % 4 === 0) {
-    modelKey = pickModel(BUILDING_MODEL_SETS.industrial, noise);
+  } else if (h1 % 5 === 0) {
+    modelKey = pickModel(BUILDING_MODEL_SETS.thatch, noise);
   } else {
-    modelKey = pickModel(BUILDING_MODEL_SETS.suburban, noise);
+    modelKey = pickModel(BUILDING_MODEL_SETS.outskirts, noise);
   }
 
   const model = getModel(modelKey);

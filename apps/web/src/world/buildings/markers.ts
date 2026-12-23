@@ -1,5 +1,6 @@
 import { config } from '@core/config';
 import { palette } from '@world/palette';
+import { appendModel, getModel } from '@world/assets/models';
 import type { StaticBoxSpec } from '@world/physics';
 import type { GeometryBuilder } from '@world/procedural/geometryBuilder';
 import type { GuideMarkerLayout } from '@world/layout';
@@ -18,25 +19,13 @@ export function buildGuideMarkers(
     const builders = addToBuilder(marker.x, marker.z);
     const litTarget = builders.lit;
     const glowTarget = builders.glow;
-    litTarget.addBox(
-      marker.x,
-      d.markerPostHeight * HALF,
-      marker.z,
-      d.markerPostWidth,
-      d.markerPostHeight,
-      d.markerPostWidth,
-      palette.wood,
-    );
-    const boardY = d.markerPostHeight + d.markerBoardHeight * HALF;
-    litTarget.addBox(
-      marker.x,
-      boardY,
-      marker.z,
-      d.markerBoardWidth,
-      d.markerBoardHeight,
-      d.markerBoardDepth,
-      palette.roofDark,
-    );
+    const signpost = getModel('prop-signpost');
+    const signpostScale = (d.markerPostHeight + d.markerBoardHeight) / signpost.height;
+    appendModel(litTarget, 'prop-signpost', {
+      x: marker.x,
+      z: marker.z,
+      scale: signpostScale,
+    });
     glowTarget.addBox(
       marker.x,
       d.markerPostHeight + d.markerBoardHeight * (HALF - TRIM_FRACTION * HALF),

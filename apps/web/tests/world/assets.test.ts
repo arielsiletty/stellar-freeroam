@@ -73,11 +73,11 @@ describe('baked CC0 city assets', () => {
       const model = getModel(entry.key);
       expect(entry.licence).toBe('CC0-1.0');
       expect(entry.licenceUrl).toContain('creativecommons.org/publicdomain/zero/1.0');
-      expect(entry.author).toBe('Kenney');
-      expect(entry.credit).toContain('Kenney');
-      expect(entry.sourceId.startsWith('kenney-glb:')).toBe(true);
-      expect(entry.sourceUrl.startsWith('https://assets.codepawl.com/')).toBe(true);
-      expect(entry.page).toContain('kenney.nl/assets/');
+      expect(entry.author).toBe('Avramania');
+      expect(entry.credit).toContain('Avramania');
+      expect(entry.sourceId.startsWith('avramania')).toBe(true);
+      expect(entry.sourceUrl).toBe('https://avramania.itch.io/free-collection');
+      expect(entry.page).toContain('avramania.itch.io/free-collection');
       expect(entry.file).toBe(`src/world/assets/city-models.json#${entry.key}`);
       expect(entry.sha256).toMatch(/^[0-9a-f]{64}$/);
       expect(entry.bytes).toBeGreaterThan(0);
@@ -150,14 +150,14 @@ describe('baked CC0 city assets', () => {
 
   it('appends flat-shaded palette-coloured geometry with unit normals', () => {
     const builder = new GeometryBuilder();
-    const footprint = appendModel(builder, 'retro-bench', {
+    const footprint = appendModel(builder, 'prop-bench', {
       x: 3,
       z: -2,
       y: 0.5,
       rotY: Math.PI * 0.5,
       scale: 2,
     });
-    const model = getModel('retro-bench');
+    const model = getModel('prop-bench');
     expect(builder.triangleCount).toBe(model.triangles);
     expect(footprint.width).toBeCloseTo(model.width * 2, 5);
     expect(footprint.depth).toBeCloseTo(model.depth * 2, 5);

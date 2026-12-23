@@ -1,5 +1,6 @@
 import { config } from '@core/config';
 import { palette } from '@world/palette';
+import { appendModel, getModel } from '@world/assets/models';
 import type { GeometryBuilder } from '@world/procedural/geometryBuilder';
 import type { StaticBoxSpec } from '@world/physics';
 import type { WorkshopLayout } from '@world/layout';
@@ -22,24 +23,16 @@ export function buildWorkshop(
   const d = config.districtWorld;
   const { workshopX, workshopZ, plots } = layout;
 
-  lit.addBox(
-    workshopX,
-    d.workshopHeight * HALF,
-    workshopZ,
-    d.workshopWidth,
-    d.workshopHeight,
-    d.workshopDepth,
-    palette.buildingClay,
+  const workshopModel = getModel('village-workshop');
+  const workshopScale = Math.min(
+    d.workshopWidth / workshopModel.width,
+    d.workshopDepth / workshopModel.depth,
   );
-  lit.addBox(
-    workshopX,
-    d.workshopHeight + d.workshopRoofHeight * HALF,
-    workshopZ,
-    d.workshopWidth + d.workshopRoofOverhang * 2,
-    d.workshopRoofHeight,
-    d.workshopDepth + d.workshopRoofOverhang * 2,
-    palette.roofDark,
-  );
+  appendModel(lit, 'village-workshop', {
+    x: workshopX,
+    z: workshopZ,
+    scale: workshopScale,
+  });
 
   const frontZ = workshopZ + d.workshopDepth * HALF;
   glow.addBox(
@@ -55,7 +48,7 @@ export function buildWorkshop(
     workshopX,
     d.workshopHeight + d.workshopRoofHeight * HALF,
     frontZ + d.workshopRoofOverhang,
-    d.workshopWidth,
+    d.workshopWidth * 0.8,
     d.workshopRoofHeight * SIGN_STRIP_FRACTION,
     d.workshopRoofOverhang,
     palette.accentWorkshop,

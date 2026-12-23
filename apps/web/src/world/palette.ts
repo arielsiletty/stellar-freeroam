@@ -1,12 +1,14 @@
 import { Color } from 'three';
 
 /**
- * Flat low-poly palette for Kota Pertama (WP01 T01.7).
+ * Flat low-poly palette for the medieval fantasy city.
  *
- * 17 base colours + 7 district accents = 24 colours. Every colour is stored as a
- * linear-space `THREE.Color`; `new Color(hex)` converts from sRGB because Three's
- * colour management is enabled. Geometry carries vertex colours from this palette
- * so the whole city renders with a single shared material and no textures.
+ * 17 base colours + 7 district accents = 24 colours. Base hues are tuned to the official Avramania CC0 palette swatches so baked
+ * medieval geometry keeps its timber, plaster, thatch, stone and foliage colours.
+ * Every colour is stored as a linear-space `THREE.Color`; `new Color(hex)`
+ * converts from sRGB because Three's colour management is enabled. Geometry
+ * carries vertex colours from this palette so the whole city renders with the
+ * three shared base materials and no textures.
  */
 function color(hex: number): Color {
   return new Color(hex);
@@ -14,33 +16,33 @@ function color(hex: number): Color {
 
 export const palette = {
   // Ground and hard surfaces.
-  ground: color(0x5d6a4a),
-  road: color(0x3a3d46),
-  plazaTile: color(0x7d7466),
+  ground: color(0x5f7a4a),
+  road: color(0x6a6257),
+  plazaTile: color(0x9a8f7c),
   // Building bodies.
-  buildingCream: color(0xd9c7a8),
-  buildingSand: color(0xc9a886),
-  buildingClay: color(0xb07a5e),
-  buildingSlate: color(0x6e7f96),
-  buildingMist: color(0x9aa7b5),
-  buildingPlum: color(0x7a5c78),
+  buildingCream: color(0xd9d2c4),
+  buildingSand: color(0xb99a63),
+  buildingClay: color(0xa8794e),
+  buildingSlate: color(0x7b7268),
+  buildingMist: color(0xc2c0ba),
+  buildingPlum: color(0x6b4a62),
   // Roofs and props.
-  roofDark: color(0x4a4e5c),
-  roofWarm: color(0x8a5a44),
-  trunk: color(0x5a4332),
-  leaf: color(0x5f8f4f),
-  metal: color(0x8b939c),
-  wood: color(0x9a6b3f),
-  lampGlow: color(0xffe9b0),
+  roofDark: color(0x4a3524),
+  roofWarm: color(0xa8402e),
+  trunk: color(0x5b3a22),
+  leaf: color(0x56893f),
+  metal: color(0x8f959a),
+  wood: color(0x8c6440),
+  lampGlow: color(0xffd36b),
   player: color(0x6fb7e8),
   // District accents (one per district zone).
-  accentWallet: color(0x3fb7a0),
-  accentFriendbot: color(0x3b9eff),
-  accentLedger: color(0xf2c14e),
-  accentPost: color(0xe0605a),
-  accentWorkshop: color(0xf08a2e),
-  accentObservatory: color(0x8d6fe0),
-  accentSoroswap: color(0xd94f9a),
+  accentWallet: color(0x3fa89a),
+  accentFriendbot: color(0x4aa8d8),
+  accentLedger: color(0xe8c23a),
+  accentPost: color(0xc44a45),
+  accentWorkshop: color(0xd2762a),
+  accentObservatory: color(0x8a5fd6),
+  accentSoroswap: color(0xc85a8f),
 } as const;
 
 export type PaletteKey = keyof typeof palette;

@@ -1,5 +1,5 @@
 /**
- * Curated CC0 low-poly city models baked from Kenney's kits (see
+ * Curated CC0 low-poly medieval models baked from Avramania's collection (see
  * `apps/web/scripts/bake-assets.ts`).
  *
  * The baked JSON stores compact indexed triangles with one palette index per
@@ -167,5 +167,5 @@ export function buildBakedGeometry(key: string): BufferGeometry {
 /** Deterministic variant pick from a bake model list. */
 export function pickModel(keys: readonly string[], hash: number): string {
   const index = hash % keys.length;
-  return keys[index] ?? keys[0] ?? 'commercial-low-a';
+  return keys[index] ?? keys[0] ?? 'village-house-thatch-a';
 }

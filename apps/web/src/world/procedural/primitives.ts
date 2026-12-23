@@ -8,7 +8,7 @@ import {
 import { config } from '@core/config';
 import { buildingColors, palette, roofColors } from '@world/palette';
 import { variantChance, variantFromHash, variantIndex } from '@world/hash';
-import { buildBakedGeometry } from '@world/assets/models';
+import { appendModel, buildBakedGeometry } from '@world/assets/models';
 import { GeometryBuilder } from './geometryBuilder';
 
 /** Structural constants for primitive construction (not tuning knobs). */
@@ -211,7 +211,10 @@ export function boxBuilding(
   }
 }
 
-/** Build the stepped Ledger Tower landmark from stacked boxes. */
+/** Nominal width of the baked Avramania round-tower composite (metres). */
+const TOWER_MODEL_WIDTH = 16;
+
+/** Build the stepped medieval Ledger Tower from the baked castle tower stack. */
 export function tower(
   lit: GeometryBuilder,
   glow: GeometryBuilder,
@@ -219,47 +222,13 @@ export function tower(
 ): void {
   const { x, z } = options;
   const rotY = options.rotY ?? 0;
-  let y = 0;
-
-  lit.addBox(
-    x,
-    y + options.baseHeight * HALF,
-    z,
-    options.baseWidth,
-    options.baseHeight,
-    options.baseDepth,
-    options.bodyColor,
-    rotY,
-  );
-  y += options.baseHeight;
-
-  lit.addBox(
-    x,
-    y + options.midHeight * HALF,
-    z,
-    options.midWidth,
-    options.midHeight,
-    options.midWidth,
-    options.midColor,
-    rotY,
-  );
-  y += options.midHeight;
-
-  lit.addBox(
-    x,
-    y + options.spireHeight * HALF,
-    z,
-    options.spireWidth,
-    options.spireHeight,
-    options.spireWidth,
-    options.spireColor,
-    rotY,
-  );
-  y += options.spireHeight;
+  const scale = options.baseWidth / TOWER_MODEL_WIDTH;
+  appendModel(lit, 'castle-tower-ledger', { x, z, rotY, scale });
+  const bodyTop = options.baseHeight + options.midHeight + options.spireHeight;
 
   glow.addBox(
     x,
-    y + options.capHeight * HALF,
+    bodyTop + options.capHeight * HALF,
     z,
     options.capWidth,
     options.capHeight,
@@ -269,7 +238,7 @@ export function tower(
   );
 }
 
-/** Build the shared tree geometry from the baked Kenney tree model. */
+/** Build the shared tree geometry from the baked Avramania apple-tree model. */
 export function buildTreeGeometry(): BufferGeometry {
   return buildBakedGeometry('nature-tree-default');
 }
@@ -444,27 +413,78 @@ export function fence(lit: GeometryBuilder, _glow: GeometryBuilder, options: Fen
   }
 }
 
-/** Flat accent-coloured district tile plus a beacon box with a glowing cap. */
+/**
+ * Stone district court with an accent-coloured inlaid border plus an optional
+ * beacon box with a glowing cap. Keeping the accent on a trim border lets the
+ * plazas read as medieval stone while preserving district colour identity.
+ */
 export function districtTile(
   lit: GeometryBuilder,
   glow: GeometryBuilder,
   options: DistrictTileOptions,
 ): void {
   const g = config.greybox;
+  const half = g.districtTileSize * HALF;
+  const border = g.districtTileBorderWidth;
+  const trimY = g.districtTileThickness + g.roadThickness;
   lit.addGroundRect(
     options.x,
     g.districtTileThickness,
     options.z,
     g.districtTileSize,
     g.districtTileSize,
+    palette.plazaTile,
+  );
+  lit.addGroundRect(
+    options.x,
+    trimY,
+    options.z + half - border * HALF,
+    g.districtTileSize,
+    border,
+    options.accentColor,
+  );
+  lit.addGroundRect(
+    options.x,
+    trimY,
+    options.z - half + border * HALF,
+    g.districtTileSize,
+    border,
+    options.accentColor,
+  );
+  const sideLength = g.districtTileSize - border * 2;
+  lit.addGroundRect(
+    options.x - half + border * HALF,
+    trimY,
+    options.z,
+    border,
+    sideLength,
+    options.accentColor,
+  );
+  lit.addGroundRect(
+    options.x + half - border * HALF,
+    trimY,
+    options.z,
+    border,
+    sideLength,
     options.accentColor,
   );
   if (options.beacon === false) {
     return;
   }
+  const beaconBase = g.districtTileThickness;
   lit.addBox(
     options.x,
-    g.districtTileThickness + g.districtBeaconHeight * HALF,
+    beaconBase + g.districtBeaconBaseHeight * HALF,
+    options.z,
+    g.districtBeaconBaseWidth,
+    g.districtBeaconBaseHeight,
+    g.districtBeaconBaseWidth,
+    palette.buildingSlate,
+  );
+  const plinthTop = beaconBase + g.districtBeaconBaseHeight;
+  lit.addBox(
+    options.x,
+    plinthTop + g.districtBeaconHeight * HALF,
     options.z,
     g.districtBeaconWidth,
     g.districtBeaconHeight,
@@ -473,7 +493,7 @@ export function districtTile(
   );
   glow.addBox(
     options.x,
-    g.districtTileThickness + g.districtBeaconHeight + g.districtBeaconCapHeight * HALF,
+    plinthTop + g.districtBeaconHeight + g.districtBeaconCapHeight * HALF,
     options.z,
     g.districtBeaconCapWidth,
     g.districtBeaconCapHeight,
