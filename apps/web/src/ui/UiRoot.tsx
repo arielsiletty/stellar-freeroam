@@ -12,6 +12,7 @@ import { GAMEPAD_POLL_MS } from './constants';
 import { ActionPanel } from './components/ActionPanel';
 import { GameHud } from './components/GameHud';
 import { LearningCard } from './components/LearningCard';
+import { ResetOfferDialog } from './components/ResetOfferDialog';
 import { BootScreen } from './screens/BootScreen';
 import { TitleScreen } from './screens/TitleScreen';
 import { OnboardingScreen } from './screens/OnboardingScreen';
@@ -209,6 +210,7 @@ export function UiRoot({
         </div>
         {screen !== 'title' && screen !== 'boot' ? <ActionPanel /> : null}
         {screen !== 'title' && screen !== 'boot' && screen !== 'offline' ? <LearningCard /> : null}
+        <ResetOfferDialog />
       </div>
     </UiProvider>
   );

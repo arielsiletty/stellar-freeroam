@@ -253,7 +253,6 @@
   "workshop.title": "Contract Workshop",
   "workshop.subtitle": "Pick a template, fill in the parameters, then deploy to testnet.",
   "workshop.placeholder": "The workshop screen is being prepared. In the meantime, explore Kota Pertama.",
-
   "workshop.template.counter.name": "Counter",
   "workshop.template.counter.description": "Stores a single number that its owner can increment or reset.",
   "workshop.template.lockDoor.name": "Lock Door",
@@ -288,7 +287,6 @@
   "workshop.param.optionB": "Option B",
   "workshop.param.voter": "Voter",
   "workshop.param.option": "Option",
-
   "mission.bab-0-langkah-pertama.title": "First Steps",
   "mission.bab-0-langkah-pertama.description": "Explore the plaza: walk, run, and jump, then touch the three signposts around the city.",
   "mission.bab-1-lahir-di-testnet.title": "Born on Testnet",
@@ -307,7 +305,6 @@
   "badge.witness.name": "Witness Badge",
   "badge.builder.name": "Builder Badge",
   "badge.engineer.name": "Engineer Badge",
-
   "glossary.term.account": "Account",
   "glossary.def.account": "An account is where XLM balances and other data live on Stellar, identified by its address.",
   "glossary.term.address": "Address",
@@ -358,7 +355,6 @@
   "glossary.def.authorization": "Authorization is the check that a function caller really is the owner or another permitted party.",
   "glossary.term.signature": "Signature",
   "glossary.def.signature": "A signature is cryptographic proof that the owner of a secret key approved a transaction.",
-
   "moment.lm.first-steps.title": "Exploring Kota Pertama",
   "moment.lm.first-steps.body": "Welcome to Kota Pertama! Walk, run, and jump as you like. Each district introduces one part of the Stellar testnet, from your wallet to contracts, and nothing can break while you try things out.",
   "moment.lm.first-steps.link.map": "Open the city map",
@@ -430,7 +426,6 @@
   "moment.lm.authorization.body": "Some contract functions may only be run by their owner. The contract checks the caller's signature before changing data, so nobody else can open your door or reset your counter.",
   "moment.lm.authorization.link.docs": "Read about authorization",
   "moment.lm.authorization.link.glossary": "Open the glossary",
-
   "action.operation.generateKeypair": "Generate a random keypair in the browser (Keypair.random)",
   "action.operation.createAccount": "Create a testnet account (createAccount)",
   "action.operation.payment": "XLM payment (payment)",
@@ -464,5 +459,26 @@
   "verb.send": "Send XLM",
   "verb.read": "View history",
   "verb.invoke": "Call function",
-  "verb.locked": "Not open yet"
+  "verb.locked": "Not open yet",
+  "hud.markerTouched": "Signpost touched. Look for the other signposts around the city.",
+  "hud.badgeCelebration": "Badge earned: {name}",
+  "hint.marker": "Guide signpost",
+  "hint.bab-0-langkah-pertama.short": "Touch the three signposts around the city.",
+  "hint.bab-1-lahir-di-testnet.short": "Visit the Friendbot Fountain in the plaza.",
+  "hint.bab-2-kirim-kabar.short": "The Post Office is across the plaza.",
+  "hint.bab-3-lihat-buku-besar.short": "Open the Ledger Tower and find your own transaction.",
+  "hint.bab-4-bengkel-kontrak.short": "Visit the Contract Workshop.",
+  "hint.bab-5-panggil-kontrak.short": "Find your contract building in Contract Park.",
+  "history.detailsShow": "Show details",
+  "history.detailsHide": "Hide details",
+  "history.detailLedger": "Ledger {sequence}",
+  "history.detailFee": "Fee {fee} stroops",
+  "mission.rewardAwarded": "Mission complete! Your reward badge has been awarded.",
+  "reset.title": "Testnet account not found",
+  "reset.body": "This testnet account has no balance on the network. The network may have been reset. Start a new adventure to create and fund a fresh account.",
+  "reset.newAdventure": "Start a new adventure",
+  "reset.dismiss": "Stay in the city",
+  "history.ledgerLabel": "Ledger",
+  "history.feeLabel": "Network fee",
+  "history.noDetails": "No extra ledger details for this transaction yet."
 }

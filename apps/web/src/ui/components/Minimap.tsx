@@ -17,11 +17,21 @@ export function Minimap(): JSX.Element {
   const position = controller.playerPosition.value;
   const anchors = config.districts.anchors;
   const player = worldToMapPercent(position.x, position.z);
+  const hint = controller.missionHint.value;
+  const hintPoint = hint !== null ? worldToMapPercent(hint.x, hint.z) : null;
   return (
     <div class="minimap" role="img" aria-label={t('hud.minimapLabel')}>
       <svg viewBox="0 0 120 120" class="minimap__svg" aria-hidden="true">
         <rect x="2" y="2" width="116" height="116" rx="12" class="minimap__ground" />
         <path d="M60 6V114M6 60H114" class="minimap__road" />
+        {hintPoint !== null ? (
+          <circle
+            cx={(hintPoint.left / 100) * 120}
+            cy={(hintPoint.top / 100) * 120}
+            r="7"
+            class="minimap__hint"
+          />
+        ) : null}
         {DISTRICT_ORDER.map((key) => {
           const anchor = anchors.find((entry) => entry.key === key);
           if (!anchor) return null;

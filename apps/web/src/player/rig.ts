@@ -52,6 +52,7 @@ export class PlayerRig {
   };
 
   private disposed = false;
+  private locked = false;
   private focusPosX = 0;
   private focusPosY = 0;
   private focusPosZ = 0;
@@ -101,6 +102,29 @@ export class PlayerRig {
     return this.source.settings.value.accessibility.reduceMotion || this.mediaReduceMotion;
   }
 
+  /** Freeze movement and camera input while a panel or non-game screen is open. */
+  setInputLocked(locked: boolean): void {
+    this.locked = locked;
+  }
+
+  private clearLockedInput(): void {
+    const frame = this.frame;
+    frame.moveX = 0;
+    frame.moveZ = 0;
+    frame.runHeld = false;
+    frame.runActive = false;
+    frame.jumpHeld = false;
+    frame.jumpPressed = false;
+    frame.jumpReleased = false;
+    frame.interactPressed = false;
+    frame.journalPressed = false;
+    frame.mapPressed = false;
+    frame.pausePressed = false;
+    frame.yawDelta = 0;
+    frame.pitchDelta = 0;
+    frame.zoomDelta = 0;
+  }
+
   /** Advance one fixed simulation step (call exactly once per step). */
   fixedUpdate(stepSeconds: number): void {
     if (this.disposed) return;
@@ -111,6 +135,7 @@ export class PlayerRig {
     this.syncBodyColor();
 
     this.sampler.sample(this.frame, dt, settings);
+    if (this.locked) this.clearLockedInput();
     this.controller.update(dt, this.frame, this.orbit.yaw);
 
     const reduceMotion = settings.accessibility.reduceMotion || this.mediaReduceMotion;

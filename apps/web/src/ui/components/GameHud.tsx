@@ -1,9 +1,53 @@
 import type { JSX } from 'preact';
+import { config } from '@core/config';
 import { formatInteger, formatXlm } from '@core/i18n';
 import { useT, useUi } from '../UiContext';
 import { formatKeyCode } from '../constants';
+import type { MissionHint, UiCatalogs } from '../models';
 import { CloseIcon } from './Icon';
 import { Minimap } from './Minimap';
+
+type Translate = (key: string, values?: Readonly<Record<string, string | number>>) => string;
+
+function badgeName(
+  controller: { readonly catalogs: UiCatalogs },
+  badgeId: string,
+  t: Translate,
+): string {
+  const badge = controller.catalogs.badges?.find((entry) => entry.id === badgeId);
+  return badge ? t(badge.nameKey) : badgeId;
+}
+
+function HintTarget({
+  hint,
+  player,
+  t,
+}: {
+  readonly hint: MissionHint;
+  readonly player: { readonly x: number; readonly z: number };
+  readonly t: Translate;
+}): JSX.Element {
+  const dx = hint.x - player.x;
+  const dz = hint.z - player.z;
+  const bearing = Math.atan2(dx, -dz);
+  return (
+    <div class="hud-hint-target" data-testid="mission-hint-marker">
+      <span class="hud-hint-target__arrow" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" style={{ transform: `rotate(${bearing}rad)` }}>
+          <path d="M12 2 20 20 12 16 4 20Z" fill="currentColor" />
+        </svg>
+      </span>
+      <span class="hud-hint-target__text">
+        <span class="hud-hint-target__label">{t(hint.labelKey)}</span>
+        {hint.shortHintKey !== null ? (
+          <span class="hud-hint-target__short" data-testid="mission-short-hint">
+            {t(hint.shortHintKey)}
+          </span>
+        ) : null}
+      </span>
+    </div>
+  );
+}
 
 export function GameHud(): JSX.Element {
   const { controller, store } = useUi();
@@ -21,6 +65,12 @@ export function GameHud(): JSX.Element {
     activeMissionId !== null
       ? controller.catalogs.missions?.find((mission) => mission.id === activeMissionId)
       : undefined;
+  const hint = controller.missionHint.value;
+  const hintDistance =
+    hint !== null
+      ? Math.hypot(hint.x - controller.playerPosition.value.x, hint.z - controller.playerPosition.value.z)
+      : null;
+  const showFullHint = hintDistance === null || hintDistance <= config.missions.hintNearDistance;
 
   return (
     <div class="hud">
@@ -58,7 +108,14 @@ export function GameHud(): JSX.Element {
         {activeMission ? (
           <>
             <strong class="hud-mission__title">{t(activeMission.titleKey)}</strong>
-            {activeMission.descriptionKey ? (
+            {hint !== null ? (
+              <HintTarget
+                hint={hint}
+                player={controller.playerPosition.value}
+                t={t}
+              />
+            ) : null}
+            {showFullHint && activeMission.descriptionKey ? (
               <span class="hud-mission__hint">{t(activeMission.descriptionKey)}</span>
             ) : null}
           </>
@@ -66,6 +123,24 @@ export function GameHud(): JSX.Element {
           <span class="hud-mission__hint">{t('hud.noMission')}</span>
         )}
       </section>
+
+      {controller.badgeCelebration.value !== null ? (
+        <div class="hud-badge-celebration" role="status" data-testid="badge-celebration">
+          <span class="hud-badge-celebration__text">
+            {t('hud.badgeCelebration', {
+              name: badgeName(controller, controller.badgeCelebration.value.badgeId, t),
+            })}
+          </span>
+          <button
+            type="button"
+            class="icon-button"
+            aria-label={t('hud.dismissNotice')}
+            onClick={() => controller.dismissBadgeCelebration()}
+          >
+            <CloseIcon />
+          </button>
+        </div>
+      ) : null}
 
       <section class="hud-notifications" aria-label={t('hud.notificationsLabel')}>
         <div class="hud-notifications__header">

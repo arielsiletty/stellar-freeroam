@@ -742,6 +742,34 @@
   min-width: 140px;
 }
 
+.ui-root .history-row__details-toggle {
+  margin-top: 6px;
+}
+
+.ui-root .history-row__details {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--ui-border);
+  font-size: 0.82rem;
+}
+
+.ui-root .history-row__detail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.ui-root .history-row__detail dt {
+  color: var(--ui-text-muted);
+}
+
+.ui-root .history-row__detail dd {
+  margin: 0;
+  font-weight: 700;
+}
+
 /* About */
 .ui-root .about-panel {
   width: min(760px, 100%);

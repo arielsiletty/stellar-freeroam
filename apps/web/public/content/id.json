@@ -253,7 +253,6 @@
   "workshop.title": "Bengkel Kontrak",
   "workshop.subtitle": "Pilih template, isi parameter, lalu deploy ke testnet.",
   "workshop.placeholder": "Layar bengkel sedang disiapkan. Sementara itu, jelajahi dulu Kota Pertama.",
-
   "workshop.template.counter.name": "Penghitung",
   "workshop.template.counter.description": "Menyimpan satu angka yang bisa ditambah atau direset oleh pemiliknya.",
   "workshop.template.lockDoor.name": "Pintu Berkunci",
@@ -288,7 +287,6 @@
   "workshop.param.optionB": "Pilihan B",
   "workshop.param.voter": "Pemilih",
   "workshop.param.option": "Pilihan",
-
   "mission.bab-0-langkah-pertama.title": "Langkah Pertama",
   "mission.bab-0-langkah-pertama.description": "Jelajahi alun-alun: berjalan, lari, dan lompat, lalu sentuh tiga papan penanda di sekitar kota.",
   "mission.bab-1-lahir-di-testnet.title": "Lahir di Testnet",
@@ -307,7 +305,6 @@
   "badge.witness.name": "Lencana Saksi",
   "badge.builder.name": "Lencana Pembangun",
   "badge.engineer.name": "Lencana Insinyur",
-
   "glossary.term.account": "Akun",
   "glossary.def.account": "Akun adalah tempat menyimpan saldo XLM dan data lain di Stellar, dikenali dari alamatnya.",
   "glossary.term.address": "Alamat",
@@ -358,7 +355,6 @@
   "glossary.def.authorization": "Otorisasi adalah pemeriksaan bahwa pemanggil fungsi benar-benar pemilik atau pihak yang diizinkan.",
   "glossary.term.signature": "Tanda tangan",
   "glossary.def.signature": "Tanda tangan adalah bukti kriptografis bahwa transaksi disetujui pemilik kunci rahasia.",
-
   "moment.lm.first-steps.title": "Menjelajah Kota Pertama",
   "moment.lm.first-steps.body": "Selamat datang di Kota Pertama! Jalan, lari, dan lompat sesukamu. Setiap distrik mengenalkan satu bagian testnet Stellar, mulai dari dompet sampai kontrak, dan tidak ada yang bisa rusak saat kamu mencoba.",
   "moment.lm.first-steps.link.map": "Buka peta kota",
@@ -430,7 +426,6 @@
   "moment.lm.authorization.body": "Beberapa fungsi kontrak hanya boleh dijalankan pemiliknya. Kontrak memeriksa tanda tangan pemanggil sebelum mengubah data, jadi orang lain tidak bisa membuka pintu atau mereset penghitungmu.",
   "moment.lm.authorization.link.docs": "Baca tentang otorisasi",
   "moment.lm.authorization.link.glossary": "Buka kamus",
-
   "action.operation.generateKeypair": "Membuat pasangan kunci acak di peramban (Keypair.random)",
   "action.operation.createAccount": "Membuat akun testnet (createAccount)",
   "action.operation.payment": "Pembayaran XLM (payment)",
@@ -464,5 +459,26 @@
   "verb.send": "Kirim XLM",
   "verb.read": "Lihat riwayat",
   "verb.invoke": "Panggil fungsi",
-  "verb.locked": "Belum dibuka"
+  "verb.locked": "Belum dibuka",
+  "hud.markerTouched": "Papan penanda tersentuh. Cari papan penanda lain di sekitar kota.",
+  "hud.badgeCelebration": "Lencana didapat: {name}",
+  "hint.marker": "Papan penanda",
+  "hint.bab-0-langkah-pertama.short": "Sentuh tiga papan penanda di sekitar kota.",
+  "hint.bab-1-lahir-di-testnet.short": "Datangi Air Mancur Friendbot di alun-alun.",
+  "hint.bab-2-kirim-kabar.short": "Kantor Pos ada di seberang alun-alun.",
+  "hint.bab-3-lihat-buku-besar.short": "Buka Menara Ledger dan temukan transaksimu sendiri.",
+  "hint.bab-4-bengkel-kontrak.short": "Kunjungi Bengkel Kontrak.",
+  "hint.bab-5-panggil-kontrak.short": "Temukan bangunan kontrakmu di Taman Kontrak.",
+  "history.detailsShow": "Tampilkan detail",
+  "history.detailsHide": "Sembunyikan detail",
+  "history.detailLedger": "Buku besar {sequence}",
+  "history.detailFee": "Biaya {fee} stroop",
+  "mission.rewardAwarded": "Misi selesai! Lencana hadiahmu sudah diberikan.",
+  "reset.title": "Akun testnet tidak ditemukan",
+  "reset.body": "Akun testnet ini tidak punya saldo di jaringan. Jaringan mungkin sudah direset. Mulai petualangan baru untuk membuat dan mendanai akun segar.",
+  "reset.newAdventure": "Mulai petualangan baru",
+  "reset.dismiss": "Tetap di kota",
+  "history.ledgerLabel": "Buku besar",
+  "history.feeLabel": "Biaya jaringan",
+  "history.noDetails": "Belum ada detail buku besar untuk transaksi ini."
 }

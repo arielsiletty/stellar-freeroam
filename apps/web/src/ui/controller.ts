@@ -8,9 +8,11 @@ import type {
   ActionRequest,
   ActiveAction,
   ActiveLearningCard,
+  BadgeCelebration,
   InteractionPrompt,
   LearningCard,
   LearningCardDetail,
+  MissionHint,
   OfflineState,
   StorageLike,
   TxHistoryEntry,
@@ -37,6 +39,8 @@ export interface UiControllerOptions {
   readonly onTitleAttract?: (active: boolean) => void;
   /** Initial screen to show; defaults to `title`. */
   readonly initialScreen?: ScreenId;
+  /** Notified when gameplay input should lock (panels/screens open). */
+  readonly onInputLockChange?: (locked: boolean) => void;
 }
 
 const TERMINAL_STATES: ReadonlySet<TxState> = new Set([
@@ -91,6 +95,9 @@ export class UiController {
   readonly glossaryFocus: ReadonlySignal<string | null>;
   readonly offline: ReadonlySignal<OfflineState>;
   readonly playerPosition: ReadonlySignal<{ readonly x: number; readonly z: number }>;
+  readonly missionHint: ReadonlySignal<MissionHint | null>;
+  readonly badgeCelebration: ReadonlySignal<BadgeCelebration | null>;
+  readonly testnetResetOffer: ReadonlySignal<boolean>;
 
   private readonly screenSignal = signal<ScreenId>('title');
   private readonly historySignal = signal<readonly TxHistoryEntry[]>([]);
@@ -110,6 +117,9 @@ export class UiController {
     x: config.world.spawnX,
     z: config.world.spawnZ,
   });
+  private readonly missionHintSignal = signal<MissionHint | null>(null);
+  private readonly badgeCelebrationSignal = signal<BadgeCelebration | null>(null);
+  private readonly testnetResetOfferSignal = signal(false);
 
   private readonly storage: StorageLike | null;
   private readonly options: UiControllerOptions;
@@ -126,6 +136,8 @@ export class UiController {
   private actionToken = 0;
   private noticeCounter = 0;
   private txCounter = 0;
+  private badgeTimer: number | null = null;
+  private inputLocked = false;
   private disposed = false;
 
   constructor(options: UiControllerOptions) {
@@ -149,9 +161,13 @@ export class UiController {
     this.glossaryFocus = this.glossaryFocusSignal;
     this.offline = this.offlineSignal;
     this.playerPosition = this.positionSignal;
+    this.missionHint = this.missionHintSignal;
+    this.badgeCelebration = this.badgeCelebrationSignal;
+    this.testnetResetOffer = this.testnetResetOfferSignal;
 
     this.loadPersistedState();
     this.updateTitleAttract(this.screenSignal.value === 'title');
+    this.syncInputLock();
 
     this.disposeLocaleEffect = effect(() => {
       const locale = this.store.settings.value.locale;
@@ -241,8 +257,29 @@ export class UiController {
   private setScreen(screen: ScreenId): void {
     this.screenSignal.value = screen;
     this.updateTitleAttract(screen === 'title');
+    this.syncInputLock();
     this.options.onScreenChange?.(screen);
     this.bus.emit({ type: 'screen', screen });
+  }
+
+  /**
+   * True while gameplay input and the camera should be frozen. Learning cards
+   * sit at the side of the screen and never block movement; modal action panels,
+   * non-game screens and the reset offer do.
+   */
+  isInputLocked(): boolean {
+    return (
+      this.screenSignal.value !== 'game' ||
+      this.actionSignal.value !== null ||
+      this.testnetResetOfferSignal.value
+    );
+  }
+
+  private syncInputLock(): void {
+    const locked = this.isInputLocked();
+    if (locked === this.inputLocked) return;
+    this.inputLocked = locked;
+    this.options.onInputLockChange?.(locked);
   }
 
   private updateTitleAttract(active: boolean): void {
@@ -292,6 +329,45 @@ export class UiController {
     const current = this.positionSignal.value;
     if (Math.abs(current.x - x) < 0.001 && Math.abs(current.z - z) < 0.001) return;
     this.positionSignal.value = { x, z };
+  }
+
+  setMissionHint(hint: MissionHint | null): void {
+    this.missionHintSignal.value = hint;
+  }
+
+  showBadgeCelebration(badgeId: string): void {
+    if (badgeId.length === 0) return;
+    if (this.badgeTimer !== null && typeof window !== 'undefined') {
+      window.clearTimeout(this.badgeTimer);
+      this.badgeTimer = null;
+    }
+    this.badgeCelebrationSignal.value = { badgeId };
+    if (typeof window !== 'undefined') {
+      this.badgeTimer = window.setTimeout(() => {
+        this.badgeTimer = null;
+        this.badgeCelebrationSignal.value = null;
+      }, config.ui.toastMs);
+    }
+  }
+
+  dismissBadgeCelebration(): void {
+    if (this.badgeTimer !== null && typeof window !== 'undefined') {
+      window.clearTimeout(this.badgeTimer);
+      this.badgeTimer = null;
+    }
+    this.badgeCelebrationSignal.value = null;
+  }
+
+  offerTestnetReset(): void {
+    if (this.testnetResetOfferSignal.value) return;
+    this.testnetResetOfferSignal.value = true;
+    this.syncInputLock();
+  }
+
+  dismissTestnetReset(): void {
+    if (!this.testnetResetOfferSignal.value) return;
+    this.testnetResetOfferSignal.value = false;
+    this.syncInputLock();
   }
 
   setDestination(id: string | null): void {
@@ -365,12 +441,14 @@ export class UiController {
     const hash = rawHash ?? activeHash ?? '';
     const id = hash.length > 0 ? hash : `tx-${(this.txCounter += 1)}`;
 
-    if (
+    const sameHash =
+      action !== null && (action.hash === null || hash === '' || hash === action.hash);
+    const matchesAction =
       action !== null &&
-      action.phase === 'running' &&
       action.request.kind === kind &&
-      (action.hash === null || hash === '' || hash === action.hash)
-    ) {
+      sameHash &&
+      (action.phase === 'running' || (action.phase === 'done' && action.state === state));
+    if (matchesAction && action !== null) {
       if (hash.length > 0 && action.request.amountXlm !== undefined) {
         this.txAmounts.set(hash, action.request.amountXlm);
       }
@@ -428,6 +506,7 @@ export class UiController {
       errorKey: null,
       checkState: 'idle',
     };
+    this.syncInputLock();
   }
 
   async startAction(): Promise<void> {
@@ -524,6 +603,7 @@ export class UiController {
     this.activeHandle = null;
     handle?.cancel?.();
     this.actionSignal.value = null;
+    this.syncInputLock();
   }
 
   // ---- learning cards -----------------------------------------------------
@@ -558,6 +638,7 @@ export class UiController {
       this.persistLearningSeen();
     }
     this.learningSignal.value = { card: merged, collapsed: alreadySeen };
+    this.syncInputLock();
   }
 
   showLearningMoment(id: string, detail?: LearningCardDetail): boolean {
@@ -571,7 +652,9 @@ export class UiController {
   }
 
   closeLearningCard(): void {
+    if (this.learningSignal.value === null) return;
     this.learningSignal.value = null;
+    this.syncInputLock();
   }
 
   openGlossaryTerm(termId: string): void {
@@ -642,6 +725,9 @@ export class UiController {
 
   restartAdventure(): void {
     this.options.onRestartAdventure?.();
+    this.dismissBadgeCelebration();
+    this.testnetResetOfferSignal.value = false;
+    this.missionHintSignal.value = null;
     this.store.setPlayer({ nickname: '', bodyColor: DEFAULT_CHARACTER_COLOR, accessory: 'none' });
     this.store.setMissions({ completed: [], active: null, badges: [] });
     this.store.setLedger(0);
@@ -655,10 +741,14 @@ export class UiController {
     this.closeLearningCard();
     this.closeAction();
     this.goToRoot('title');
+    this.syncInputLock();
   }
 
   deleteAllData(): void {
     this.options.onDeleteData?.();
+    this.dismissBadgeCelebration();
+    this.testnetResetOfferSignal.value = false;
+    this.missionHintSignal.value = null;
     this.store.reset();
     this.seenLearning.clear();
     this.setTrackedMission(null);
@@ -677,6 +767,7 @@ export class UiController {
     }
     this.i18n.setLocale(this.store.settings.value.locale);
     this.goToRoot('title');
+    this.syncInputLock();
   }
 
   // ---- persistence --------------------------------------------------------
@@ -718,6 +809,10 @@ export class UiController {
     this.activeHandle = null;
     this.disposeLocaleEffect();
     this.updateTitleAttract(false);
+    if (this.badgeTimer !== null && typeof window !== 'undefined') {
+      window.clearTimeout(this.badgeTimer);
+      this.badgeTimer = null;
+    }
     for (const dispose of this.disposers) dispose();
     this.disposers.length = 0;
     if (typeof window !== 'undefined') {

@@ -1,5 +1,6 @@
 import type { LocaleBundles } from '@core/i18n';
 import type { ScreenId } from '@core/events';
+import type { ContentScreenId, ContentTxKind, ContentTxState, MissionTrigger } from '@content/schema';
 import type {
   BadgeEntry,
   CreditEntry,
@@ -130,6 +131,73 @@ export function parseGlossary(raw: unknown): GlossaryTerm[] | undefined {
   return terms;
 }
 
+const CONTENT_TX_KINDS: readonly string[] = ['fund', 'payment', 'deploy', 'invoke'];
+const CONTENT_TX_STATES: readonly string[] = [
+  'idle',
+  'preparing',
+  'signing',
+  'submitted',
+  'waiting',
+  'success',
+  'failed',
+  'timeout',
+  'unknown',
+];
+
+function parseMissionTrigger(raw: unknown): MissionTrigger | undefined {
+  if (!isRecord(raw)) return undefined;
+  const event = readString(raw, 'event');
+  if (event === undefined) return undefined;
+  switch (event) {
+    case 'tx': {
+      const kind = readString(raw, 'kind');
+      const state = readString(raw, 'state');
+      if (kind === undefined || state === undefined) return undefined;
+      if (!CONTENT_TX_KINDS.includes(kind) || !CONTENT_TX_STATES.includes(state)) return undefined;
+      return { event: 'tx', kind: kind as ContentTxKind, state: state as ContentTxState };
+    }
+    case 'interact': {
+      const id = readString(raw, 'id');
+      if (id === undefined || id.length === 0) return undefined;
+      const count = readNumber(raw, 'count');
+      return {
+        event: 'interact',
+        id,
+        ...(count !== undefined && Number.isInteger(count) && count >= 1 ? { count } : {}),
+      };
+    }
+    case 'markers': {
+      const count = readNumber(raw, 'count');
+      if (count === undefined || !Number.isInteger(count) || count < 1) return undefined;
+      return { event: 'markers', count };
+    }
+    case 'wallet': {
+      const funded = raw['funded'];
+      if (typeof funded !== 'boolean') return undefined;
+      return { event: 'wallet', funded };
+    }
+    case 'contract-deployed': {
+      const templateId = readString(raw, 'templateId');
+      return templateId !== undefined
+        ? { event: 'contract-deployed', templateId }
+        : { event: 'contract-deployed' };
+    }
+    case 'screen': {
+      const screen = readString(raw, 'screen');
+      if (screen === undefined || !SCREEN_IDS.has(screen)) return undefined;
+      return { event: 'screen', screen: screen as ContentScreenId };
+    }
+    case 'tx-detail-opened': {
+      const kind = readString(raw, 'kind');
+      if (kind === undefined) return { event: 'tx-detail-opened' };
+      if (!CONTENT_TX_KINDS.includes(kind)) return undefined;
+      return { event: 'tx-detail-opened', kind: kind as ContentTxKind };
+    }
+    default:
+      return undefined;
+  }
+}
+
 export function parseMissions(raw: unknown): MissionEntry[] | undefined {
   const list = Array.isArray(raw)
     ? raw
@@ -145,12 +213,14 @@ export function parseMissions(raw: unknown): MissionEntry[] | undefined {
     const titleKey = readString(entry, 'titleKey');
     if (!id || chapter === undefined || !titleKey) continue;
     const descriptionKey = readString(entry, 'descriptionKey');
+    const trigger = parseMissionTrigger(entry['trigger']);
     missions.push({
       id,
       chapter,
       titleKey,
       ...(descriptionKey !== undefined ? { descriptionKey } : {}),
       requires: readStringArray(entry, 'requires'),
+      ...(trigger !== undefined ? { trigger } : {}),
       learningMoment: readString(entry, 'learningMoment') ?? '',
       reward: readString(entry, 'reward') ?? '',
     });

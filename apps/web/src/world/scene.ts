@@ -68,6 +68,8 @@ export interface PlayerAdapter {
   fixedUpdate(stepSeconds: number): void;
   render(alpha: number): void;
   dispose(): void;
+  /** Freeze player/camera input while a panel or non-game screen is open. */
+  setInputLocked?(locked: boolean): void;
   readonly focusX: number;
   readonly focusY: number;
   readonly focusZ: number;
@@ -202,6 +204,7 @@ export class GameWorld {
   private physics: PhysicsWorld | null = null;
   private capsule: CapsuleBody | null = null;
   private adapter: PlayerAdapter | null = null;
+  private inputLocked = false;
   private cameraProbe: { dispose(): void } | null = null;
   private physicsRequested = false;
   private physicsError: unknown = null;
@@ -330,8 +333,15 @@ export class GameWorld {
     if (listener) listener(this.interactionRuntime.currentPrompt);
   }
 
+  /** Freeze player/camera input and ignore interactions while a panel is open. */
+  setInputLocked(locked: boolean): void {
+    this.inputLocked = locked;
+    this.adapter?.setInputLocked?.(locked);
+  }
+
   /** Trigger the focused interactable (emits `interact` or an offline notice). */
   triggerInteraction(): void {
+    if (this.inputLocked) return;
     this.interactionRuntime.trigger();
   }
 
@@ -823,6 +833,7 @@ export class GameWorld {
           });
           if (adapter && !this.disposed) {
             this.adapter = adapter;
+            adapter.setInputLocked?.(this.inputLocked);
             this.capsuleMesh.visible = false;
           }
         } catch (error: unknown) {

@@ -1,5 +1,6 @@
 import type { NoticeLevel, ScreenId, TxKind, TxState } from '@core/events';
 import type { InterpolationValues } from '@core/i18n';
+import type { MissionTrigger } from '@content/schema';
 
 export interface GlossaryTerm {
   readonly id: string;
@@ -13,8 +14,20 @@ export interface MissionEntry {
   readonly titleKey: string;
   readonly descriptionKey?: string;
   readonly requires: readonly string[];
+  readonly trigger?: MissionTrigger;
   readonly learningMoment: string;
   readonly reward: string;
+}
+
+export interface MissionHint {
+  readonly x: number;
+  readonly z: number;
+  readonly labelKey: string;
+  readonly shortHintKey: string | null;
+}
+
+export interface BadgeCelebration {
+  readonly badgeId: string;
 }
 
 export interface BadgeEntry {

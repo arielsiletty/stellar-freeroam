@@ -1,8 +1,9 @@
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { formatDateTime, formatXlm } from '@core/i18n';
+import { formatDateTime, formatInteger, formatXlm } from '@core/i18n';
 import { copyToClipboard, useT, useUi } from '../UiContext';
 import { COPY_FEEDBACK_MS, TX_EXPLORER_BASE_URL } from '../constants';
+import type { TxHistoryEntry } from '../models';
 import { CopyIcon, ExternalIcon } from '../components/Icon';
 
 
@@ -12,6 +13,7 @@ export function HistoryScreen(): JSX.Element {
   const locale = store.settings.value.locale;
   const history = controller.history.value;
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
   const timerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -21,6 +23,14 @@ export function HistoryScreen(): JSX.Element {
       }
     };
   }, []);
+
+  const toggleDetails = (entry: TxHistoryEntry): void => {
+    const next = expandedId === entry.id ? null : entry.id;
+    setExpandedId(next);
+    if (next !== null) {
+      controller.bus.emit({ type: 'tx-detail-opened', kind: entry.kind });
+    }
+  };
 
   const copyHash = async (id: string, hash: string): Promise<void> => {
     const ok = await copyToClipboard(hash, clipboard);
@@ -122,6 +132,45 @@ export function HistoryScreen(): JSX.Element {
                   ) : (
                     <span class="panel-hint">{t('history.noHash')}</span>
                   )}
+                  <div class="history-row__details-toggle">
+                    <button
+                      type="button"
+                      class="text-button"
+                      aria-expanded={expandedId === entry.id}
+                      onClick={() => toggleDetails(entry)}
+                    >
+                      {expandedId === entry.id
+                        ? t('history.detailsHide')
+                        : t('history.detailsShow')}
+                    </button>
+                  </div>
+                  {expandedId === entry.id ? (
+                    <dl class="history-row__details" data-testid="history-details">
+                      {entry.ledger !== undefined ? (
+                        <div class="history-row__detail">
+                          <dt>{t('history.ledgerLabel')}</dt>
+                          <dd>
+                            {t('history.detailLedger', {
+                              sequence: formatInteger(locale, entry.ledger),
+                            })}
+                          </dd>
+                        </div>
+                      ) : null}
+                      {entry.feeStroops !== undefined ? (
+                        <div class="history-row__detail">
+                          <dt>{t('history.feeLabel')}</dt>
+                          <dd>
+                            {t('history.detailFee', {
+                              fee: formatInteger(locale, Number(entry.feeStroops)),
+                            })}
+                          </dd>
+                        </div>
+                      ) : null}
+                      {entry.ledger === undefined && entry.feeStroops === undefined ? (
+                        <p class="panel-hint">{t('history.noDetails')}</p>
+                      ) : null}
+                    </dl>
+                  ) : null}
               </li>
               ))}
             </ul>

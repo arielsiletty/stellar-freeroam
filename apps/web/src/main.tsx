@@ -2,10 +2,15 @@ import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { config } from '@core/config';
+import { bus } from '@core/events';
 import { GameLoop } from '@core/loop';
 import { I18n } from '@core/i18n';
 import { store } from '@core/store';
+import { MissionRuntime } from '@actions/index';
+import type { MissionDefinition } from '@missions/types';
 import { PlayerRig } from '@player/rig';
+import { MockStellarService } from '@stellar/MockStellarService';
+import type { StellarService } from '@stellar/StellarService';
 import { DistrictLabelOverlay } from '@world/districts/labels';
 import { GameWorld, resolveQualityTier, type WorldStats } from '@world/scene';
 import {
@@ -47,6 +52,44 @@ const runtime: RuntimeRefs = {
   labels: null,
   labelLocaleUnsubscribe: null,
 };
+
+interface SelectedService {
+  readonly service: StellarService;
+  readonly live: boolean;
+}
+
+/** Select the Stellar backend; the live SDK is imported lazily only when requested. */
+async function selectStellarService(): Promise<SelectedService> {
+  const liveMode = import.meta.env['VITE_STELLAR_MODE'] === 'live';
+  if (liveMode) {
+    try {
+      const { createLiveStellarService } = await import('@stellar/liveService');
+      return { service: await createLiveStellarService({ bus }), live: true };
+    } catch (error: unknown) {
+      console.warn('Live Stellar service unavailable; continuing with the local mock.', error);
+    }
+  }
+  return { service: new MockStellarService({ bus }), live: false };
+}
+
+/** Catalog entries without a trigger are UI-only previews and cannot run as missions. */
+function missionDefinitions(catalogs: UiCatalogs): MissionDefinition[] {
+  const result: MissionDefinition[] = [];
+  for (const entry of catalogs.missions ?? []) {
+    if (!entry.trigger) continue;
+    result.push({
+      id: entry.id,
+      chapter: entry.chapter,
+      titleKey: entry.titleKey,
+      ...(entry.descriptionKey !== undefined ? { descriptionKey: entry.descriptionKey } : {}),
+      requires: entry.requires,
+      trigger: entry.trigger,
+      learningMoment: entry.learningMoment,
+      reward: entry.reward,
+    });
+  }
+  return result;
+}
 
 /** Create or tear down the DOM label overlay whenever world + i18n are ready. */
 function syncDistrictLabels(): void {
@@ -118,6 +161,7 @@ function StellarCanvas(): preact.JSX.Element {
     };
 
     runtime.world = world;
+    world.setInputLocked(runtime.controller?.isInputLocked() ?? true);
     syncDistrictLabels();
     world.setPromptListener((prompt) => {
       runtime.controller?.setInteractionPrompt(prompt);
@@ -183,7 +227,7 @@ function StellarCanvas(): preact.JSX.Element {
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.repeat || isTypingTarget(event.target)) return;
       const controller = runtime.controller;
-      if (!controller || controller.screen.value !== 'game') return;
+      if (!controller || controller.screen.value !== 'game' || controller.isInputLocked()) return;
       const binding = store.settings.value.controls.bindings['interact'] ?? 'KeyE';
       if (event.code !== binding) return;
       world.triggerInteraction();
@@ -238,7 +282,10 @@ function UiLayer(): preact.JSX.Element | null {
   useEffect(() => {
     let cancelled = false;
     let active: UiController | null = null;
-    void loadUiContent('/content').then(({ bundles, catalogs }) => {
+    let missionRuntime: MissionRuntime | null = null;
+    let selectedService: StellarService | null = null;
+    void (async () => {
+      const { bundles, catalogs } = await loadUiContent('/content');
       if (cancelled) return;
       let storage: StorageLike | null = null;
       try {
@@ -246,32 +293,74 @@ function UiLayer(): preact.JSX.Element | null {
       } catch {
         storage = null;
       }
+      const selection = await selectStellarService();
+      if (cancelled) {
+        selection.service.dispose?.();
+        return;
+      }
+      selectedService = selection.service;
+      const service = selection.service;
       const i18n = new I18n(bundles, store.settings.value.locale);
       const controller = createUiController({
         i18n,
         catalogs,
         storage,
+        bus,
+        account: {
+          getAddress: () => (service.hasWallet() ? service.getAddress() : null),
+          getSecret: () => (service.hasWallet() ? service.getSecret() : null),
+          deleteData: () => {
+            service.clearLocalData?.();
+          },
+        },
+        onAdventureStart: () => {
+          missionRuntime?.ensureWallet();
+        },
+        onRestartAdventure: () => {
+          missionRuntime?.resetMissions();
+        },
+        onDeleteData: () => {
+          missionRuntime?.clearMissions();
+          service.clearLocalData?.();
+        },
+        onRetryNetwork: () =>
+          missionRuntime ? missionRuntime.retryNetwork() : Promise.resolve(false),
+        onInputLockChange: (locked) => {
+          runtime.world?.setInputLocked(locked);
+        },
         onTitleAttract: (attract) => {
           document.documentElement.dataset['titleAttract'] = attract ? 'on' : 'off';
         },
       });
       active = controller;
+      missionRuntime = new MissionRuntime({
+        bus,
+        store,
+        service,
+        ui: controller,
+        storage,
+        missions: missionDefinitions(catalogs),
+        live: selection.live,
+      });
       window.__stellarUi = { controller };
       runtime.controller = controller;
       runtime.i18n = i18n;
       controller.setInteractionPrompt(runtime.world?.interactionPrompt ?? null);
+      runtime.world?.setInputLocked(controller.isInputLocked());
       syncDistrictLabels();
       setState({ controller, i18n, catalogs });
-    });
+    })();
     return () => {
       cancelled = true;
-      if (runtime.controller === active) {
+      if (active !== null && runtime.controller === active) {
         runtime.controller = null;
         runtime.i18n = null;
         runtime.labels?.setVisible(false);
         syncDistrictLabels();
       }
+      missionRuntime?.dispose();
       active?.dispose();
+      selectedService?.dispose?.();
       delete window.__stellarUi;
     };
   }, []);
