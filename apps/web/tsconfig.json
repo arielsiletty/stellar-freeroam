@@ -8,6 +8,7 @@
       "@player/*": ["./src/player/*"],
       "@ui/*": ["./src/ui/*"],
       "@missions/*": ["./src/missions/*"],
+      "@actions/*": ["./src/actions/*"],
       "@stellar/*": ["./src/stellar/*"],
       "@workshop/*": ["./src/workshop/*"],
       "@content/*": ["./src/content/*"]

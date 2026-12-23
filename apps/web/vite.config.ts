@@ -9,6 +9,7 @@ const alias = {
   '@player': src('player'),
   '@ui': src('ui'),
   '@missions': src('missions'),
+  '@actions': src('actions'),
   '@workshop': src('workshop'),
   '@content': src('content'),
 };
@@ -17,8 +18,8 @@ export default defineConfig({
   resolve: {
     alias: [
       ...Object.entries(alias).map(([find, replacement]) => ({ find, replacement })),
-      // The `@stellar` alias must not capture the `@stellar/stellar-sdk` package.
-      { find: /^@stellar\/(?!stellar-sdk(?:\/|$))/, replacement: `${src('stellar')}/` },
+      // The `@stellar` alias must not capture scoped npm packages used by the SDK.
+      { find: /^@stellar\/(?!stellar-sdk(?:\/|$)|js-xdr(?:\/|$))/, replacement: `${src('stellar')}/` },
     ],
   },
   server: {
