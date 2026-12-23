@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { ContentSetInput, ContentValidatorOptions } from '@content/schema';
 import { ERROR_KEY_BY_CODE } from '@stellar/errors';
+import { WORKSHOP_ERROR_KEYS } from '@workshop/errorKeys';
 import { UI_CONTENT_KEYS } from '@ui/contentKeys';
 
 export interface RawContent extends ContentSetInput {
@@ -96,7 +97,7 @@ export function validationOptions(): ContentValidatorOptions {
   const manifest = manifestRequirements();
   return {
     requiredKeys: [...UI_CONTENT_KEYS, ...manifest.workshopKeys],
-    requiredErrorKeys: Object.values(ERROR_KEY_BY_CODE),
+    requiredErrorKeys: [...Object.values(ERROR_KEY_BY_CODE), ...WORKSHOP_ERROR_KEYS],
     requiredCardIds: manifest.cardIds,
   };
 }

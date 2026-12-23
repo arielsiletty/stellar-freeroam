@@ -50,7 +50,7 @@ function HintTarget({
 }
 
 export function GameHud(): JSX.Element {
-  const { controller, store } = useUi();
+  const { controller, store, NearbyContracts } = useUi();
   const t = useT();
   const locale = store.settings.value.locale;
   const wallet = store.wallet.value;
@@ -91,6 +91,7 @@ export function GameHud(): JSX.Element {
 
       <div class="hud-top-right">
         <Minimap />
+        {NearbyContracts ? <NearbyContracts /> : null}
       </div>
 
       {prompt !== null ? (

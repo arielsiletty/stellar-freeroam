@@ -1,4 +1,4 @@
-import type { JSX } from 'preact';
+import type { ComponentType, JSX } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { config } from '@core/config';
 import type { ScreenId } from '@core/events';
@@ -33,6 +33,10 @@ export interface UiRootProps {
   readonly clipboard?: UiClipboard;
   /** Disable the gamepad poll timer (tests drive the navigator directly). */
   readonly gamepadPolling?: boolean;
+  /** Injected workshop screen (composition root), falling back to a placeholder. */
+  readonly renderWorkshop?: () => JSX.Element;
+  /** Injected HUD overlay for nearby contract live values. */
+  readonly nearbyContracts?: ComponentType;
 }
 
 const FOCUSABLE_SELECTOR = [
@@ -44,7 +48,10 @@ const FOCUSABLE_SELECTOR = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(',');
 
-function renderScreen(screen: ScreenId): JSX.Element {
+function renderScreen(
+  screen: ScreenId,
+  renderWorkshop: (() => JSX.Element) | undefined,
+): JSX.Element {
   switch (screen) {
     case 'boot':
       return <BootScreen />;
@@ -65,7 +72,7 @@ function renderScreen(screen: ScreenId): JSX.Element {
     case 'glossary':
       return <GlossaryScreen />;
     case 'workshop':
-      return <WorkshopPlaceholderScreen />;
+      return renderWorkshop ? renderWorkshop() : <WorkshopPlaceholderScreen />;
     case 'history':
       return <HistoryScreen />;
     case 'about':
@@ -102,6 +109,8 @@ export function UiRoot({
   catalogs = controller.catalogs,
   clipboard = typeof navigator !== 'undefined' ? navigator.clipboard : undefined,
   gamepadPolling = true,
+  renderWorkshop,
+  nearbyContracts,
 }: UiRootProps): JSX.Element {
   const rootRef = useRef<HTMLDivElement>(null);
   const screen = controller.screen.value;
@@ -195,7 +204,16 @@ export function UiRoot({
     .join(' ');
 
   return (
-    <UiProvider value={{ controller, store: controller.store, i18n, catalogs, clipboard }}>
+    <UiProvider
+      value={{
+        controller,
+        store: controller.store,
+        i18n,
+        catalogs,
+        clipboard,
+        ...(nearbyContracts !== undefined ? { NearbyContracts: nearbyContracts } : {}),
+      }}
+    >
       <div
         ref={rootRef}
         class={rootClass}
@@ -205,7 +223,7 @@ export function UiRoot({
       >
         <div class="screen-layer" data-active="true" data-screen={screen} key={screen}>
           <div class="screen-frame" data-screen={screen}>
-            {renderScreen(screen)}
+            {renderScreen(screen, renderWorkshop)}
           </div>
         </div>
         {screen !== 'title' && screen !== 'boot' ? <ActionPanel /> : null}

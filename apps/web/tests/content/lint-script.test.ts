@@ -16,7 +16,7 @@ describe('content lint script', () => {
     });
     expect(run.status, run.stderr || run.stdout).toBe(0);
     expect(run.stdout).toContain('Content lint passed:');
-    expect(run.stdout).toContain('21 error keys');
+    expect(run.stdout).toContain('32 error keys');
     expect(run.stdout).toContain('25 glossary terms');
     expect(run.stdout).toContain('6 missions');
     expect(run.stdout).toContain('18 learning cards');

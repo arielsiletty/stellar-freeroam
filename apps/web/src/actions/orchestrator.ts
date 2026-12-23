@@ -7,6 +7,8 @@ export interface ActionOrchestratorOptions {
   readonly service: ActionServicePort;
   readonly ui: ActionUiPort;
   readonly bus: EventBus;
+  /** Open the workshop screen, optionally focused on a deployed contract. */
+  readonly openWorkshop?: (contractId: string | null) => void;
 }
 
 /**
@@ -17,6 +19,7 @@ export interface ActionOrchestratorOptions {
 export class ActionOrchestrator {
   private readonly service: ActionServicePort;
   private readonly ui: ActionUiPort;
+  private readonly openWorkshop: ((contractId: string | null) => void) | undefined;
   private readonly unsubscribe: () => void;
   private token = 0;
   private disposed = false;
@@ -24,6 +27,7 @@ export class ActionOrchestrator {
   constructor(options: ActionOrchestratorOptions) {
     this.service = options.service;
     this.ui = options.ui;
+    this.openWorkshop = options.openWorkshop;
     this.unsubscribe = options.bus.on('interact', (event) => {
       void this.handleInteract(event.id);
     });
@@ -47,7 +51,8 @@ export class ActionOrchestrator {
         this.ui.showLearningMoment('lm.explorer');
         return;
       case 'workshop':
-        this.ui.navigate('workshop');
+        if (this.openWorkshop) this.openWorkshop(null);
+        else this.ui.navigate('workshop');
         return;
       case 'friendbot-fountain': {
         this.token += 1;
@@ -67,10 +72,18 @@ export class ActionOrchestrator {
         this.ui.openAction(request);
         return;
       }
-      default:
+      default: {
         // Markers are handled by the mission engine; locked gates emit their
-        // own notice; contract invocations belong to the workshop flow.
+        // own notice; contract buildings open the workshop on that contract.
+        if (id.startsWith('contract-')) {
+          const contractId = id.slice('contract-'.length);
+          if (contractId.length > 0) {
+            if (this.openWorkshop) this.openWorkshop(contractId);
+            else this.ui.navigate('workshop');
+          }
+        }
         return;
+      }
     }
   }
 

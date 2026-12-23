@@ -1,4 +1,4 @@
-import { render } from 'preact';
+import { render, type ComponentType } from 'preact';
 import { signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { config } from '@core/config';
@@ -11,6 +11,10 @@ import type { MissionDefinition } from '@missions/types';
 import { PlayerRig } from '@player/rig';
 import { MockStellarService } from '@stellar/MockStellarService';
 import type { StellarService } from '@stellar/StellarService';
+import { WorkshopRuntime } from '@workshop/runtime';
+import { WorkshopScreen } from '@workshop/screens/WorkshopScreen';
+import { NearbyContractValues } from '@workshop/components/NearbyContractValues';
+import { CITY_LAYOUT } from '@world/layout';
 import { DistrictLabelOverlay } from '@world/districts/labels';
 import { GameWorld, resolveQualityTier, type WorldStats } from '@world/scene';
 import {
@@ -43,6 +47,7 @@ interface RuntimeRefs {
   i18n: I18n | null;
   labels: DistrictLabelOverlay | null;
   labelLocaleUnsubscribe: (() => void) | null;
+  workshop: WorkshopRuntime | null;
 }
 
 const runtime: RuntimeRefs = {
@@ -51,6 +56,7 @@ const runtime: RuntimeRefs = {
   i18n: null,
   labels: null,
   labelLocaleUnsubscribe: null,
+  workshop: null,
 };
 
 interface SelectedService {
@@ -162,6 +168,7 @@ function StellarCanvas(): preact.JSX.Element {
 
     runtime.world = world;
     world.setInputLocked(runtime.controller?.isInputLocked() ?? true);
+    runtime.workshop?.setPlayerPosition(world.playerX, world.playerZ);
     syncDistrictLabels();
     world.setPromptListener((prompt) => {
       runtime.controller?.setInteractionPrompt(prompt);
@@ -206,6 +213,7 @@ function StellarCanvas(): preact.JSX.Element {
               lastSentX = x;
               lastSentZ = z;
               controller.setPlayerPosition(x, z);
+              runtime.workshop?.setPlayerPosition(x, z);
             }
           }
         }
@@ -270,6 +278,8 @@ interface UiState {
   readonly controller: UiController;
   readonly i18n: I18n;
   readonly catalogs: UiCatalogs;
+  readonly workshop: WorkshopRuntime;
+  readonly NearbyContracts: ComponentType;
 }
 
 /**
@@ -283,6 +293,7 @@ function UiLayer(): preact.JSX.Element | null {
     let cancelled = false;
     let active: UiController | null = null;
     let missionRuntime: MissionRuntime | null = null;
+    let workshopRuntime: WorkshopRuntime | null = null;
     let selectedService: StellarService | null = null;
     void (async () => {
       const { bundles, catalogs } = await loadUiContent('/content');
@@ -333,6 +344,25 @@ function UiLayer(): preact.JSX.Element | null {
         },
       });
       active = controller;
+      const workshop = new WorkshopRuntime({
+        bus,
+        service,
+        ui: { openAction: (request) => controller.openAction(request) },
+        translate: (key) => i18n.t(key),
+        getContractPosition: (contract, index) => {
+          const worldContracts = runtime.world?.worldState.contracts;
+          if (worldContracts) {
+            const entry = worldContracts.find((item) => item.contractId === contract.contractId);
+            if (entry) return { x: entry.plotX, z: entry.plotZ };
+          }
+          const plots = CITY_LAYOUT.contractPlots;
+          const plot = plots.length > 0 ? plots[index % plots.length] : undefined;
+          return plot ? { x: plot.x, z: plot.z } : null;
+        },
+      });
+      workshopRuntime = workshop;
+      runtime.workshop = workshop;
+      void workshop.loadManifest();
       missionRuntime = new MissionRuntime({
         bus,
         store,
@@ -341,14 +371,22 @@ function UiLayer(): preact.JSX.Element | null {
         storage,
         missions: missionDefinitions(catalogs),
         live: selection.live,
+        openWorkshop: (contractId) => {
+          if (contractId !== null) workshop.focusContract(contractId);
+          controller.navigate('workshop');
+        },
       });
       window.__stellarUi = { controller };
       runtime.controller = controller;
       runtime.i18n = i18n;
       controller.setInteractionPrompt(runtime.world?.interactionPrompt ?? null);
       runtime.world?.setInputLocked(controller.isInputLocked());
+      if (runtime.world) workshop.setPlayerPosition(runtime.world.playerX, runtime.world.playerZ);
       syncDistrictLabels();
-      setState({ controller, i18n, catalogs });
+      const NearbyContracts = (): preact.JSX.Element | null => (
+        <NearbyContractValues workshop={workshop} />
+      );
+      setState({ controller, i18n, catalogs, workshop, NearbyContracts });
     })();
     return () => {
       cancelled = true;
@@ -358,7 +396,11 @@ function UiLayer(): preact.JSX.Element | null {
         runtime.labels?.setVisible(false);
         syncDistrictLabels();
       }
+      if (workshopRuntime !== null && runtime.workshop === workshopRuntime) {
+        runtime.workshop = null;
+      }
       missionRuntime?.dispose();
+      workshopRuntime?.dispose();
       active?.dispose();
       selectedService?.dispose?.();
       delete window.__stellarUi;
@@ -366,7 +408,15 @@ function UiLayer(): preact.JSX.Element | null {
   }, []);
 
   if (state === null) return null;
-  return <UiRoot controller={state.controller} i18n={state.i18n} catalogs={state.catalogs} />;
+  return (
+    <UiRoot
+      controller={state.controller}
+      i18n={state.i18n}
+      catalogs={state.catalogs}
+      renderWorkshop={() => <WorkshopScreen workshop={state.workshop} />}
+      nearbyContracts={state.NearbyContracts}
+    />
+  );
 }
 
 function App(): preact.JSX.Element {

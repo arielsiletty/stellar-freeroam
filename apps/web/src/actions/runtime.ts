@@ -26,6 +26,8 @@ export interface MissionRuntimeOptions {
   readonly missions: readonly MissionDefinition[];
   /** Enable live testnet account reset detection. */
   readonly live?: boolean;
+  /** Open the workshop screen, optionally focused on a deployed contract. */
+  readonly openWorkshop?: (contractId: string | null) => void;
   readonly onDispose?: () => void;
 }
 
@@ -93,6 +95,7 @@ export class MissionRuntime {
       service: this.service,
       ui: this.ui,
       bus: this.bus,
+      ...(options.openWorkshop !== undefined ? { openWorkshop: options.openWorkshop } : {}),
     });
 
     this.updateHint(this.engine.snapshot());

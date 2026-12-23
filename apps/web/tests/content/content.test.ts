@@ -18,6 +18,7 @@ import {
   parseMissions,
 } from '@ui/contentLoader';
 import { UI_CONTENT_KEYS } from '@ui/contentKeys';
+import { WORKSHOP_ERROR_KEYS } from '@workshop/errorKeys';
 import {
   asArray,
   asRecord,
@@ -54,7 +55,9 @@ describe('content set validation', () => {
   it('passes schema validation with required UI, workshop, card and error keys', () => {
     expect(result.issues).toEqual([]);
     expect(result.ok).toBe(true);
-    expect(result.stats.errorKeyCount).toBe(Object.keys(ERROR_KEY_BY_CODE).length);
+    expect(result.stats.errorKeyCount).toBe(
+      Object.keys(ERROR_KEY_BY_CODE).length + WORKSHOP_ERROR_KEYS.length,
+    );
     expect(result.stats.glossaryCount).toBeGreaterThanOrEqual(20);
     expect(result.stats.glossaryCount).toBeLessThanOrEqual(30);
     expect(result.stats.missionCount).toBe(6);
@@ -421,8 +424,10 @@ describe('glossary content', () => {
 
 describe('error messages content', () => {
   it('provides cause and next step for every mapped error key in both locales', () => {
-    const errorKeys = new Set(Object.values(ERROR_KEY_BY_CODE));
-    expect(errorKeys.size).toBe(Object.keys(ERROR_KEY_BY_CODE).length);
+    const errorKeys = new Set([...Object.values(ERROR_KEY_BY_CODE), ...WORKSHOP_ERROR_KEYS]);
+    expect(errorKeys.size).toBe(
+      Object.keys(ERROR_KEY_BY_CODE).length + WORKSHOP_ERROR_KEYS.length,
+    );
     for (const key of errorKeys) {
       for (const [locale, map] of [
         ['id', result.normalized.errors.id],

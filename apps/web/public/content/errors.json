@@ -42,6 +42,19 @@
         },
         "sdk": {
           "load": "Pustaka Stellar gagal dimuat dari server game. Periksa koneksi internet lalu muat ulang halaman."
+        },
+        "workshop": {
+          "manifest": "Manifest template kontrak gagal dimuat atau isinya tidak valid. Muat ulang halaman; jika masih gagal, periksa koneksi ke server game lalu coba lagi.",
+          "wasm-load": "Berkas WASM template tidak bisa diunduh dari server game. Periksa koneksi internetmu lalu pilih ulang template untuk mencoba lagi.",
+          "wasm-size": "Ukuran berkas WASM tidak sama dengan yang tercatat di manifest, jadi deploy dibatalkan. Muat ulang halaman agar berkas terbaru terunduh, lalu coba lagi.",
+          "wasm-hash": "Hash SHA-256 berkas WASM tidak cocok dengan manifest, sehingga template tidak boleh di-deploy. Muat ulang halaman; jika masih tidak cocok, jangan deploy template ini dan laporkan ke pengelola.",
+          "source": "Pratinjau kode sumber template gagal dimuat dari server. Periksa koneksi lalu pilih ulang template untuk mencobanya lagi.",
+          "required": "Kolom ini wajib diisi sebelum kamu bisa melanjutkan. Isi nilainya sesuai petunjuk, lalu coba lagi.",
+          "bool": "Nilai centang harus berupa benar atau salah. Pilih ulang kotak centangnya, lalu coba lagi.",
+          "address": "Alamat ini bukan alamat Stellar testnet yang valid (harus diawali G untuk akun atau C untuk kontrak). Periksa kembali alamatnya atau biarkan terisi otomatis dari dompetmu.",
+          "number": "Kolom ini hanya menerima bilangan bulat desimal. Tulis angka bulat tanpa titik atau koma, lalu coba lagi.",
+          "range": "Angka ini di luar rentang yang diizinkan kontrak. Sesuaikan nilainya ke rentang yang tertulis di label, lalu coba lagi.",
+          "length": "Panjang teks di luar batas bita UTF-8 yang diizinkan kontrak. Pendekkan atau panjangkan teksnya sesuai batas di label, lalu coba lagi."
         }
       }
     },
@@ -87,6 +100,19 @@
         },
         "sdk": {
           "load": "The Stellar library failed to load from the game server. Check your internet connection and reload the page."
+        },
+        "workshop": {
+          "manifest": "The contract template manifest failed to load or is invalid. Reload the page; if it still fails, check the connection to the game server and try again.",
+          "wasm-load": "The template WASM file could not be downloaded from the game server. Check your internet connection and select the template again to retry.",
+          "wasm-size": "The WASM file size does not match the manifest, so the deployment was blocked. Reload the page so the latest file downloads, then try again.",
+          "wasm-hash": "The WASM file SHA-256 hash does not match the manifest, so this template cannot be deployed. Reload the page; if it still mismatches, do not deploy this template and report it to the maintainers.",
+          "source": "The template source preview failed to load from the server. Check your connection and select the template again to retry.",
+          "required": "This field is required before you can continue. Fill in a value that matches the hint, then try again.",
+          "bool": "The checkbox value must be true or false. Toggle the checkbox again, then retry.",
+          "address": "This is not a valid Stellar testnet address (it must start with G for an account or C for a contract). Check the address again or leave the wallet default filled in.",
+          "number": "This field only accepts decimal whole numbers. Type an integer with no decimal point or comma, then try again.",
+          "range": "This number is outside the range allowed by the contract. Adjust it to the range shown on the label, then try again.",
+          "length": "The text length is outside the UTF-8 byte limit allowed by the contract. Shorten or lengthen the text to match the limit on the label, then try again."
         }
       }
     }

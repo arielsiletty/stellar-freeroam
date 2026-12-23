@@ -140,6 +140,44 @@ class MutableTxHandle implements TxHandle {
 const BASE32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 const HEX = '0123456789abcdef';
 
+function crc16XModem(bytes: Uint8Array): number {
+  let crc = 0;
+  for (const byte of bytes) {
+    crc ^= byte << 8;
+    for (let bit = 0; bit < 8; bit += 1) {
+      if ((crc & 0x8000) !== 0) crc = ((crc << 1) ^ 0x1021) & 0xffff;
+      else crc = (crc << 1) & 0xffff;
+    }
+  }
+  return crc & 0xffff;
+}
+
+/**
+ * Encode 32 bytes as a Stellar StrKey (`G…` account or `C…` contract).
+ * The mock wallet stays scannable/validatable by the workshop's checksum check.
+ */
+function encodeStrKey(version: number, payload: Uint8Array): string {
+  const bytes = new Uint8Array(35);
+  bytes[0] = version;
+  bytes.set(payload, 1);
+  const checksum = crc16XModem(bytes.subarray(0, 33));
+  bytes[33] = checksum & 0xff;
+  bytes[34] = (checksum >> 8) & 0xff;
+  let out = '';
+  let buffer = 0;
+  let bits = 0;
+  for (const byte of bytes) {
+    buffer = (buffer << 8) | byte;
+    bits += 8;
+    while (bits >= 5) {
+      bits -= 5;
+      out += BASE32[(buffer >> bits) & 31] ?? 'A';
+    }
+  }
+  if (bits > 0) out += BASE32[(buffer << (5 - bits)) & 31] ?? 'A';
+  return out;
+}
+
 /** Deterministic pseudo-address/hash generator, seeded per service instance. */
 class DeterministicGenerator {
   private state: number;
@@ -158,12 +196,14 @@ class DeterministicGenerator {
     return this.state;
   }
 
+  private keyBytes(): Uint8Array {
+    const bytes = new Uint8Array(32);
+    for (let i = 0; i < bytes.length; i += 1) bytes[i] = this.next() & 0xff;
+    return bytes;
+  }
+
   address(): string {
-    let out = 'G';
-    for (let i = 0; i < 55; i += 1) {
-      out += BASE32[this.next() % BASE32.length] ?? 'A';
-    }
-    return out;
+    return encodeStrKey(6 << 3, this.keyBytes());
   }
 
   hash(): string {
@@ -175,11 +215,7 @@ class DeterministicGenerator {
   }
 
   contractId(): string {
-    let out = 'C';
-    for (let i = 0; i < 55; i += 1) {
-      out += BASE32[this.next() % BASE32.length] ?? 'A';
-    }
-    return out;
+    return encodeStrKey(2 << 3, this.keyBytes());
   }
 }
 
@@ -440,8 +476,7 @@ export class MockStellarService implements StellarService {
           deployedAt: new Date().toISOString(),
         };
         this.contracts.set(contractId, deployed);
-        const initial = args[0];
-        this.contractState.set(`${contractId}:value`, initial ?? { type: 'number', value: '0' });
+        this.seedContractState(contractId, templateId, args);
         this.sequence += 1n;
         handle.hash = this.generator.hash();
       },
@@ -502,7 +537,7 @@ export class MockStellarService implements StellarService {
   async readContract(
     contractId: string,
     fn: string,
-    _args?: readonly SorobanValue[],
+    args?: readonly SorobanValue[],
   ): Promise<ContractCallResult> {
     await this.delay();
     if (!this.reachable) {
@@ -512,9 +547,7 @@ export class MockStellarService implements StellarService {
     if (!deployed) {
       return { ok: false, errorKey: 'errors.contract.not-found' };
     }
-    const stored = this.contractState.get(`${contractId}:value`);
-    const value: SorobanValue =
-      stored ?? { type: 'number', value: fn === 'get' ? '0' : '' };
+    const value = this.readMockValue(contractId, deployed.templateId, fn, args ?? []);
     return { ok: true, value };
   }
 
@@ -532,6 +565,82 @@ export class MockStellarService implements StellarService {
 
   // ---- internals --------------------------------------------------------
 
+  private seedContractState(
+    contractId: string,
+    templateId: string,
+    args: readonly SorobanValue[],
+  ): void {
+    const set = (suffix: string, value: SorobanValue): void => {
+      this.contractState.set(`${contractId}:${suffix}`, value);
+    };
+    if (templateId === 'counter') {
+      const initial = args[1];
+      set('value', initial?.type === 'number' ? initial : { type: 'number', value: '0' });
+      const step = args[2];
+      set('step', step?.type === 'number' ? step : { type: 'number', value: '1' });
+      return;
+    }
+    if (templateId === 'lock-door') {
+      set('value', { type: 'bool', value: false });
+      const name = args[1];
+      set('door_name', name?.type === 'string' ? name : { type: 'string', value: '' });
+      return;
+    }
+    if (templateId === 'message-board') {
+      const message = args[1];
+      set('value', message?.type === 'string' ? message : { type: 'string', value: '' });
+      return;
+    }
+    if (templateId === 'ballot') {
+      const question = args[0];
+      set('question', question?.type === 'string' ? question : { type: 'string', value: '' });
+      const optionA = args[1];
+      set('option_a', optionA?.type === 'string' ? optionA : { type: 'string', value: '' });
+      const optionB = args[2];
+      set('option_b', optionB?.type === 'string' ? optionB : { type: 'string', value: '' });
+      set('counts', { type: 'string', value: '1=0,2=0' });
+      return;
+    }
+    set('value', args[0] ?? { type: 'number', value: '0' });
+  }
+
+  private readMockValue(
+    contractId: string,
+    templateId: string,
+    fn: string,
+    args: readonly SorobanValue[],
+  ): SorobanValue {
+    const get = (suffix: string): SorobanValue | undefined =>
+      this.contractState.get(`${contractId}:${suffix}`);
+    if (templateId === 'lock-door') {
+      if (fn === 'get_door_name') {
+        return get('door_name') ?? { type: 'string', value: '' };
+      }
+      return get('value') ?? { type: 'bool', value: false };
+    }
+    if (templateId === 'message-board') {
+      return get('value') ?? { type: 'string', value: '' };
+    }
+    if (templateId === 'ballot') {
+      if (fn === 'get_question') return get('question') ?? { type: 'string', value: '' };
+      if (fn === 'get_option_a') return get('option_a') ?? { type: 'string', value: '' };
+      if (fn === 'get_option_b') return get('option_b') ?? { type: 'string', value: '' };
+      const option = String(args[0]?.value ?? '1');
+      const counts = get('counts');
+      if (counts?.type === 'string') {
+        for (const part of counts.value.split(',')) {
+          const [name, count] = part.split('=');
+          if (name === option) return { type: 'number', value: count ?? '0' };
+        }
+      }
+      return { type: 'number', value: '0' };
+    }
+    if (templateId === 'counter') {
+      return get('value') ?? { type: 'number', value: '0' };
+    }
+    return get('value') ?? { type: 'number', value: fn === 'get' ? '0' : '0' };
+  }
+
   private applyMockInvocation(
     contractId: string,
     templateId: string,
@@ -543,10 +652,19 @@ export class MockStellarService implements StellarService {
     const first = args[0];
 
     if (templateId === 'counter') {
-      const step = fn === 'increment' ? Number((first?.value ?? '1').toString()) : 0;
+      const storedStep = this.contractState.get(`${contractId}:step`);
+      const stepValue =
+        first?.type === 'number'
+          ? Number(first.value)
+          : storedStep?.type === 'number'
+            ? Number(storedStep.value)
+            : 1;
       const base = current?.type === 'number' ? Number(current.value) : 0;
       if (fn === 'increment') {
-        this.contractState.set(key, { type: 'number', value: String(base + (Number.isFinite(step) ? step : 1)) });
+        this.contractState.set(key, {
+          type: 'number',
+          value: String(base + (Number.isFinite(stepValue) ? stepValue : 1)),
+        });
       } else if (fn === 'reset') {
         this.contractState.set(key, { type: 'number', value: '0' });
       }
@@ -565,8 +683,8 @@ export class MockStellarService implements StellarService {
       return;
     }
     if (templateId === 'ballot') {
-      if (fn === 'vote' && first) {
-        const option = String(first.value);
+      if (fn === 'vote' && args[1]) {
+        const option = String(args[1].value);
         const countsKey = `${contractId}:counts`;
         const counts = this.contractState.get(countsKey);
         const map = new Map<string, number>();

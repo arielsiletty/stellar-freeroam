@@ -17,6 +17,7 @@ import {
   type ContentValidationIssue,
 } from '../src/content/schema.ts';
 import { ERROR_KEY_BY_CODE } from '../src/stellar/errors.ts';
+import { WORKSHOP_ERROR_KEYS } from '../src/workshop/errorKeys.ts';
 import { UI_CONTENT_KEYS } from '../src/ui/contentKeys.ts';
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
@@ -105,7 +106,7 @@ async function main(): Promise<void> {
   const input: ContentSetInput = { id, en, errors, glossary, missions, learningMoments };
   const result = validateContentSet(input, {
     requiredKeys: [...UI_CONTENT_KEYS, ...manifest.keys],
-    requiredErrorKeys: Object.values(ERROR_KEY_BY_CODE),
+    requiredErrorKeys: [...Object.values(ERROR_KEY_BY_CODE), ...WORKSHOP_ERROR_KEYS],
     requiredCardIds: manifest.cardIds,
   });
 

@@ -904,7 +904,297 @@
 }
 
 .ui-root .workshop-panel {
-  width: min(680px, 100%);
+  width: min(1120px, 100%);
+}
+
+.ui-root .workshop-error {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.ui-root .workshop-layout {
+  display: grid;
+  gap: 16px;
+}
+
+.ui-root .workshop-section {
+  padding: 14px;
+  background: var(--ui-panel-raised);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+}
+
+.ui-root .workshop-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.ui-root .workshop-column {
+  display: grid;
+  gap: 16px;
+}
+
+.ui-root .workshop-templates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.ui-root .workshop-template {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  text-align: left;
+  color: var(--ui-text);
+  background: #0d1422;
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-sm);
+  cursor: pointer;
+}
+
+.ui-root .workshop-template.is-active {
+  border-color: var(--ui-accent);
+  box-shadow: 0 0 0 2px rgba(255, 227, 138, 0.22);
+}
+
+.ui-root .workshop-template__name {
+  font-size: 0.96rem;
+}
+
+.ui-root .workshop-template__description {
+  color: var(--ui-text-muted);
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.ui-root .workshop-template__functions {
+  color: var(--ui-accent);
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+
+.ui-root .workshop-fields {
+  margin-top: 8px;
+}
+
+.ui-root .workshop-privacy {
+  margin: 8px 0 12px;
+  padding: 8px 10px;
+  color: #fff5dd;
+  background: rgba(112, 70, 16, 0.72);
+  border: 1px solid var(--ui-warn);
+  border-radius: var(--ui-radius-sm);
+  font-size: 0.82rem;
+}
+
+.ui-root .workshop-building-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0;
+  padding: 10px 12px;
+  background: #0d1422;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+}
+
+.ui-root .workshop-building-preview__shape {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  background: var(--district-workshop);
+  clip-path: polygon(50% 0, 100% 25%, 100% 100%, 0 100%, 0 25%);
+}
+
+.ui-root .workshop-building-preview--lock-door-gate .workshop-building-preview__shape {
+  clip-path: polygon(0 20%, 50% 0, 100% 20%, 100% 100%, 0 100%);
+  background: var(--district-post);
+}
+
+.ui-root .workshop-building-preview--message-board .workshop-building-preview__shape {
+  clip-path: polygon(8% 0, 100% 0, 72% 100%, 0 100%);
+  background: var(--district-ledger);
+}
+
+.ui-root .workshop-building-preview--ballot-tubes .workshop-building-preview__shape {
+  clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%);
+  background: var(--district-observatory);
+}
+
+.ui-root .workshop-building-preview__text {
+  display: grid;
+  gap: 2px;
+}
+
+.ui-root .workshop-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 10px 0;
+  padding: 8px 10px;
+  background: #0d1422;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  font-size: 0.84rem;
+}
+
+.ui-root .workshop-preview--error {
+  border-color: var(--ui-danger);
+}
+
+.ui-root .workshop-preview__label {
+  color: var(--ui-text-muted);
+  font-weight: 650;
+}
+
+.ui-root .workshop-preview__fee {
+  font-weight: 700;
+}
+
+.ui-root .workshop-wasm {
+  margin: 8px 0;
+  font-size: 0.82rem;
+}
+
+.ui-root .workshop-wasm__ok {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--ui-success);
+  font-weight: 650;
+}
+
+.ui-root .workshop-source {
+  max-height: 320px;
+  overflow: auto;
+  padding: 10px;
+  background: #0b111d;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
+.ui-root .source-line {
+  display: flex;
+  gap: 10px;
+  white-space: pre;
+}
+
+.ui-root .source-line__num {
+  min-width: 2.4em;
+  flex: none;
+  color: var(--ui-text-muted);
+  text-align: right;
+  user-select: none;
+}
+
+.ui-root .source-line__highlight {
+  padding: 0 2px;
+  color: #101828;
+  background: var(--ui-accent);
+  border-radius: 3px;
+}
+
+.ui-root .workshop-panel__sub {
+  margin-top: 12px;
+}
+
+.ui-root .workshop-subtitle {
+  margin: 0 0 6px;
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
+}
+
+.ui-root .workshop-contracts {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ui-root .workshop-contract {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 10px;
+  width: 100%;
+  padding: 8px 10px;
+  text-align: left;
+  color: var(--ui-text);
+  background: #0d1422;
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-sm);
+  cursor: pointer;
+}
+
+.ui-root .workshop-contract.is-active {
+  border-color: var(--ui-accent);
+  box-shadow: 0 0 0 2px rgba(255, 227, 138, 0.22);
+}
+
+.ui-root .workshop-contract__name {
+  font-weight: 700;
+  font-size: 0.86rem;
+}
+
+.ui-root .workshop-contract__id {
+  grid-column: 1 / -1;
+  color: var(--ui-text-muted);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  overflow-wrap: anywhere;
+}
+
+.ui-root .workshop-contract__value {
+  grid-column: 2;
+  grid-row: 1;
+  color: var(--ui-accent);
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.ui-root .workshop-functions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0;
+}
+
+.ui-root .workshop-readback {
+  margin-top: 12px;
+  padding: 8px 10px;
+  background: #0d1422;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  font-size: 0.84rem;
+}
+
+.ui-root .workshop-readback__label {
+  display: block;
+  color: var(--ui-text-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.ui-root .workshop-readback__value {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+  .ui-root .workshop-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 760px) {

@@ -1,4 +1,4 @@
-import { render } from 'preact';
+import { render, type ComponentType, type JSX } from 'preact';
 import { afterEach } from 'vitest';
 import { I18n, type LocaleBundles } from '@core/i18n';
 import { EventBus, type ScreenId } from '@core/events';
@@ -234,6 +234,8 @@ export interface SetupOptions {
   readonly onRestartAdventure?: () => void;
   readonly onDeleteData?: () => void;
   readonly onRetryNetwork?: () => Promise<boolean> | boolean;
+  readonly renderWorkshop?: () => JSX.Element;
+  readonly nearbyContracts?: ComponentType;
 }
 
 export interface UiFixture {
@@ -304,6 +306,8 @@ export function setup(options: SetupOptions = {}): UiFixture {
       catalogs={catalogs}
       clipboard={clipboard}
       gamepadPolling={false}
+      {...(options.renderWorkshop !== undefined ? { renderWorkshop: options.renderWorkshop } : {})}
+      {...(options.nearbyContracts !== undefined ? { nearbyContracts: options.nearbyContracts } : {})}
     />,
     container,
   );
