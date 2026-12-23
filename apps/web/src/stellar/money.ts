@@ -5,30 +5,47 @@
  */
 import { config } from '@core/config';
 
-const SCALE = 10n ** BigInt(config.network.xlmStroopDecimals);
-const AMOUNT_PATTERN = new RegExp(`^\\d+(?:\\.\\d{1,${config.network.xlmStroopDecimals}})?$`);
+const XLM_DECIMALS = config.network.xlmStroopDecimals;
+
+/** Convert a decimal string for an asset with `decimals` places to integer units. */
+export function decimalToStroops(amount: string, decimals: number): bigint {
+  const trimmed = amount.trim();
+  const pattern = new RegExp(`^\\d+(?:\\.\\d{1,${decimals}})?$`);
+  if (decimals <= 0 || !pattern.test(trimmed)) {
+    throw new RangeError(`Invalid decimal amount: ${amount}`);
+  }
+  const scale = 10n ** BigInt(decimals);
+  const [whole = '0', fraction = ''] = trimmed.split('.');
+  const padded = fraction.padEnd(decimals, '0');
+  return BigInt(whole) * scale + BigInt(padded || '0');
+}
+
+/** Convert integer asset units to a decimal string with trailing zeros trimmed. */
+export function stroopsToDecimal(stroops: bigint, decimals: number): string {
+  if (decimals <= 0) return stroops.toString();
+  const scale = 10n ** BigInt(decimals);
+  const negative = stroops < 0n;
+  const absolute = negative ? -stroops : stroops;
+  const whole = absolute / scale;
+  const fraction = absolute % scale;
+  const sign = negative ? '-' : '';
+  if (fraction === 0n) return `${sign}${whole.toString()}`;
+  const padded = fraction.toString().padStart(decimals, '0');
+  return `${sign}${whole.toString()}.${padded.replace(/0+$/, '')}`;
+}
 
 /** Convert a decimal XLM string to integer stroops. Throws on malformed input. */
 export function xlmToStroops(amount: string): bigint {
-  const trimmed = amount.trim();
-  if (!AMOUNT_PATTERN.test(trimmed)) {
+  try {
+    return decimalToStroops(amount, XLM_DECIMALS);
+  } catch {
     throw new RangeError(`Invalid XLM amount: ${amount}`);
   }
-  const [whole = '0', fraction = ''] = trimmed.split('.');
-  const padded = fraction.padEnd(config.network.xlmStroopDecimals, '0');
-  return BigInt(whole) * SCALE + BigInt(padded || '0');
 }
 
 /** Convert integer stroops to a decimal XLM string with trailing zeros trimmed. */
 export function stroopsToXlm(stroops: bigint): string {
-  const negative = stroops < 0n;
-  const absolute = negative ? -stroops : stroops;
-  const whole = absolute / SCALE;
-  const fraction = absolute % SCALE;
-  const sign = negative ? '-' : '';
-  if (fraction === 0n) return `${sign}${whole.toString()}`;
-  const padded = fraction.toString().padStart(config.network.xlmStroopDecimals, '0');
-  return `${sign}${whole.toString()}.${padded.replace(/0+$/, '')}`;
+  return stroopsToDecimal(stroops, XLM_DECIMALS);
 }
 
 /** Normalize a user-entered positive XLM amount for building transactions. */

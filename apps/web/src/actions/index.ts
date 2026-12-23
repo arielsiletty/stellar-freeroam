@@ -4,6 +4,7 @@ export {
   ACTION_LEARNING_CARD,
   createFundRequest,
   createPaymentRequest,
+  createSwapRequest,
 } from './specs';
 export { errorKeyFromUnknown, shortenAddress, stroopsToXlmDecimal } from './format';
 export type {
@@ -14,6 +15,7 @@ export type {
   ActionRequestLike,
   ActionServicePort,
   ActionSorobanArg,
+  ActionSwapQuote,
   ActionTxHandle,
   ActionTxStatus,
   ActionUiPort,

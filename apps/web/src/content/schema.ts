@@ -26,7 +26,7 @@ export const CONTENT_SCREENS = [
 
 export type ContentScreenId = (typeof CONTENT_SCREENS)[number];
 
-export const CONTENT_TX_KINDS = ['fund', 'payment', 'deploy', 'invoke'] as const;
+export const CONTENT_TX_KINDS = ['fund', 'payment', 'deploy', 'invoke', 'swap'] as const;
 export type ContentTxKind = (typeof CONTENT_TX_KINDS)[number];
 
 export const CONTENT_TX_STATES = [
@@ -61,11 +61,13 @@ export const MAX_GLOSSARY_TERMS = 30;
 export const KNOWN_PLACEHOLDERS = [
   'action',
   'amount',
+  'amountOut',
   'chapter',
   'contract',
   'count',
   'fee',
   'function',
+  'minAmountOut',
   'name',
   'recipient',
   'seconds',

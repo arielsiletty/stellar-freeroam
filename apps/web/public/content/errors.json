@@ -55,6 +55,10 @@
           "number": "Kolom ini hanya menerima bilangan bulat desimal. Tulis angka bulat tanpa titik atau koma, lalu coba lagi.",
           "range": "Angka ini di luar rentang yang diizinkan kontrak. Sesuaikan nilainya ke rentang yang tertulis di label, lalu coba lagi.",
           "length": "Panjang teks di luar batas bita UTF-8 yang diizinkan kontrak. Pendekkan atau panjangkan teksnya sesuai batas di label, lalu coba lagi."
+        },
+        "swap": {
+          "amount": "Jumlah XLM untuk ditukar tidak valid atau di luar batas yang diizinkan panel. Periksa lagi jumlahnya lalu coba lagi.",
+          "failed": "Router Soroswap gagal mengutip atau memproses penukaran di testnet. Periksa saldo dan koneksi jaringanmu, lalu coba lagi setelah beberapa saat."
         }
       }
     },
@@ -113,6 +117,10 @@
           "number": "This field only accepts decimal whole numbers. Type an integer with no decimal point or comma, then try again.",
           "range": "This number is outside the range allowed by the contract. Adjust it to the range shown on the label, then try again.",
           "length": "The text length is outside the UTF-8 byte limit allowed by the contract. Shorten or lengthen the text to match the limit on the label, then try again."
+        },
+        "swap": {
+          "amount": "The XLM amount to swap is invalid or outside the limits allowed by the panel. Check the amount and try again.",
+          "failed": "The Soroswap router failed to quote or process the swap on testnet. Check your balance and network connection, then try again in a moment."
         }
       }
     }

@@ -20,6 +20,8 @@ export type StellarErrorCode =
   | 'tx-cancelled'
   | 'contract-not-found'
   | 'deploy-failed'
+  | 'swap-amount'
+  | 'swap-failed'
   | 'already-funded'
   | 'fund-failed'
   | 'wallet-invalid'
@@ -43,6 +45,8 @@ export const ERROR_KEY_BY_CODE: Readonly<Record<StellarErrorCode, string>> = {
   'tx-cancelled': 'errors.tx.cancelled',
   'contract-not-found': 'errors.contract.not-found',
   'deploy-failed': 'errors.deploy.failed',
+  'swap-amount': 'errors.swap.amount',
+  'swap-failed': 'errors.swap.failed',
   'already-funded': 'errors.fund.already-funded',
   'fund-failed': 'errors.fund.failed',
   'wallet-invalid': 'errors.wallet.invalid',

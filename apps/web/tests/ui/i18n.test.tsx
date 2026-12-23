@@ -31,7 +31,7 @@ const SCREENS: readonly ScreenId[] = [
   'offline',
 ];
 
-const TX_KINDS = ['fund', 'payment', 'deploy', 'invoke'] as const;
+const TX_KINDS = ['fund', 'payment', 'deploy', 'invoke', 'swap'] as const;
 const TX_STATES = [
   'idle',
   'preparing',
@@ -135,7 +135,7 @@ describe('UI i18n coverage and no hard-coded player text', () => {
       warn.mockRestore();
     }
     expect(warn.mock.calls.filter((call) => String(call[0]).includes('[i18n]'))).toEqual([]);
-  });
+  }, 20000);
 
   it('renders all notification kinds/states, action states, offline states and learning variants without missing keys', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);

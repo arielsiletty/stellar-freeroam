@@ -1,6 +1,6 @@
 import { config } from '@core/config';
 import type { EventBus } from '@core/events';
-import { createFundRequest, createPaymentRequest } from './specs';
+import { createFundRequest, createPaymentRequest, createSwapRequest } from './specs';
 import type { ActionRequestLike, ActionServicePort, ActionUiPort } from './types';
 
 export interface ActionOrchestratorOptions {
@@ -72,9 +72,22 @@ export class ActionOrchestrator {
         this.ui.openAction(request);
         return;
       }
+      case 'soroswap-gate': {
+        const token = (this.token += 1);
+        let request: ActionRequestLike;
+        try {
+          request = await createSwapRequest(this.service);
+        } catch {
+          request = this.failedSwapRequest();
+        }
+        if (this.disposed || token !== this.token) return;
+        if (this.ui.screen.value !== 'game' || this.ui.action.value !== null) return;
+        this.ui.openAction(request);
+        return;
+      }
       default: {
-        // Markers are handled by the mission engine; locked gates emit their
-        // own notice; contract buildings open the workshop on that contract.
+        // Markers are handled by the mission engine; contract buildings open
+        // the workshop on that contract.
         if (id.startsWith('contract-')) {
           const contractId = id.slice('contract-'.length);
           if (contractId.length > 0) {
@@ -92,6 +105,18 @@ export class ActionOrchestrator {
     this.disposed = true;
     this.token += 1;
     this.unsubscribe();
+  }
+
+  private failedSwapRequest(): ActionRequestLike {
+    return {
+      kind: 'swap',
+      titleKey: 'action.swap.title',
+      effectKey: 'action.swap.effect',
+      costKey: 'action.swap.cost',
+      changeKey: 'action.swap.change',
+      previewErrorKey: 'errors.swap.failed',
+      run: () => this.service.swap(config.soroswap.defaultAmountXlm),
+    };
   }
 
   private failedPaymentRequest(): ActionRequestLike {

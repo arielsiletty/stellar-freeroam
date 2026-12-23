@@ -37,6 +37,16 @@ function makeService(overrides: Partial<ActionServicePort> = {}): ActionServiceP
       feeStroops: config.network.baseFeeStroops,
       ok: true,
     })),
+    quoteSwap: vi.fn(async () => ({
+      ok: true,
+      amountIn: config.soroswap.defaultAmountXlm,
+      amountOut: '0.1125',
+      minAmountOut: '0.111937',
+      amountInStroops: '10000000',
+      amountOutStroops: '1125000',
+      feeStroops: config.network.baseFeeStroops,
+    })),
+    swap: vi.fn(async () => fakeHandle('swap')),
     getLedger: async () => ({ sequence: 1, closedAt: '2026-01-01T00:00:00Z' }),
     networkStatus: async () => ({ reachable: true, latencyMs: 10 }),
     checkTransaction: async () => undefined,
@@ -158,6 +168,74 @@ describe('action orchestrator', () => {
     orchestrator.dispose();
   });
 
+  it('opens the swap panel at Soroswap after quoting the router', async () => {
+    const service = makeService();
+    const { bus, ui, orchestrator } = setupOrchestrator({ service });
+    interact(bus, 'soroswap-gate');
+    await settle();
+    expect(ui.openAction).toHaveBeenCalledTimes(1);
+    const request = ui.openAction.mock.calls[0]?.[0];
+    expect(request?.kind).toBe('swap');
+    expect(request?.values).toMatchObject({ amount: config.soroswap.defaultAmountXlm });
+    expect(request?.previewErrorKey).toBeUndefined();
+    expect(service.quoteSwap).toHaveBeenCalledWith(config.soroswap.defaultAmountXlm);
+    await expect(request?.run()).resolves.toMatchObject({ kind: 'swap' });
+    orchestrator.dispose();
+  });
+
+  it('still opens the swap panel with a cause when quoting throws', async () => {
+    const service = makeService({
+      quoteSwap: vi.fn(async () => {
+        throw new Error('quote exploded');
+      }),
+    });
+    const { bus, ui, orchestrator } = setupOrchestrator({ service });
+    interact(bus, 'soroswap-gate');
+    await settle();
+    expect(ui.openAction).toHaveBeenCalledTimes(1);
+    const request = ui.openAction.mock.calls[0]?.[0];
+    expect(request?.kind).toBe('swap');
+    expect(request?.previewErrorKey).toBe('errors.swap.failed');
+    orchestrator.dispose();
+  });
+
+  it('drops a stale swap panel when another interaction arrives first', async () => {
+    const resolvers: Array<(quote: Awaited<ReturnType<ActionServicePort['quoteSwap']>>) => void> = [];
+    const quoteSwap = vi.fn(
+      () =>
+        new Promise<Awaited<ReturnType<ActionServicePort['quoteSwap']>>>((resolve) => {
+          resolvers.push(resolve);
+        }),
+    );
+    const service = makeService({ quoteSwap });
+    const { ui, orchestrator } = setupOrchestrator({ service });
+    const quote = {
+      ok: true,
+      amountIn: config.soroswap.defaultAmountXlm,
+      amountOut: '0.1125',
+      minAmountOut: '0.111937',
+      amountInStroops: '10000000',
+      amountOutStroops: '1125000',
+      feeStroops: config.network.baseFeeStroops,
+    };
+
+    const first = orchestrator.handleInteract('soroswap-gate');
+    const second = orchestrator.handleInteract('friendbot-fountain');
+    await Promise.resolve();
+    expect(resolvers).toHaveLength(1);
+    resolvers[0]?.(quote);
+    await first;
+    // The Friendbot interaction won the race and opened its own panel.
+    await second;
+    expect(ui.openAction).toHaveBeenCalledTimes(1);
+    expect(ui.openAction.mock.calls[0]?.[0]?.kind).toBe('fund');
+    // A fresh swap request after a panel opens is ignored while busy.
+    ui.action.value = { kind: 'fund' };
+    await orchestrator.handleInteract('soroswap-gate');
+    expect(quoteSwap).toHaveBeenCalledTimes(1);
+    orchestrator.dispose();
+  });
+
   it('ignores interactions outside gameplay or while a panel is already open', async () => {
     const onTitle = setupOrchestrator({ screen: 'title' });
     interact(onTitle.bus, 'friendbot-fountain');
@@ -175,10 +253,9 @@ describe('action orchestrator', () => {
     busy.orchestrator.dispose();
   });
 
-  it('ignores unknown interactables, markers and locked gates', async () => {
+  it('ignores unknown interactables and markers', async () => {
     const { bus, ui, orchestrator } = setupOrchestrator();
     interact(bus, 'marker-1');
-    interact(bus, 'soroswap-gate');
     interact(bus, 'nothing-here');
     await settle();
     expect(ui.openAction).not.toHaveBeenCalled();

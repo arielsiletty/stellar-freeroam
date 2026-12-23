@@ -132,7 +132,8 @@ describe('interactable definitions and registry (T07.9)', () => {
     expect(byId.get(INTERACTABLE_IDS.friendbotFountain)?.requiresHold).toBe(true);
     expect(byId.get(INTERACTABLE_IDS.postOffice)?.requiresHold).toBe(true);
     expect(byId.get(INTERACTABLE_IDS.walletSign)?.requiresHold).toBe(false);
-    expect(byId.get(INTERACTABLE_IDS.soroswapGate)?.verbKey).toBe('verb.locked');
+    expect(byId.get(INTERACTABLE_IDS.soroswapGate)?.verbKey).toBe('verb.swap');
+    expect(byId.get(INTERACTABLE_IDS.soroswapGate)?.requiresHold).toBe(true);
     expect(items.length).toBe(11);
   });
 

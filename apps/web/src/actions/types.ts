@@ -28,6 +28,18 @@ export interface ActionPreview {
   readonly errorKey?: string;
 }
 
+/** Structural swap quote used by the action layer (mirrors `SwapQuote`). */
+export interface ActionSwapQuote {
+  readonly ok: boolean;
+  readonly amountIn: string;
+  readonly amountOut: string;
+  readonly minAmountOut: string;
+  readonly amountInStroops: string;
+  readonly amountOutStroops: string;
+  readonly feeStroops: string | null;
+  readonly errorKey?: string;
+}
+
 export interface ActionAccount {
   readonly address: string;
   readonly funded: boolean;
@@ -65,6 +77,8 @@ export interface ActionServicePort {
     target: string,
     args: readonly ActionSorobanArg[],
   ): Promise<ActionPreview>;
+  quoteSwap(amountXlm: string): Promise<ActionSwapQuote>;
+  swap(amountXlm: string): Promise<ActionTxHandle>;
   getLedger(): Promise<ActionLedger>;
   watchLedger?(listener: (ledger: ActionLedger) => void): () => void;
   networkStatus(): Promise<ActionNetworkStatus>;

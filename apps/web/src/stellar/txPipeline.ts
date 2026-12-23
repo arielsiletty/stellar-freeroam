@@ -14,7 +14,35 @@ import type { TxHandle } from './StellarService';
 
 type SdkOperation = ReturnType<StellarSdk['Operation']['payment']>;
 type SdkSorobanData = import('@stellar/stellar-sdk').xdr.SorobanTransactionData;
+type AuthEntry = import('@stellar/stellar-sdk').xdr.SorobanAuthorizationEntry;
 type ErrorStage = 'account' | 'payment' | 'simulation' | 'submit' | 'contract' | 'generic';
+
+/** Extract simulation authorization entries from either parsed or fake responses. */
+function simulationAuthEntries(simulation: unknown): AuthEntry[] {
+  if (typeof simulation !== 'object' || simulation === null) return [];
+  const result = (simulation as Record<string, unknown>)['result'];
+  if (typeof result !== 'object' || result === null) return [];
+  const auth = (result as Record<string, unknown>)['auth'];
+  return Array.isArray(auth) ? (auth as AuthEntry[]) : [];
+}
+
+/** True when an auth entry requires an address-credential signature for `address`. */
+function isEntryForAddress(sdk: StellarSdk, entry: AuthEntry, address: string): boolean {
+  const credentials = entry.credentials;
+  if (credentials.type === 'sorobanCredentialsSourceAccount') return false;
+  try {
+    let scAddress: import('@stellar/stellar-sdk').xdr.ScAddress | undefined;
+    if (credentials.type === 'sorobanCredentialsAddressWithDelegates') {
+      scAddress = credentials.value.addressCredentials.address;
+    } else if (credentials.type === 'sorobanCredentialsAddress' || credentials.type === 'sorobanCredentialsAddressV2') {
+      scAddress = credentials.value.address;
+    }
+    if (!scAddress) return false;
+    return sdk.Address.fromScAddress(scAddress).toString() === address;
+  } catch {
+    return false;
+  }
+}
 
 export interface TxPipelineTiming {
   readonly txPollMs: number;
@@ -359,7 +387,53 @@ export async function executeTransaction(
         if (!ctx.sdk.rpc.Api.isSimulationSuccess(simulation)) {
           throw new StellarError('simulation-failed', 'Simulation did not succeed', { retryable: false });
         }
-        transaction = ctx.sdk.rpc.assembleTransaction(transaction, simulation).build();
+        const authEntries = simulationAuthEntries(simulation);
+        const assembled = ctx.sdk.rpc.assembleTransaction(transaction, simulation);
+        const signable = authEntries.some((entry) => isEntryForAddress(ctx.sdk, entry, request.source));
+        if (signable) {
+          const signer = ctx.signer.signAuthEntry;
+          if (!signer) {
+            throw new StellarError('simulation-failed', 'Signer cannot sign authorization entries', {
+              retryable: false,
+            });
+          }
+          const latest = await requestWithRetry(
+            ctx,
+            () => ctx.rpc.getLatestLedger(),
+            handle.signal,
+          );
+          assertNotCancelled(handle);
+          const validUntil = latest.sequence + config.network.authEntryValidLedgers;
+          const signedAuth: AuthEntry[] = [];
+          for (const entry of authEntries) {
+            if (!isEntryForAddress(ctx.sdk, entry, request.source)) {
+              signedAuth.push(entry);
+              continue;
+            }
+            const signed = await ctx.sdk.authorizeEntry(
+              entry,
+              async (_preimage: unknown, payload: Uint8Array) => signer.call(ctx.signer, payload),
+              validUntil,
+              ctx.networkPassphrase,
+              request.source,
+            );
+            signedAuth.push(signed);
+          }
+          const operation = transaction.operations[0];
+          if (transaction.operations.length === 1 && operation?.type === 'invokeHostFunction') {
+            // assembleTransaction preserves explicit auth, so rebuilding with
+            // signed entries replaces the unsigned simulation auth (ADR-0018).
+            assembled.clearOperations();
+            assembled.addOperation(
+              ctx.sdk.Operation.invokeHostFunction({
+                ...(operation.source !== undefined ? { source: operation.source } : {}),
+                func: operation.func,
+                auth: signedAuth,
+              }),
+            );
+          }
+        }
+        transaction = assembled.build();
       }
 
       handle.transition('signing');

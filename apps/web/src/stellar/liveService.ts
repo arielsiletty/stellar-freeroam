@@ -21,7 +21,12 @@ import {
   isNotFoundError,
 } from './errors';
 import { LedgerWatcher } from './ledgerWatcher';
-import { normalizePositiveAmount, xlmToStroops } from './money';
+import {
+  decimalToStroops,
+  normalizePositiveAmount,
+  stroopsToDecimal,
+  xlmToStroops,
+} from './money';
 import { loadStellarSdk } from './sdk';
 import { LocalSigner } from './signer';
 import {
@@ -35,6 +40,7 @@ import {
   type SorobanValue,
   type StellarEndpoints,
   type StellarService,
+  type SwapQuote,
   type TxHandle,
   type TxStatusResult,
 } from './StellarService';
@@ -194,6 +200,42 @@ function scValToResult(sdk: StellarSdk, val: ScVal): SorobanValue | undefined {
 
 function serializeArgs(args: readonly SorobanValue[]): string {
   return args.map((arg) => `${arg.type}:${arg.value}`).join('|');
+}
+
+function failedSwapQuote(errorKey: string): SwapQuote {
+  return {
+    ok: false,
+    amountIn: '0',
+    amountOut: '0',
+    minAmountOut: '0',
+    amountInStroops: '0',
+    amountOutStroops: '0',
+    feeStroops: null,
+    errorKey,
+  };
+}
+
+/** Encode the Soroswap swap path: native XLM SAC → testnet USDC SAC. */
+function swapPathScVal(sdk: StellarSdk): ScVal {
+  const s = config.soroswap;
+  return sdk.xdr.ScVal.scvVec([
+    sdk.Address.fromString(s.xlmSacContractId).toScVal(),
+    sdk.Address.fromString(s.usdcSacContractId).toScVal(),
+  ]);
+}
+
+/** Decode the router's `Vec<i128>` amounts result into bigint values. */
+function parseRouterAmounts(sdk: StellarSdk, retval: ScVal): bigint[] | null {
+  if (retval.type !== 'scvVec' || !Array.isArray(retval.value)) return null;
+  const out: bigint[] = [];
+  for (const item of retval.value) {
+    try {
+      out.push(sdk.scValToBigInt(item));
+    } catch {
+      return null;
+    }
+  }
+  return out;
 }
 
 function parseDeployedContracts(raw: string | null): DeployedContract[] {
@@ -443,6 +485,44 @@ export class LiveStellarService implements StellarService {
     return handle;
   }
 
+  // ---- Soroswap --------------------------------------------------------
+
+  async quoteSwap(amountXlm: string): Promise<SwapQuote> {
+    try {
+      const amount = this.validateSwapAmount(amountXlm);
+      if (!this.wallet.hasWallet()) {
+        return failedSwapQuote(ERROR_KEY_BY_CODE.unfunded);
+      }
+      const source = this.wallet.getAddress();
+      const account = await this.fetchSourceAccount(source);
+      const amountInStroops = xlmToStroops(amount);
+      const quoted = await this.simulateSwapQuote(account, amountInStroops);
+      if (!quoted.ok) return failedSwapQuote(quoted.errorKey);
+      const s = config.soroswap;
+      const minOutStroops =
+        (quoted.amountOutStroops * BigInt(10_000 - s.slippageBps)) / 10_000n;
+      return {
+        ok: true,
+        amountIn: amount,
+        amountOut: stroopsToDecimal(quoted.amountOutStroops, s.usdcDecimals),
+        minAmountOut: stroopsToDecimal(minOutStroops, s.usdcDecimals),
+        amountInStroops: amountInStroops.toString(),
+        amountOutStroops: quoted.amountOutStroops.toString(),
+        feeStroops: quoted.feeStroops,
+      };
+    } catch (error) {
+      const classified =
+        error instanceof StellarError ? error : classifyError(error);
+      return failedSwapQuote(classified.errorKey);
+    }
+  }
+
+  async swap(amountXlm: string): Promise<TxHandle> {
+    const handle = new TxHandleImpl('swap', this.bus, 'simulation');
+    void this.enqueueTransaction(() => this.runSwap(handle, amountXlm));
+    return handle;
+  }
+
   // ---- ledger -----------------------------------------------------------
 
   async getLedger(): Promise<LedgerSnapshot> {
@@ -683,6 +763,51 @@ export class LiveStellarService implements StellarService {
     }
   }
 
+  private async runSwap(handle: TxHandleImpl, amountXlm: string): Promise<void> {
+    try {
+      const source = this.wallet.getAddress();
+      const amount = this.validateSwapAmount(amountXlm);
+      if (handle.cancelled) {
+        throw new StellarError('tx-cancelled', 'Transaction cancelled', { retryable: false });
+      }
+      const quote = await this.quoteSwap(amount);
+      if (handle.cancelled) {
+        throw new StellarError('tx-cancelled', 'Transaction cancelled', { retryable: false });
+      }
+      if (!quote.ok) {
+        throw new StellarError(
+          quote.errorKey === ERROR_KEY_BY_CODE['swap-amount'] ? 'swap-amount' : 'swap-failed',
+          'Swap quote failed',
+          { retryable: false },
+        );
+      }
+      const s = config.soroswap;
+      const amountInStroops = xlmToStroops(quote.amountIn);
+      const minOutStroops = decimalToStroops(quote.minAmountOut, s.usdcDecimals);
+      const deadline = BigInt(Math.floor(this.now() / 1000) + s.deadlineSeconds);
+      const operation = this.sdk.Operation.invokeContractFunction({
+        contract: s.routerContractId,
+        function: s.swapFunction,
+        args: [
+          this.sdk.nativeToScVal(amountInStroops, { type: 'i128' }),
+          this.sdk.nativeToScVal(minOutStroops, { type: 'i128' }),
+          swapPathScVal(this.sdk),
+          this.sdk.Address.fromString(source).toScVal(),
+          this.sdk.nativeToScVal(deadline, { type: 'u64' }),
+        ],
+      });
+      const state = await executeTransaction(
+        this.context,
+        handle,
+        { source, operations: [operation], simulate: true, stage: 'simulation' },
+        true,
+      );
+      if (state === 'success') this.clearReadCache();
+    } catch (error) {
+      handle.fail(error);
+    }
+  }
+
   private async runInvoke(
     handle: TxHandleImpl,
     contractId: string,
@@ -827,6 +952,74 @@ export class LiveStellarService implements StellarService {
   }
 
   // ---- internals: simulation and helpers --------------------------------
+
+  private validateSwapAmount(amountXlm: string): string {
+    let amount: string;
+    try {
+      amount = normalizePositiveAmount(amountXlm);
+    } catch (error) {
+      throw new StellarError('swap-amount', 'Invalid swap amount', {
+        cause: error,
+        retryable: false,
+      });
+    }
+    const s = config.soroswap;
+    const inStroops = xlmToStroops(amount);
+    if (inStroops < xlmToStroops(s.minAmountXlm) || inStroops > xlmToStroops(s.maxAmountXlm)) {
+      throw new StellarError('swap-amount', 'Swap amount outside allowed range', {
+        retryable: false,
+      });
+    }
+    return amount;
+  }
+
+  private async simulateSwapQuote(
+    account: Awaited<ReturnType<StellarRpc['getAccount']>>,
+    amountInStroops: bigint,
+  ): Promise<{ readonly ok: true; readonly amountOutStroops: bigint; readonly feeStroops: string } | { readonly ok: false; readonly errorKey: string }> {
+    const s = config.soroswap;
+    const operation = this.sdk.Operation.invokeContractFunction({
+      contract: s.routerContractId,
+      function: s.quoteFunction,
+      args: [
+        this.sdk.nativeToScVal(amountInStroops, { type: 'i128' }),
+        swapPathScVal(this.sdk),
+      ],
+    });
+    const builder = new this.sdk.TransactionBuilder(account, {
+      fee: this.timing.baseFeeStroops,
+      networkPassphrase: this.networkPassphrase,
+    });
+    builder.setTimeout(this.timing.txTimeBoundsSeconds);
+    builder.addOperation(operation);
+    const simulation = await requestWithRetry(this.context, () =>
+      this.rpc.simulateTransaction(builder.build()),
+    );
+    if (this.sdk.rpc.Api.isSimulationError(simulation)) {
+      return {
+        ok: false,
+        errorKey: FXAA_NOT_FOUND.test(simulation.error)
+          ? ERROR_KEY_BY_CODE['contract-not-found']
+          : ERROR_KEY_BY_CODE['swap-failed'],
+      };
+    }
+    if (!this.sdk.rpc.Api.isSimulationSuccess(simulation)) {
+      return { ok: false, errorKey: ERROR_KEY_BY_CODE['swap-failed'] };
+    }
+    const retval = simulation.result?.retval;
+    const amounts = retval ? parseRouterAmounts(this.sdk, retval) : null;
+    const amountOutStroops = amounts && amounts.length >= 2 ? amounts[amounts.length - 1] : undefined;
+    if (amountOutStroops === undefined || amountOutStroops <= 0n) {
+      return { ok: false, errorKey: ERROR_KEY_BY_CODE['swap-failed'] };
+    }
+    let feeStroops = this.timing.baseFeeStroops;
+    try {
+      feeStroops = (BigInt(simulation.minResourceFee || '0') + BigInt(feeStroops)).toString();
+    } catch {
+      // Keep the classic base fee estimate when the node returns malformed data.
+    }
+    return { ok: true, amountOutStroops, feeStroops };
+  }
 
   private enqueueTransaction<T>(task: () => Promise<T>): Promise<T> {
     const next = this.txQueue.then(task, task);

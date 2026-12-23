@@ -157,6 +157,8 @@ export class FakeRpc implements StellarRpc {
   simulationErrors: Array<string | null> = [];
   /** Retval returned by the next successful simulation. */
   simulationRetval: sdk.xdr.ScVal | null = null;
+  /** Authorization entries returned by the next successful simulation. */
+  simulationAuth: sdk.xdr.SorobanAuthorizationEntry[] = [];
   /** When true, successful simulation advertises a restore preamble. */
   simulationNeedsRestore = false;
   /** Optional hook run before returning getLatestLedger. */
@@ -220,7 +222,7 @@ export class FakeRpc implements StellarRpc {
       events: [],
       transactionData: new sdk.SorobanDataBuilder(),
       minResourceFee: '500',
-      result: { auth: [], retval },
+      result: { auth: [...this.simulationAuth], retval },
     };
     if (this.simulationNeedsRestore) {
       return {

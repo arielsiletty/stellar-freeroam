@@ -52,6 +52,107 @@ function txEvents(bus: EventBus): EventOf<'tx'>[] {
   return events;
 }
 
+function routerAmounts(amounts: readonly bigint[]): sdk.xdr.ScVal {
+  return sdk.xdr.ScVal.scvVec(
+    amounts.map((amount) => sdk.nativeToScVal(amount, { type: 'i128' })),
+  );
+}
+
+function addressAuthEntry(address: string): sdk.xdr.SorobanAuthorizationEntry {
+  return new sdk.xdr.SorobanAuthorizationEntry({
+    credentials: sdk.xdr.SorobanCredentials.sorobanCredentialsAddress(
+      new sdk.xdr.SorobanAddressCredentials({
+        address: sdk.Address.fromString(address).toScAddress(),
+        nonce: 1n,
+        signatureExpirationLedger: 0,
+        signature: sdk.xdr.ScVal.scvVoid(),
+      }),
+    ),
+    rootInvocation: new sdk.xdr.SorobanAuthorizedInvocation({
+      function: sdk.xdr.SorobanAuthorizedFunction.sorobanAuthorizedFunctionTypeContractFn(
+        new sdk.xdr.InvokeContractArgs({
+          contractAddress: sdk.Address.fromString(
+            config.soroswap.routerContractId,
+          ).toScAddress(),
+          functionName: config.soroswap.swapFunction,
+          args: [],
+        }),
+      ),
+      subInvocations: [],
+    }),
+  });
+}
+
+function sourceAccountAuthEntry(): sdk.xdr.SorobanAuthorizationEntry {
+  return new sdk.xdr.SorobanAuthorizationEntry({
+    credentials: sdk.xdr.SorobanCredentials.sorobanCredentialsSourceAccount(),
+    rootInvocation: new sdk.xdr.SorobanAuthorizedInvocation({
+      function: sdk.xdr.SorobanAuthorizedFunction.sorobanAuthorizedFunctionTypeContractFn(
+        new sdk.xdr.InvokeContractArgs({
+          contractAddress: sdk.Address.fromString(
+            config.soroswap.routerContractId,
+          ).toScAddress(),
+          functionName: config.soroswap.swapFunction,
+          args: [],
+        }),
+      ),
+      subInvocations: [],
+    }),
+  });
+}
+
+interface DecodedAuthCredentials {
+  readonly type: string;
+  readonly value?:
+    | {
+        readonly signature?: { readonly type: string } | null;
+        readonly signatureExpirationLedger?: number;
+      }
+    | null;
+}
+
+interface DecodedAuthEntry {
+  readonly credentials: DecodedAuthCredentials;
+}
+
+interface DecodedEnv {
+  readonly v1: {
+    readonly tx: {
+      readonly operations: readonly {
+        readonly body: {
+          readonly invokeHostFunctionOp?: {
+            readonly hostFunction: {
+              readonly invokeContract?: {
+                readonly functionName: { toString(): string };
+                readonly args: readonly sdk.xdr.ScVal[];
+              } | null;
+            };
+            readonly auth: readonly DecodedAuthEntry[];
+          };
+        };
+      }[];
+    };
+  };
+}
+
+function sentInvokeOperation(xdr: string): {
+  readonly functionName: string;
+  readonly args: readonly sdk.xdr.ScVal[];
+  readonly auth: readonly DecodedAuthEntry[];
+} {
+  const env = sdk.xdr.TransactionEnvelope.fromXDR(xdr, 'base64') as unknown as DecodedEnv;
+  const operation = env.v1.tx.operations[0];
+  const invoke = operation?.body.invokeHostFunctionOp;
+  if (!invoke) throw new Error('expected invokeHostFunction operation');
+  const contractFn = invoke.hostFunction.invokeContract;
+  if (!contractFn) throw new Error('expected invokeContract host function');
+  return {
+    functionName: contractFn.functionName.toString(),
+    args: contractFn.args,
+    auth: invoke.auth,
+  };
+}
+
 function deferred<T>(): { promise: Promise<T>; resolve: (value: T) => void } {
   let resolve!: (value: T) => void;
   const promise = new Promise<T>((res) => {
@@ -983,6 +1084,129 @@ describe('LiveStellarService', () => {
         ok: false,
         errorKey: 'errors.account.unfunded',
       });
+    });
+  });
+
+  describe('soroswap', () => {
+    it('quotes XLM to USDC by simulating the router without submitting', async () => {
+      const h = await createHarness();
+      h.service.createWallet();
+      h.rpc.simulationRetval = routerAmounts([10_000_000n, 1_125_242n]);
+      const quote = await h.service.quoteSwap('1');
+      expect(quote).toEqual({
+        ok: true,
+        amountIn: '1',
+        amountOut: '0.1125242',
+        minAmountOut: '0.1119615',
+        amountInStroops: '10000000',
+        amountOutStroops: '1125242',
+        feeStroops: (BigInt(config.network.baseFeeStroops) + 500n).toString(),
+      });
+      expect(h.rpc.calls.simulateTransaction).toBe(1);
+      expect(h.rpc.calls.sendTransaction).toBe(0);
+      const quoted = sentInvokeOperation(h.rpc.simulatedXdr[0] ?? '');
+      expect(quoted.functionName).toBe(config.soroswap.quoteFunction);
+      expect(quoted.args).toHaveLength(2);
+    });
+
+    it('rejects invalid swap amounts and unfunded quotes without RPC', async () => {
+      const h = await createHarness();
+      const unfunded = await h.service.quoteSwap('1');
+      expect(unfunded.ok).toBe(false);
+      expect(unfunded.errorKey).toBe('errors.account.unfunded');
+      expect(h.rpc.calls.simulateTransaction).toBe(0);
+
+      h.service.createWallet();
+      for (const amount of ['0', '-1', 'abc', '0.05', '101']) {
+        const quote = await h.service.quoteSwap(amount);
+        expect(quote.ok, amount).toBe(false);
+        expect(quote.errorKey, amount).toBe('errors.swap.amount');
+      }
+      expect(h.rpc.calls.simulateTransaction).toBe(0);
+    });
+
+    it('maps failed and malformed quote simulations to swap errors', async () => {
+      const h = await createHarness();
+      h.service.createWallet();
+      h.rpc.simulationErrors = ['HostError: trapped'];
+      const failed = await h.service.quoteSwap('1');
+      expect(failed.ok).toBe(false);
+      expect(failed.errorKey).toBe('errors.swap.failed');
+
+      h.rpc.simulationRetval = sdk.xdr.ScVal.scvVoid();
+      const malformed = await h.service.quoteSwap('1');
+      expect(malformed.ok).toBe(false);
+      expect(malformed.errorKey).toBe('errors.swap.failed');
+    });
+
+    it('submits a router swap with the quoted minimum and signed auth entries', async () => {
+      const h = await createHarness();
+      const address = h.service.createWallet();
+      h.rpc.simulationRetval = routerAmounts([10_000_000n, 1_125_242n]);
+      const sourceEntry = sourceAccountAuthEntry();
+      h.rpc.simulationAuth = [addressAuthEntry(address), sourceEntry];
+      const expectedDeadline = Math.floor(h.clock.now() / 1000) + config.soroswap.deadlineSeconds;
+      const handle = await h.service.swap('1');
+      expect(handle.kind).toBe('swap');
+      expect(await handle.result).toBe('success');
+      expect(handle.hash).toMatch(/^[0-9a-f]{64}$/);
+      expect(h.rpc.calls.simulateTransaction).toBe(2);
+      expect(h.rpc.calls.sendTransaction).toBe(1);
+
+      const sent = sentInvokeOperation(h.rpc.sentXdr[0] ?? '');
+      expect(sent.functionName).toBe(config.soroswap.swapFunction);
+      expect(sent.args).toHaveLength(5);
+      expect(sent.args[0] ? sdk.scValToBigInt(sent.args[0]).toString() : null).toBe('10000000');
+      expect(sent.args[1] ? sdk.scValToBigInt(sent.args[1]).toString() : null).toBe('1119615');
+      const pathArg = sent.args[2] as unknown as { readonly type: string; readonly value?: unknown };
+      expect(pathArg.type).toBe('scvVec');
+      expect(Array.isArray(pathArg.value) ? pathArg.value.length : 0).toBe(2);
+      expect(sent.args[4] ? sdk.scValToBigInt(sent.args[4]).toString() : null).toBe(
+        String(expectedDeadline),
+      );
+      expect(sent.auth).toHaveLength(2);
+      expect(sent.auth[0]?.credentials.type).toBe('sorobanCredentialsAddress');
+      expect(sent.auth[0]?.credentials.value?.signature?.type).toBe('scvVec');
+      expect(sent.auth[0]?.credentials.value?.signatureExpirationLedger).toBe(
+        h.rpc.latestLedger + config.network.authEntryValidLedgers,
+      );
+      expect(sent.auth[1]?.credentials.type).toBe('sorobanCredentialsSourceAccount');
+      expect(sent.auth[1]?.credentials.value).toBeNull();
+    });
+
+    it('leaves source-account-only auth untouched and never resends on timeout', async () => {
+      const h = await createHarness();
+      h.service.createWallet();
+      h.rpc.simulationRetval = routerAmounts([10_000_000n, 1_125_242n]);
+      h.rpc.simulationAuth = [sourceAccountAuthEntry()];
+      const ok = await h.service.swap('1');
+      expect(await ok.result).toBe('success');
+      const sent = sentInvokeOperation(h.rpc.sentXdr[0] ?? '');
+      expect(sent.auth).toHaveLength(1);
+      expect(sent.auth[0]?.credentials.type).toBe('sorobanCredentialsSourceAccount');
+    });
+
+    it('times out the swap to unknown without resending signed bytes', async () => {
+      const h = await createHarness();
+      h.service.createWallet();
+      h.rpc.simulationRetval = routerAmounts([10_000_000n, 1_125_242n]);
+      h.rpc.txStatuses = Array.from({ length: 80 }, () => 'NOT_FOUND' as const);
+      const events = txEvents(h.bus);
+      const handle = await h.service.swap('1');
+      expect(await handle.result).toBe('unknown');
+      expect(handle.hash).toMatch(/^[0-9a-f]{64}$/);
+      expect(events.at(-1)?.detail?.errorKey).toBe('errors.network.timeout');
+      expect(h.rpc.calls.sendTransaction).toBe(1);
+    });
+
+    it('fails swap with the amount error when validation rejects input', async () => {
+      const h = await createHarness();
+      h.service.createWallet();
+      const events = txEvents(h.bus);
+      const handle = await h.service.swap('1000');
+      expect(await handle.result).toBe('failed');
+      expect(events.at(-1)?.detail?.errorKey).toBe('errors.swap.amount');
+      expect(h.rpc.calls.sendTransaction).toBe(0);
     });
   });
 

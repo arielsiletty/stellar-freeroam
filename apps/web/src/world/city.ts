@@ -168,7 +168,7 @@ function roadSeamOffsets(): number[] {
 
 /**
  * District zones from `config.districts.anchors`: the six playable districts
- * plus the locked Soroswap gate. Each anchor carries its own accent colour.
+ * plus the Soroswap market gate. Each anchor carries its own accent colour.
  */
 export function createDistrictZones(): readonly DistrictZone[] {
   return config.districts.anchors.map((anchor) => ({

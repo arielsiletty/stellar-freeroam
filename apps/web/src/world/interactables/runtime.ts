@@ -18,7 +18,7 @@ export interface DistrictInteractionRuntimeOptions {
   readonly createPrompt?: (item: Interactable) => WorldInteractionPrompt;
 }
 
-/** Locked gate explanation notice key (content catalog). */
+/** Locked-interactable explanation notice key (content catalog). */
 export const LOCKED_GATE_NOTICE_KEY = 'map.lockedHint';
 
 /**
@@ -106,7 +106,7 @@ export class DistrictInteractionRuntime {
 
   /**
    * Trigger the currently focused interactable. Offline blockchain actions are
-   * blocked with a clear notice; locked gates explain they are not open yet.
+   * blocked with a clear notice; locked gates explain they are unavailable.
    */
   trigger(): Interactable | null {
     const item = this.detector.current;

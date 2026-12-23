@@ -17,6 +17,7 @@ const PLAYABLE_DISTRICTS = [
   'post',
   'workshop',
   'observatory',
+  'soroswap',
 ] as const;
 
 describe('palette', () => {
@@ -39,8 +40,7 @@ describe('palette', () => {
     expect(DISTRICT_ACCENT_COUNT).toBe(PLAYABLE_DISTRICTS.length);
     const hexes = PLAYABLE_DISTRICTS.map((key) => districtAccents[key].getHexString());
     expect(new Set(hexes).size).toBe(PLAYABLE_DISTRICTS.length);
-    // The locked Soroswap gate has its own accent too.
-    expect(hexes).not.toContain(districtAccents.soroswap.getHexString());
+    expect(new Set(hexes).size).toBe(PLAYABLE_DISTRICTS.length);
   });
 
   it('keeps building/roof/prop colour pools inside the palette', () => {

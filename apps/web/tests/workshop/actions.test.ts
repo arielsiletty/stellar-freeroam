@@ -38,6 +38,16 @@ function makeService(): ActionServicePort {
       feeStroops: config.network.baseFeeStroops,
       ok: true,
     })),
+    quoteSwap: vi.fn(async () => ({
+      ok: true,
+      amountIn: config.soroswap.defaultAmountXlm,
+      amountOut: '0.1125',
+      minAmountOut: '0.111937',
+      amountInStroops: '10000000',
+      amountOutStroops: '1125000',
+      feeStroops: config.network.baseFeeStroops,
+    })),
+    swap: vi.fn(async () => fakeHandle('swap')),
     getLedger: async () => ({ sequence: 1, closedAt: '2026-01-01T00:00:00Z' }),
     networkStatus: async () => ({ reachable: true, latencyMs: 10 }),
   };

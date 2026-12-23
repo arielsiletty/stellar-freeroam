@@ -106,8 +106,8 @@ export function createDistrictInteractables(layout: CityLayout): readonly Intera
       INTERACTABLE_IDS.soroswapGate,
       layout.soroswap.interact.x,
       layout.soroswap.interact.z,
-      'verb.locked',
-      false,
+      'verb.swap',
+      true,
     ),
   ];
 

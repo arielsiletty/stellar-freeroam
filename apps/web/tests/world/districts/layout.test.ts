@@ -23,7 +23,7 @@ const ID = id as Readonly<Record<string, string>>;
 const CITY_HALF = config.world.citySize / 2;
 
 describe('district registry (T07.1, T07.13)', () => {
-  it('registers six playable districts plus the locked Soroswap gate', () => {
+  it('registers seven playable districts including the Soroswap market', () => {
     expect(DISTRICT_REGISTRY.length).toBe(7);
     expect(districtCount()).toBe(7);
     expect(DISTRICT_KEYS).toEqual([
@@ -38,7 +38,8 @@ describe('district registry (T07.1, T07.13)', () => {
     const playable = DISTRICT_REGISTRY.filter((district) => !district.locked);
     const locked = DISTRICT_REGISTRY.filter((district) => district.locked);
     expect(playable.length).toBe(config.world.districtCount);
-    expect(locked.map((district) => district.key)).toEqual(['soroswap']);
+    expect(locked.length).toBe(0);
+    expect(playable.some((district) => district.key === 'soroswap')).toBe(true);
   });
 
   it('gives every district unique accent, icon and glyph (non-colour-only)', () => {
@@ -175,8 +176,9 @@ describe('map data derived from layout (T07.14)', () => {
       expect(marker.accent).toMatch(/^#[0-9a-f]{6}$/);
     }
     const locked = data.districts.filter((marker) => marker.locked);
-    expect(locked.map((marker) => marker.key)).toEqual(['soroswap']);
-    expect(locked[0]?.topPercent).toBeGreaterThan(50);
+    expect(locked.length).toBe(0);
+    const soroswapMarker = data.districts.find((marker) => marker.key === 'soroswap');
+    expect(soroswapMarker?.topPercent).toBeGreaterThan(50);
   });
 
   it('is derived from an injected layout', () => {

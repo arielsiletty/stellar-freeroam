@@ -94,7 +94,8 @@ describe('HUD', () => {
     expect(Number(player?.getAttribute('cx'))).toBeGreaterThan(90);
     expect(Number(player?.getAttribute('cy'))).toBeGreaterThan(90);
     expect(ui.container.querySelector('.minimap__district--wallet')?.classList.contains('is-destination')).toBe(true);
-    expect(ui.container.querySelector('.minimap__district--soroswap')?.classList.contains('is-locked')).toBe(true);
+    expect(ui.container.querySelector('.minimap__district--soroswap')?.classList.contains('is-locked')).toBe(false);
+    expect(ui.container.querySelector('.minimap__district--soroswap')?.classList.contains('is-destination')).toBe(false);
   });
 
   it('opens transaction history from the HUD header button', async () => {

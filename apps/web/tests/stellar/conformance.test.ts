@@ -31,7 +31,7 @@ function txEvents(bus: EventBus): EventOf<'tx'>[] {
   return events;
 }
 
-function stateOf(events: readonly EventOf<'tx'>[], kind: 'fund' | 'payment'): string[] {
+function stateOf(events: readonly EventOf<'tx'>[], kind: 'fund' | 'payment' | 'swap'): string[] {
   return events.filter((event) => event.kind === kind).map((event) => event.state);
 }
 
@@ -129,7 +129,35 @@ function defineConformanceSuite(name: string, create: ConformanceFactory): void 
       }
     });
 
-    it('returns ledger snapshots and network status', async () => {
+    it('quotes and executes a Soroswap swap on the shared interface', async () => {
+    const context = await create();
+    try {
+      const { service, bus } = context;
+      await (await service.fundWithFriendbot()).result;
+      const quote = await service.quoteSwap(config.soroswap.defaultAmountXlm);
+      expect(quote.ok).toBe(true);
+      expect(Number(quote.amountIn)).toBeGreaterThan(0);
+      expect(Number(quote.amountOut)).toBeGreaterThan(0);
+      expect(Number(quote.minAmountOut)).toBeLessThanOrEqual(Number(quote.amountOut));
+      expect(BigInt(quote.amountOutStroops)).toBeGreaterThan(0n);
+
+      const events = txEvents(bus);
+      const handle = await service.swap(config.soroswap.defaultAmountXlm);
+      expect(handle.kind).toBe('swap');
+      expect(await handle.result).toBe('success');
+      expect(handle.state).toBe('success');
+      expect(handle.hash).toMatch(/^[0-9a-f]{64}$/);
+      expect(stateOf(events, 'swap')).toEqual([...TX_STATES]);
+
+      const invalid = await service.quoteSwap('0');
+      expect(invalid.ok).toBe(false);
+      expect(invalid.errorKey).toBe('errors.swap.amount');
+    } finally {
+      context.dispose();
+    }
+  });
+
+  it('returns ledger snapshots and network status', async () => {
       const context = await create();
       try {
         const { service } = context;
@@ -192,6 +220,9 @@ defineConformanceSuite('mock', async () => {
 defineConformanceSuite('live (fake transport)', async () => {
   const bus = new EventBus();
   const harness = await createHarness({ bus });
+  harness.rpc.simulationRetval = sdk.nativeToScVal([10_000_000n, 1_125_242n], {
+    type: 'i128',
+  });
   return { service: harness.service, bus, dispose: () => harness.service.dispose() };
 });
 

@@ -82,7 +82,7 @@ export function getDistrictDefinition(key: DistrictKey): DistrictDefinition {
   return found;
 }
 
-/** Ordered list of all district keys (including the locked gate). */
+/** Ordered list of all district keys (including the Soroswap market). */
 export const DISTRICT_KEYS: readonly DistrictKey[] = Object.freeze(
   DISTRICT_REGISTRY.map((district) => district.key),
 );

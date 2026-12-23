@@ -131,7 +131,7 @@ export function parseGlossary(raw: unknown): GlossaryTerm[] | undefined {
   return terms;
 }
 
-const CONTENT_TX_KINDS: readonly string[] = ['fund', 'payment', 'deploy', 'invoke'];
+const CONTENT_TX_KINDS: readonly string[] = ['fund', 'payment', 'deploy', 'invoke', 'swap'];
 const CONTENT_TX_STATES: readonly string[] = [
   'idle',
   'preparing',

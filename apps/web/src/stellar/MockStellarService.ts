@@ -7,8 +7,14 @@
 
 import { config } from '@core/config';
 import { bus as defaultBus, type EventBus, type TxDetail, type TxState } from '@core/events';
-import { StellarError, errorKeyOf } from './errors';
-import { normalizePositiveAmount, stroopsToXlm, xlmToStroops } from './money';
+import { StellarError, ERROR_KEY_BY_CODE, errorKeyOf } from './errors';
+import {
+  decimalToStroops,
+  normalizePositiveAmount,
+  stroopsToDecimal,
+  stroopsToXlm,
+  xlmToStroops,
+} from './money';
 import { testnetEndpoints } from './StellarService';
 import type {
   AccountSnapshot,
@@ -19,6 +25,7 @@ import type {
   PreviewResult,
   SorobanValue,
   StellarService,
+  SwapQuote,
   TxHandle,
   TxStatusResult,
 } from './StellarService';
@@ -55,7 +62,7 @@ export interface MockOptions {
 class MutableTxHandle implements TxHandle {
   hash: string | null = null;
   state: TxState = 'idle';
-  readonly kind: 'fund' | 'payment' | 'deploy' | 'invoke';
+  readonly kind: 'fund' | 'payment' | 'deploy' | 'invoke' | 'swap';
   ledger: number | undefined;
   feeStroops: string | undefined;
   errorKey: string | undefined;
@@ -66,7 +73,7 @@ class MutableTxHandle implements TxHandle {
   readonly result: Promise<TxState>;
 
   constructor(
-    kind: 'fund' | 'payment' | 'deploy' | 'invoke',
+    kind: 'fund' | 'payment' | 'deploy' | 'invoke' | 'swap',
     private readonly bus: EventBus,
     onUpdate?: (handle: MutableTxHandle) => void,
   ) {
@@ -219,6 +226,20 @@ class DeterministicGenerator {
   }
 }
 
+const ZERO_QUOTE: Omit<SwapQuote, 'errorKey'> = {
+  ok: false,
+  amountIn: '0',
+  amountOut: '0',
+  minAmountOut: '0',
+  amountInStroops: '0',
+  amountOutStroops: '0',
+  feeStroops: null,
+};
+
+function failedQuote(errorKey: string): SwapQuote {
+  return { ...ZERO_QUOTE, ok: false, errorKey };
+}
+
 export class MockStellarService implements StellarService {
   readonly networkPassphrase = testnetEndpoints.networkPassphrase;
 
@@ -237,6 +258,7 @@ export class MockStellarService implements StellarService {
   private secret: string | null = null;
   private funded = false;
   private balanceStroops = 0n;
+  private usdcStroops = 0n;
   private sequence = 0n;
   private ledgerSequence = 1000;
   private ledgerTimer: number | null = null;
@@ -320,6 +342,7 @@ export class MockStellarService implements StellarService {
     this.secret = null;
     this.funded = false;
     this.balanceStroops = 0n;
+    this.usdcStroops = 0n;
     this.sequence = 0n;
     this.contracts.clear();
     this.contractState.clear();
@@ -427,6 +450,88 @@ export class MockStellarService implements StellarService {
       this.bus.emit({ type: 'balance', xlm: stroopsToXlm(this.balanceStroops) });
     });
     return handle;
+  }
+
+  // ---- Soroswap --------------------------------------------------------
+
+  async quoteSwap(amountXlm: string): Promise<SwapQuote> {
+    await this.delay();
+    if (!this.reachable) {
+      return failedQuote('errors.network.offline');
+    }
+    if (!this.funded) {
+      return failedQuote(ERROR_KEY_BY_CODE.unfunded);
+    }
+    if (this.takeFailure('simulation-failed')) {
+      return failedQuote(ERROR_KEY_BY_CODE['swap-failed']);
+    }
+    const quote = this.buildMockQuote(amountXlm);
+    if (!quote.ok) return quote;
+    if (BigInt(quote.amountInStroops) > this.balanceStroops) {
+      return failedQuote(ERROR_KEY_BY_CODE['insufficient-balance']);
+    }
+    return quote;
+  }
+
+  async swap(amountXlm: string): Promise<TxHandle> {
+    const handle = new MutableTxHandle('swap', this.bus, (next) => this.recordStatus(next));
+    void this.runTx(
+      handle,
+      async () => {
+        if (!this.funded) throw new StellarError('unfunded');
+        this.throwIfUnreachable();
+        const quote = this.buildMockQuote(amountXlm);
+        if (!quote.ok) {
+          throw new StellarError(
+            quote.errorKey === ERROR_KEY_BY_CODE['swap-amount'] ? 'swap-amount' : 'swap-failed',
+          );
+        }
+        const inStroops = BigInt(quote.amountInStroops);
+        if (this.takeFailure('insufficient-balance') || inStroops > this.balanceStroops) {
+          throw new StellarError('insufficient-balance');
+        }
+        if (this.takeFailure('simulation-failed')) {
+          throw new StellarError('swap-failed');
+        }
+        this.balanceStroops -= inStroops;
+        this.usdcStroops += BigInt(quote.amountOutStroops);
+        this.sequence += 1n;
+      },
+      () => {
+        this.bus.emit({ type: 'balance', xlm: stroopsToXlm(this.balanceStroops) });
+      },
+    );
+    return handle;
+  }
+
+  private buildMockQuote(amountXlm: string): SwapQuote {
+    const s = config.soroswap;
+    let normalized: string;
+    let inStroops: bigint;
+    try {
+      normalized = normalizePositiveAmount(amountXlm);
+      inStroops = xlmToStroops(normalized);
+    } catch {
+      return failedQuote(ERROR_KEY_BY_CODE['swap-amount']);
+    }
+    const minIn = xlmToStroops(s.minAmountXlm);
+    const maxIn = xlmToStroops(s.maxAmountXlm);
+    if (inStroops < minIn || inStroops > maxIn) {
+      return failedQuote(ERROR_KEY_BY_CODE['swap-amount']);
+    }
+    const rateStroops = decimalToStroops(s.mockUsdcPerXlm, s.usdcDecimals);
+    const scale = 10n ** BigInt(s.usdcDecimals);
+    const outStroops = (inStroops * rateStroops) / scale;
+    const minOutStroops = (outStroops * BigInt(10_000 - s.slippageBps)) / 10_000n;
+    return {
+      ok: true,
+      amountIn: normalized,
+      amountOut: stroopsToDecimal(outStroops, s.usdcDecimals),
+      minAmountOut: stroopsToDecimal(minOutStroops, s.usdcDecimals),
+      amountInStroops: inStroops.toString(),
+      amountOutStroops: outStroops.toString(),
+      feeStroops: config.network.baseFeeStroops,
+    };
   }
 
   // ---- ledger -----------------------------------------------------------

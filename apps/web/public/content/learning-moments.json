@@ -4,45 +4,73 @@
       "id": "lm.first-steps",
       "titleKey": "moment.lm.first-steps.title",
       "bodyKey": "moment.lm.first-steps.body",
-      "behind": { "operationKey": "action.operation.exploreCity" },
+      "behind": {
+        "operationKey": "action.operation.exploreCity"
+      },
       "links": [
-        { "labelKey": "moment.lm.first-steps.link.map", "screen": "map" }
+        {
+          "labelKey": "moment.lm.first-steps.link.map",
+          "screen": "map"
+        }
       ],
-      "termIds": ["testnet", "wallet"]
+      "termIds": [
+        "testnet",
+        "wallet"
+      ]
     },
     {
       "id": "lm.keypair",
       "titleKey": "moment.lm.keypair.title",
       "bodyKey": "moment.lm.keypair.body",
-      "behind": { "operationKey": "action.operation.generateKeypair" },
+      "behind": {
+        "operationKey": "action.operation.generateKeypair"
+      },
       "links": [
-        { "labelKey": "moment.lm.keypair.link.settings", "screen": "settings" },
+        {
+          "labelKey": "moment.lm.keypair.link.settings",
+          "screen": "settings"
+        },
         {
           "labelKey": "moment.lm.keypair.link.docs",
           "url": "https://developers.stellar.org/docs/learn/fundamentals/stellar-data-structures/accounts"
         }
       ],
-      "termIds": ["keypair", "address", "wallet"]
+      "termIds": [
+        "keypair",
+        "address",
+        "wallet"
+      ]
     },
     {
       "id": "lm.account",
       "titleKey": "moment.lm.account.title",
       "bodyKey": "moment.lm.account.body",
-      "behind": { "operationKey": "action.operation.createAccount" },
+      "behind": {
+        "operationKey": "action.operation.createAccount"
+      },
       "links": [
-        { "labelKey": "moment.lm.account.link.map", "screen": "map" },
+        {
+          "labelKey": "moment.lm.account.link.map",
+          "screen": "map"
+        },
         {
           "labelKey": "moment.lm.account.link.explorer",
           "url": "https://stellar.expert/explorer/testnet"
         }
       ],
-      "termIds": ["account", "balance", "friendbot"]
+      "termIds": [
+        "account",
+        "balance",
+        "friendbot"
+      ]
     },
     {
       "id": "lm.testnet",
       "titleKey": "moment.lm.testnet.title",
       "bodyKey": "moment.lm.testnet.body",
-      "behind": { "operationKey": "action.operation.testnetNetwork" },
+      "behind": {
+        "operationKey": "action.operation.testnetNetwork"
+      },
       "links": [
         {
           "labelKey": "moment.lm.testnet.link.docs",
@@ -53,203 +81,353 @@
           "url": "https://stellar.expert/explorer/testnet"
         }
       ],
-      "termIds": ["testnet", "mainnet", "keypair"]
+      "termIds": [
+        "testnet",
+        "mainnet",
+        "keypair"
+      ]
     },
     {
       "id": "lm.payment",
       "titleKey": "moment.lm.payment.title",
       "bodyKey": "moment.lm.payment.body",
-      "behind": { "operationKey": "action.operation.payment" },
+      "behind": {
+        "operationKey": "action.operation.payment"
+      },
       "links": [
-        { "labelKey": "moment.lm.payment.link.history", "screen": "history" },
+        {
+          "labelKey": "moment.lm.payment.link.history",
+          "screen": "history"
+        },
         {
           "labelKey": "moment.lm.payment.link.explorer",
           "url": "https://stellar.expert/explorer/testnet"
         }
       ],
-      "termIds": ["operation", "transaction", "balance"]
+      "termIds": [
+        "operation",
+        "transaction",
+        "balance"
+      ]
     },
     {
       "id": "lm.fee",
       "titleKey": "moment.lm.fee.title",
       "bodyKey": "moment.lm.fee.body",
-      "behind": { "operationKey": "action.operation.payment" },
+      "behind": {
+        "operationKey": "action.operation.payment"
+      },
       "links": [
-        { "labelKey": "moment.lm.fee.link.history", "screen": "history" },
+        {
+          "labelKey": "moment.lm.fee.link.history",
+          "screen": "history"
+        },
         {
           "labelKey": "moment.lm.fee.link.explorer",
           "url": "https://stellar.expert/explorer/testnet"
         }
       ],
-      "termIds": ["fee", "stroop", "transaction"]
+      "termIds": [
+        "fee",
+        "stroop",
+        "transaction"
+      ]
     },
     {
       "id": "lm.sequence",
       "titleKey": "moment.lm.sequence.title",
       "bodyKey": "moment.lm.sequence.body",
-      "behind": { "operationKey": "action.operation.sequenceRead" },
+      "behind": {
+        "operationKey": "action.operation.sequenceRead"
+      },
       "links": [
-        { "labelKey": "moment.lm.sequence.link.history", "screen": "history" },
+        {
+          "labelKey": "moment.lm.sequence.link.history",
+          "screen": "history"
+        },
         {
           "labelKey": "moment.lm.sequence.link.docs",
           "url": "https://developers.stellar.org/docs/learn/fundamentals/transactions"
         }
       ],
-      "termIds": ["sequence", "transaction", "account"]
+      "termIds": [
+        "sequence",
+        "transaction",
+        "account"
+      ]
     },
     {
       "id": "lm.ledger",
       "titleKey": "moment.lm.ledger.title",
       "bodyKey": "moment.lm.ledger.body",
-      "behind": { "operationKey": "action.operation.readLedger" },
+      "behind": {
+        "operationKey": "action.operation.readLedger"
+      },
       "links": [
-        { "labelKey": "moment.lm.ledger.link.history", "screen": "history" },
+        {
+          "labelKey": "moment.lm.ledger.link.history",
+          "screen": "history"
+        },
         {
           "labelKey": "moment.lm.ledger.link.explorer",
           "url": "https://stellar.expert/explorer/testnet"
         }
       ],
-      "termIds": ["ledger", "transaction"]
+      "termIds": [
+        "ledger",
+        "transaction"
+      ]
     },
     {
       "id": "lm.hash",
       "titleKey": "moment.lm.hash.title",
       "bodyKey": "moment.lm.hash.body",
-      "behind": { "operationKey": "action.operation.readLedger" },
+      "behind": {
+        "operationKey": "action.operation.readLedger"
+      },
       "links": [
-        { "labelKey": "moment.lm.hash.link.history", "screen": "history" },
+        {
+          "labelKey": "moment.lm.hash.link.history",
+          "screen": "history"
+        },
         {
           "labelKey": "moment.lm.hash.link.explorer",
           "url": "https://stellar.expert/explorer/testnet"
         }
       ],
-      "termIds": ["hash", "explorer", "transaction"]
+      "termIds": [
+        "hash",
+        "explorer",
+        "transaction"
+      ]
     },
     {
       "id": "lm.explorer",
       "titleKey": "moment.lm.explorer.title",
       "bodyKey": "moment.lm.explorer.body",
-      "behind": { "operationKey": "action.operation.readLedger" },
+      "behind": {
+        "operationKey": "action.operation.readLedger"
+      },
       "links": [
-        { "labelKey": "moment.lm.explorer.link.history", "screen": "history" },
+        {
+          "labelKey": "moment.lm.explorer.link.history",
+          "screen": "history"
+        },
         {
           "labelKey": "moment.lm.explorer.link.explorer",
           "url": "https://stellar.expert/explorer/testnet"
         }
       ],
-      "termIds": ["explorer", "ledger", "address"]
+      "termIds": [
+        "explorer",
+        "ledger",
+        "address"
+      ]
     },
     {
       "id": "lm.contract",
       "titleKey": "moment.lm.contract.title",
       "bodyKey": "moment.lm.contract.body",
-      "behind": { "operationKey": "action.operation.contractStateRead" },
+      "behind": {
+        "operationKey": "action.operation.contractStateRead"
+      },
       "links": [
-        { "labelKey": "moment.lm.contract.link.map", "screen": "map" },
+        {
+          "labelKey": "moment.lm.contract.link.map",
+          "screen": "map"
+        },
         {
           "labelKey": "moment.lm.contract.link.docs",
           "url": "https://developers.stellar.org/docs/build/smart-contracts/overview"
         }
       ],
-      "termIds": ["contract", "state", "soroban"]
+      "termIds": [
+        "contract",
+        "state",
+        "soroban"
+      ]
     },
     {
       "id": "lm.wasm",
       "titleKey": "moment.lm.wasm.title",
       "bodyKey": "moment.lm.wasm.body",
-      "behind": { "operationKey": "action.operation.deployContract" },
+      "behind": {
+        "operationKey": "action.operation.deployContract"
+      },
       "links": [
-        { "labelKey": "moment.lm.wasm.link.map", "screen": "map" },
+        {
+          "labelKey": "moment.lm.wasm.link.map",
+          "screen": "map"
+        },
         {
           "labelKey": "moment.lm.wasm.link.docs",
           "url": "https://developers.stellar.org/docs/build/smart-contracts/getting-started/deploy-to-testnet"
         }
       ],
-      "termIds": ["wasm", "contract", "hash"]
+      "termIds": [
+        "wasm",
+        "contract",
+        "hash"
+      ]
     },
     {
       "id": "lm.deploy",
       "titleKey": "moment.lm.deploy.title",
       "bodyKey": "moment.lm.deploy.body",
-      "behind": { "operationKey": "action.operation.deployContract" },
+      "behind": {
+        "operationKey": "action.operation.deployContract"
+      },
       "links": [
-        { "labelKey": "moment.lm.deploy.link.map", "screen": "map" },
+        {
+          "labelKey": "moment.lm.deploy.link.map",
+          "screen": "map"
+        },
         {
           "labelKey": "moment.lm.deploy.link.docs",
           "url": "https://developers.stellar.org/docs/build/smart-contracts/getting-started/deploy-to-testnet"
         }
       ],
-      "termIds": ["deploy", "contract"]
+      "termIds": [
+        "deploy",
+        "contract"
+      ]
     },
     {
       "id": "lm.invoke",
       "titleKey": "moment.lm.invoke.title",
       "bodyKey": "moment.lm.invoke.body",
-      "behind": { "operationKey": "action.operation.invokeContract" },
+      "behind": {
+        "operationKey": "action.operation.invokeContract"
+      },
       "links": [
-        { "labelKey": "moment.lm.invoke.link.map", "screen": "map" },
+        {
+          "labelKey": "moment.lm.invoke.link.map",
+          "screen": "map"
+        },
         {
           "labelKey": "moment.lm.invoke.link.docs",
           "url": "https://developers.stellar.org/docs/build/smart-contracts/getting-started/invoke-contract"
         }
       ],
-      "termIds": ["invoke", "contract", "state"]
+      "termIds": [
+        "invoke",
+        "contract",
+        "state"
+      ]
     },
     {
       "id": "lm.state",
       "titleKey": "moment.lm.state.title",
       "bodyKey": "moment.lm.state.body",
-      "behind": { "operationKey": "action.operation.contractStateRead" },
+      "behind": {
+        "operationKey": "action.operation.contractStateRead"
+      },
       "links": [
         {
           "labelKey": "moment.lm.state.link.docs",
           "url": "https://developers.stellar.org/docs/build/smart-contracts/persisting-data"
         },
-        { "labelKey": "moment.lm.state.link.glossary", "screen": "glossary" }
+        {
+          "labelKey": "moment.lm.state.link.glossary",
+          "screen": "glossary"
+        }
       ],
-      "termIds": ["state", "contract"]
+      "termIds": [
+        "state",
+        "contract"
+      ]
     },
     {
       "id": "lm.resource-fee",
       "titleKey": "moment.lm.resource-fee.title",
       "bodyKey": "moment.lm.resource-fee.body",
-      "behind": { "operationKey": "action.operation.invokeContract" },
+      "behind": {
+        "operationKey": "action.operation.invokeContract"
+      },
       "links": [
-        { "labelKey": "moment.lm.resource-fee.link.history", "screen": "history" },
+        {
+          "labelKey": "moment.lm.resource-fee.link.history",
+          "screen": "history"
+        },
         {
           "labelKey": "moment.lm.resource-fee.link.explorer",
           "url": "https://stellar.expert/explorer/testnet"
         }
       ],
-      "termIds": ["fee", "invoke", "transaction"]
+      "termIds": [
+        "fee",
+        "invoke",
+        "transaction"
+      ]
     },
     {
       "id": "lm.ttl",
       "titleKey": "moment.lm.ttl.title",
       "bodyKey": "moment.lm.ttl.body",
-      "behind": { "operationKey": "action.operation.extendTtl" },
+      "behind": {
+        "operationKey": "action.operation.extendTtl"
+      },
       "links": [
         {
           "labelKey": "moment.lm.ttl.link.docs",
           "url": "https://developers.stellar.org/docs/build/smart-contracts/persisting-data"
         },
-        { "labelKey": "moment.lm.ttl.link.glossary", "screen": "glossary" }
+        {
+          "labelKey": "moment.lm.ttl.link.glossary",
+          "screen": "glossary"
+        }
       ],
-      "termIds": ["ttl", "state", "contract"]
+      "termIds": [
+        "ttl",
+        "state",
+        "contract"
+      ]
     },
     {
       "id": "lm.authorization",
       "titleKey": "moment.lm.authorization.title",
       "bodyKey": "moment.lm.authorization.body",
-      "behind": { "operationKey": "action.operation.authorizationCheck" },
+      "behind": {
+        "operationKey": "action.operation.authorizationCheck"
+      },
       "links": [
         {
           "labelKey": "moment.lm.authorization.link.docs",
           "url": "https://developers.stellar.org/docs/build/smart-contracts/guides/authorization"
         },
-        { "labelKey": "moment.lm.authorization.link.glossary", "screen": "glossary" }
+        {
+          "labelKey": "moment.lm.authorization.link.glossary",
+          "screen": "glossary"
+        }
       ],
-      "termIds": ["authorization", "signature", "contract"]
+      "termIds": [
+        "authorization",
+        "signature",
+        "contract"
+      ]
+    },
+    {
+      "id": "lm.swap",
+      "titleKey": "moment.lm.swap.title",
+      "bodyKey": "moment.lm.swap.body",
+      "behind": {
+        "operationKey": "action.operation.swap"
+      },
+      "links": [
+        {
+          "labelKey": "moment.lm.swap.link.history",
+          "screen": "history"
+        },
+        {
+          "labelKey": "moment.lm.swap.link.docs",
+          "url": "https://docs.soroswap.finance/"
+        }
+      ],
+      "termIds": [
+        "swap",
+        "slippage",
+        "authorization"
+      ]
     }
   ]
 }

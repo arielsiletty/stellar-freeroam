@@ -30,6 +30,8 @@ const ALL_CODES = {
   'tx-cancelled': true,
   'contract-not-found': true,
   'deploy-failed': true,
+  'swap-amount': true,
+  'swap-failed': true,
   'already-funded': true,
   'fund-failed': true,
   'wallet-invalid': true,

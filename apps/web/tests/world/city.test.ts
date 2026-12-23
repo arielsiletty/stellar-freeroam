@@ -19,14 +19,14 @@ describe('city layout constants', () => {
 });
 
 describe('createDistrictZones', () => {
-  it('creates six playable districts plus the locked Soroswap gate', () => {
+  it('creates seven playable districts including the Soroswap market', () => {
     const zones = createDistrictZones();
     expect(zones.length).toBe(config.districts.anchors.length);
     const playable = zones.filter((zone) => !zone.locked);
     const locked = zones.filter((zone) => zone.locked);
     expect(playable.length).toBe(config.world.districtCount);
-    expect(locked.length).toBe(1);
-    expect(locked[0]?.key).toBe('soroswap');
+    expect(locked.length).toBe(0);
+    expect(playable.some((zone) => zone.key === 'soroswap')).toBe(true);
   });
 
   it('gives each zone a distinct accent colour and a beacon flag', () => {

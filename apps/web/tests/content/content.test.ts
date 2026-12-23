@@ -377,8 +377,8 @@ describe('learning moments content', () => {
 });
 
 describe('glossary content', () => {
-  it('has about 25 unique terms with one-sentence definitions in both locales', () => {
-    expect(glossary.length).toBe(25);
+  it('has 27 unique terms with one-sentence definitions in both locales', () => {
+    expect(glossary.length).toBe(27);
     expect(new Set(glossary.map((term) => term.id)).size).toBe(glossary.length);
     expect(new Set(glossary.map((term) => term.termKey)).size).toBe(glossary.length);
     expect(new Set(glossary.map((term) => term.definitionKey)).size).toBe(glossary.length);

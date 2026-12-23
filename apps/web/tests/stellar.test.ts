@@ -156,6 +156,81 @@ describe('MockStellarService', () => {
     });
   });
 
+  describe('soroswap swap', () => {
+    it('quotes a deterministic XLM to USDC rate with slippage', async () => {
+      const svc = make({ startingBalanceXlm: '100' });
+      await (await svc.fundWithFriendbot()).result;
+      const quote = await svc.quoteSwap('2');
+      expect(quote).toEqual({
+        ok: true,
+        amountIn: '2',
+        amountOut: '0.225',
+        minAmountOut: '0.223875',
+        amountInStroops: '20000000',
+        amountOutStroops: '2250000',
+        feeStroops: '100',
+      });
+    });
+
+    it('rejects unfunded, invalid and out-of-range quotes', async () => {
+      const unfunded = make();
+      expect((await unfunded.quoteSwap('1')).errorKey).toBe('errors.account.unfunded');
+      const svc = make({ startingBalanceXlm: '50' });
+      await (await svc.fundWithFriendbot()).result;
+      for (const amount of ['0', '-1', 'abc', '0.05', '101']) {
+        const quote = await svc.quoteSwap(amount);
+        expect(quote.ok, amount).toBe(false);
+        expect(quote.errorKey, amount).toBe('errors.swap.amount');
+      }
+      const tooMuch = await svc.quoteSwap('100');
+      expect(tooMuch.ok).toBe(false);
+      expect(tooMuch.errorKey).toBe('errors.payment.insufficient');
+    });
+
+    it('debits XLM and succeeds on a valid swap', async () => {
+      const svc = make({ startingBalanceXlm: '100' });
+      await (await svc.fundWithFriendbot()).result;
+      const handle = await svc.swap('2');
+      expect(handle.kind).toBe('swap');
+      expect(await handle.result).toBe('success');
+      expect(handle.hash).toBeTruthy();
+      expect(await svc.getBalance()).toBe('98');
+    });
+
+    it('fails swap on invalid amount, unfunded account and injected failures', async () => {
+      const svc = make({ startingBalanceXlm: '100' });
+      await (await svc.fundWithFriendbot()).result;
+      const events: string[] = [];
+      const invalid = await svc.swap('0');
+      expect(await invalid.result).toBe('failed');
+      expect(invalid.hash).toBeNull();
+      const quoteFail = await svc.quoteSwap('2');
+      expect(quoteFail.ok).toBe(true);
+      svc.failNext('simulation-failed');
+      expect((await svc.quoteSwap('2')).errorKey).toBe('errors.swap.failed');
+      svc.failNext('insufficient-balance');
+      const noFunds = await svc.swap('2');
+      expect(await noFunds.result).toBe('failed');
+      expect(await svc.getBalance()).toBe('100');
+      const offlineSvc = make({ startingBalanceXlm: '100' });
+      await (await offlineSvc.fundWithFriendbot()).result;
+      offlineSvc.setReachable(false);
+      const offline = await offlineSvc.swap('1');
+      expect(await offline.result).toBe('failed');
+      expect(events).toEqual([]);
+    });
+
+    it('clears mock USDC state on clearLocalData', async () => {
+      const svc = make({ startingBalanceXlm: '100' });
+      await (await svc.fundWithFriendbot()).result;
+      await (await svc.swap('1')).result;
+      svc.clearLocalData();
+      expect(svc.hasWallet()).toBe(false);
+      const quote = await svc.quoteSwap('1');
+      expect(quote.errorKey).toBe('errors.account.unfunded');
+    });
+  });
+
   describe('ledger ticks', () => {
     it('advances the ledger sequence on tickLedger and notifies watchers', () => {
       const svc = make();

@@ -413,11 +413,10 @@ export class DistrictLabelOverlay {
         t.t('history.openExplorer');
     }
 
-    // Soroswap gate board: coming soon + explanation, not colour alone.
+    // Soroswap market board: role and explanation, not colour alone.
     const soroswapEntry = this.soroswapEntry;
     if (soroswapEntry) {
-      soroswapEntry.title.textContent =
-        `${t.t('district.soroswap.role')} · ${t.t('map.locked')}`;
+      soroswapEntry.title.textContent = t.t('district.soroswap.role');
       soroswapEntry.line.textContent = t.t('district.soroswap.description');
     }
   }

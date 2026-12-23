@@ -9,7 +9,9 @@ const BOARD_POST_INSET_FRACTION = 0.36;
 const BOARD_TRIM_FRACTION = 0.12;
 const BAR_INSET_FRACTION = 0.4;
 
-/** Build the locked Soroswap gate and its "coming soon" board. */
+/**
+ * Build the Soroswap market gate and its swap board.
+ */
 export function buildSoroswapGate(
   lit: GeometryBuilder,
   glow: GeometryBuilder,

@@ -33,7 +33,7 @@ export const palette = {
   wood: color(0x9a6b3f),
   lampGlow: color(0xffe9b0),
   player: color(0x6fb7e8),
-  // District accents (one per district zone plus the locked Soroswap gate).
+  // District accents (one per district zone).
   accentWallet: color(0x3fb7a0),
   accentFriendbot: color(0x3b9eff),
   accentLedger: color(0xf2c14e),
@@ -85,5 +85,5 @@ export const districtAccents: Readonly<Record<DistrictAccentKey, PaletteColor>> 
 /** Number of distinct colours in the palette (expected ≈ 24 per PRD). */
 export const PALETTE_SIZE = Object.keys(palette).length;
 
-/** Number of playable district accents (excludes the locked gate accent). */
-export const DISTRICT_ACCENT_COUNT = 6;
+/** Number of district accent colours in the palette. */
+export const DISTRICT_ACCENT_COUNT = 7;

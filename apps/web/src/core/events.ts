@@ -6,7 +6,7 @@
  */
 
 /** The kinds of testnet action the game can trigger. */
-export type TxKind = 'fund' | 'payment' | 'deploy' | 'invoke';
+export type TxKind = 'fund' | 'payment' | 'deploy' | 'invoke' | 'swap';
 
 /**
  * Lifecycle states of a blockchain action. Matches the PRD action-state table:

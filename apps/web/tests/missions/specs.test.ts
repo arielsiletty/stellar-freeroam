@@ -6,6 +6,7 @@ import {
   ACTION_LEARNING_CARD,
   createFundRequest,
   createPaymentRequest,
+  createSwapRequest,
 } from '@actions/specs';
 import type {
   ActionPreview,
@@ -30,6 +31,8 @@ interface ServiceStubOptions {
   readonly checkTransaction?: ActionServicePort['checkTransaction'];
   readonly fund?: ActionServicePort['fundWithFriendbot'];
   readonly payment?: ActionServicePort['sendPayment'];
+  readonly quoteSwap?: ActionServicePort['quoteSwap'];
+  readonly swap?: ActionServicePort['swap'];
 }
 
 function makeService(options: ServiceStubOptions = {}): ActionServicePort {
@@ -48,6 +51,18 @@ function makeService(options: ServiceStubOptions = {}): ActionServicePort {
     preview:
       options.preview ??
       (async () => ({ feeStroops: config.network.baseFeeStroops, ok: true })),
+    quoteSwap:
+      options.quoteSwap ??
+      (async () => ({
+        ok: true,
+        amountIn: config.soroswap.defaultAmountXlm,
+        amountOut: '0.1125',
+        minAmountOut: '0.111937',
+        amountInStroops: '10000000',
+        amountOutStroops: '1125000',
+        feeStroops: config.network.baseFeeStroops,
+      })),
+    swap: options.swap ?? (async () => fakeHandle('swap')),
     getLedger: async () => ({ sequence: 100, closedAt: '2026-01-01T00:00:00Z' }),
     networkStatus: async () => ({ reachable: true, latencyMs: 12 }),
   };
@@ -64,6 +79,7 @@ describe('action request specs', () => {
       payment: 'lm.payment',
       deploy: 'lm.deploy',
       invoke: 'lm.invoke',
+      swap: 'lm.swap',
     });
   });
 
@@ -192,6 +208,94 @@ describe('action request specs', () => {
       }),
     );
     expect(unknownError.previewErrorKey).toBe('errors.tx.failed');
+  });
+
+  it('builds the Soroswap swap preview from a successful quote', async () => {
+    const quote = vi.fn(async () => ({
+      ok: true,
+      amountIn: '2',
+      amountOut: '0.225',
+      minAmountOut: '0.223875',
+      amountInStroops: '20000000',
+      amountOutStroops: '2250000',
+      feeStroops: '650',
+    }));
+    const swap = vi.fn(async () => fakeHandle('swap'));
+    const checkTransaction = vi.fn(async () => ({ state: 'success' as const }));
+    const service = makeService({ quoteSwap: quote, swap, checkTransaction });
+    const request = await createSwapRequest(service);
+
+    expect(quote).toHaveBeenCalledWith(config.soroswap.defaultAmountXlm);
+    expect(request.kind).toBe('swap');
+    expect(request.titleKey).toBe('action.swap.title');
+    expect(request.effectKey).toBe('action.swap.effect');
+    expect(request.costKey).toBe('action.swap.cost');
+    expect(request.changeKey).toBe('action.swap.change');
+    expect(request.amountXlm).toBe(config.soroswap.defaultAmountXlm);
+    expect(request.previewErrorKey).toBeUndefined();
+    expect(request.values).toEqual({
+      amount: '2',
+      amountOut: '0.225',
+      minAmountOut: '0.223875',
+      fee: '0.000065',
+    });
+    expect(typeof request.onCheckStatus).toBe('function');
+    await expect(request.onCheckStatus?.('swap-hash')).resolves.toBe('success');
+    expect(checkTransaction).toHaveBeenCalledWith('swap-hash');
+    await expect(request.run()).resolves.toMatchObject({ kind: 'swap' });
+    expect(swap).toHaveBeenCalledWith(config.soroswap.defaultAmountXlm);
+  });
+
+  it('surfaces quote failures and thrown errors on the swap request', async () => {
+    const failed = await createSwapRequest(
+      makeService({
+        quoteSwap: async () => ({
+          ok: false,
+          amountIn: '1',
+          amountOut: '0',
+          minAmountOut: '0',
+          amountInStroops: '10000000',
+          amountOutStroops: '0',
+          feeStroops: null,
+          errorKey: 'errors.swap.failed',
+        }),
+      }),
+    );
+    expect(failed.previewErrorKey).toBe('errors.swap.failed');
+    expect(failed.values).toMatchObject({ amount: '1', fee: '0.00001' });
+
+    const noKey = await createSwapRequest(
+      makeService({
+        quoteSwap: async () => ({
+          ok: false,
+          amountIn: '1',
+          amountOut: '0',
+          minAmountOut: '0',
+          amountInStroops: '10000000',
+          amountOutStroops: '0',
+          feeStroops: null,
+        }),
+      }),
+    );
+    expect(noKey.previewErrorKey).toBe('errors.swap.failed');
+
+    const thrown = await createSwapRequest(
+      makeService({
+        quoteSwap: async () => {
+          throw new StellarError('swap-failed');
+        },
+      }),
+    );
+    expect(thrown.previewErrorKey).toBe('errors.swap.failed');
+
+    const unknown = await createSwapRequest(
+      makeService({
+        quoteSwap: async () => {
+          throw new Error('boom');
+        },
+      }),
+    );
+    expect(unknown.previewErrorKey).toBe('errors.swap.failed');
   });
 
   it('reads the base fee from config and shortens the recipient for display', async () => {

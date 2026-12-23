@@ -186,18 +186,20 @@ describe('Map', () => {
     expect(byTestId(ui.container, 'map-destination').textContent).toContain('id:map.noDestination');
   });
 
-  it('keeps the locked district unselectable as destination', async () => {
+  it('allows setting the Soroswap market as destination', async () => {
     const ui = await setupAt('map');
-    const locked = ui.container.querySelector<HTMLButtonElement>('.map-marker--soroswap');
-    if (!locked) throw new Error('locked marker missing');
-    locked.click();
+    const market = ui.container.querySelector<HTMLButtonElement>('.map-marker--soroswap');
+    if (!market) throw new Error('soroswap marker missing');
+    expect(market.classList.contains('is-locked')).toBe(false);
+    market.click();
     await flush();
     const card = byTestId(ui.container, 'map-selected');
-    expect(card.textContent).toContain('id:map.lockedHint');
+    expect(card.textContent).toContain('id:district.soroswap.description');
     const set = buttonContaining(card, 'id:map.setDestination') as HTMLButtonElement;
-    expect(set.disabled).toBe(true);
-    ui.controller.setDestination('soroswap');
-    expect(ui.controller.destination.value).toBeNull();
+    expect(set.disabled).toBe(false);
+    set.click();
+    await flush();
+    expect(ui.controller.destination.value).toBe('soroswap');
   });
 
   it('tracks the player position in map percentages', async () => {

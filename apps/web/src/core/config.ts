@@ -201,6 +201,8 @@ export interface NetworkConfig {
   readonly deploySaltBytes: number;
   /** Decimal places in one XLM expressed in stroops. */
   readonly xlmStroopDecimals: number;
+  /** Ledgers added to the latest ledger when signing Soroban auth entries. */
+  readonly authEntryValidLedgers: number;
 }
 
 export interface MockConfig {
@@ -210,6 +212,42 @@ export interface MockConfig {
   readonly jitterMs: number;
   /** Simulated ledger close interval in seconds. */
   readonly ledgerIntervalSeconds: number;
+}
+
+/**
+ * Soroswap DEX integration (MVP offline-capable quote and swap flow).
+ * Addresses are the official testnet contracts verified by on-chain calls;
+ * tuning values are recorded in ADR-0018.
+ */
+export interface SoroswapConfig {
+  /** Soroswap router contract on Stellar testnet. */
+  readonly routerContractId: string;
+  /** Soroswap factory contract on Stellar testnet. */
+  readonly factoryContractId: string;
+  /** Stellar Asset Contract for native XLM on testnet. */
+  readonly xlmSacContractId: string;
+  /** Stellar Asset Contract for testnet USDC. */
+  readonly usdcSacContractId: string;
+  /** Decimal places used by the XLM SAC. */
+  readonly xlmDecimals: number;
+  /** Decimal places used by the testnet USDC SAC. */
+  readonly usdcDecimals: number;
+  /** Default XLM input offered in the swap action panel. */
+  readonly defaultAmountXlm: string;
+  /** Smallest XLM amount the swap action accepts. */
+  readonly minAmountXlm: string;
+  /** Largest XLM amount the swap action panel offers. */
+  readonly maxAmountXlm: string;
+  /** Deterministic mock output in USDC per 1 XLM. */
+  readonly mockUsdcPerXlm: string;
+  /** Maximum slippage tolerance in basis points (100 bps = 1%). */
+  readonly slippageBps: number;
+  /** Seconds added to the current time for the router deadline argument. */
+  readonly deadlineSeconds: number;
+  /** Router view function returning output amounts along a path. */
+  readonly quoteFunction: string;
+  /** Router function swapping an exact input amount along a path. */
+  readonly swapFunction: string;
 }
 
 export interface PerformanceBudgets {
@@ -407,7 +445,7 @@ export interface DistrictAnchorConfig {
   readonly z: number;
   /** Draw an accent beacon column on the tile (skipped on the spawn plaza and tower). */
   readonly beacon: boolean;
-  /** Locked districts show a beacon but no access yet (Soroswap gate). */
+  /** Locked districts show a beacon but no access yet. */
   readonly locked: boolean;
 }
 
@@ -543,7 +581,7 @@ export interface DistrictWorldConfig {
   readonly observatoryInteractOffsetX: number;
   readonly observatoryInteractOffsetZ: number;
 
-  // Locked Soroswap gate and coming-soon board.
+  // Soroswap market gate and board.
   readonly soroswapPillarWidth: number;
   readonly soroswapPillarHeight: number;
   readonly soroswapPillarDepth: number;
@@ -752,6 +790,7 @@ export interface Config {
   readonly fallback: FallbackConfig;
   readonly network: NetworkConfig;
   readonly mock: MockConfig;
+  readonly soroswap: SoroswapConfig;
   readonly budgets: PerformanceBudgets;
   readonly world: WorldConfig;
   readonly physics: PhysicsConfig;
@@ -943,11 +982,28 @@ export const config: Config = {
     readCacheMaxEntries: 64, // policy: bound per-ledger read cache
     deploySaltBytes: 32, // protocol: contract deployment salt length
     xlmStroopDecimals: 7, // protocol: stroops per XLM
+    authEntryValidLedgers: 60, // policy: auth entry valid for ~5 minutes of ledgers
   },
   mock: {
     latencyMs: 400, // policy
     jitterMs: 150, // policy
     ledgerIntervalSeconds: 5, // PRD
+  },
+  soroswap: {
+    routerContractId: 'CCJUD55AG6W5HAI5LRVNKAE5WDP5XGZBUDS5WNTIVDU7O264UZZE7BRD', // verified testnet router
+    factoryContractId: 'CDP3HMUH6SMS3S7NPGNDJLULCOXXEPSHY4JKUKMBNQMATHDHWXRRJTBY', // verified testnet factory
+    xlmSacContractId: 'CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC', // native XLM SAC
+    usdcSacContractId: 'CB3TLW74NBIOT3BUWOZ3TUM6RFDF6A4GVIRUQRQZABG5KPOUL4JJOV2F', // verified testnet USDC SAC
+    xlmDecimals: 7, // protocol: XLM SAC uses stroops
+    usdcDecimals: 7, // verified on-chain USDC SAC decimals
+    defaultAmountXlm: '1', // policy: small, safe learning amount
+    minAmountXlm: '0.1', // policy
+    maxAmountXlm: '100', // policy: keeps a single quote within testnet liquidity
+    mockUsdcPerXlm: '0.1125', // policy: deterministic offline quote
+    slippageBps: 50, // policy: 0.5% minimum receive protection
+    deadlineSeconds: 300, // policy: 5 minute deadline on swap calls
+    quoteFunction: 'router_get_amounts_out', // router view method
+    swapFunction: 'swap_exact_tokens_for_tokens', // router swap method
   },
   budgets: {
     maxTriangles: 150_000, // PRD
@@ -965,7 +1021,7 @@ export const config: Config = {
     spawnX: 0, // policy
     spawnY: 1.0, // policy
     spawnZ: 0, // policy
-    districtCount: 6, // PRD
+    districtCount: 7, // PRD six districts + Soroswap market
   },
   physics: {
     groundHalfThickness: 1.0, // policy: thick slab avoids tunnelling
@@ -1085,7 +1141,7 @@ export const config: Config = {
       { key: 'post', x: 86, z: 86, beacon: true, locked: false }, // corner SE
       { key: 'workshop', x: 86, z: -86, beacon: true, locked: false }, // corner NE
       { key: 'observatory', x: -86, z: -86, beacon: true, locked: false }, // corner NW
-      { key: 'soroswap', x: 0, z: 86, beacon: true, locked: true }, // locked gate, south road
+      { key: 'soroswap', x: 0, z: 86, beacon: true, locked: false }, // open market gate, south road
     ],
   },
   districtWorld: {
@@ -1098,7 +1154,7 @@ export const config: Config = {
       post: { x: 8.5, z: -8 }, // policy: south-east corner of the tile
       workshop: { x: -5.5, z: 9.5 }, // policy: north-west corner of the tile
       observatory: { x: -8.5, z: -6 }, // policy: south-east corner of the tile
-      soroswap: { x: -7.5, z: -6 }, // policy: west of the locked gate
+      soroswap: { x: -7.5, z: -6 }, // policy: west of the Soroswap market gate
     }, // policy: keeps beacon columns clear of landmarks
     minimapPositionStep: 0.25, // policy m
 

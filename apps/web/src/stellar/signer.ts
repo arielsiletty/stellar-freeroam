@@ -11,6 +11,11 @@ export interface Signer {
   getAddress(): Promise<string>;
   /** Sign an unsigned transaction XDR and return the signed envelope XDR. */
   signTransaction(txXdr: string, networkPassphrase: string): Promise<string>;
+  /**
+   * Sign a Soroban authorization entry preimage hash. Optional so read-only
+   * signers keep working; contract calls that need address credentials require it.
+   */
+  signAuthEntry?(payload: Uint8Array): Promise<{ signature: Uint8Array; publicKey: string }>;
 }
 
 /** Source of the local key material. The wallet creates the key on first use. */
@@ -54,5 +59,19 @@ export class LocalSigner implements Signer {
       });
     }
     return tx.toXDR();
+  }
+
+  async signAuthEntry(
+    payload: Uint8Array,
+  ): Promise<{ signature: Uint8Array; publicKey: string }> {
+    try {
+      const keypair = this.sdk.Keypair.fromSecret(this.credentials.getSecret());
+      return { signature: keypair.sign(payload), publicKey: keypair.publicKey() };
+    } catch (error) {
+      throw new StellarError('wallet-invalid', 'Unable to sign authorization entry', {
+        cause: error,
+        retryable: false,
+      });
+    }
   }
 }

@@ -166,7 +166,7 @@ describe('district label overlay (T07.13, T07.2–T07.8)', () => {
 
     const soroswap = signLabel(container, 'soroswap');
     expect(soroswap.textContent).toContain(EN['district.soroswap.role'] ?? '');
-    expect(soroswap.textContent).toContain(EN['map.locked'] ?? '');
+    expect(soroswap.textContent).not.toContain(EN['map.locked'] ?? '');
     expect(soroswap.textContent).toContain(EN['district.soroswap.description'] ?? '');
 
     overlay.dispose();

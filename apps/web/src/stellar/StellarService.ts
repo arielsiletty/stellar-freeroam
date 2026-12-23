@@ -18,7 +18,7 @@ export interface TxHandle {
   readonly hash: string | null;
   /** Current lifecycle state. */
   readonly state: TxState;
-  readonly kind: 'fund' | 'payment' | 'deploy' | 'invoke';
+  readonly kind: 'fund' | 'payment' | 'deploy' | 'invoke' | 'swap';
   /** Subscribe to state changes. Returns an unsubscribe function. */
   onState(listener: (state: TxState) => void): () => void;
   /** Resolves with the terminal state. Never rejects. */
@@ -71,6 +71,28 @@ export interface ContractCallResult {
   readonly errorKey?: string;
 }
 
+/**
+ * Quote for swapping native XLM into testnet USDC through the Soroswap
+ * router. Amounts are decimal strings; the service hides stroop conversion.
+ */
+export interface SwapQuote {
+  readonly ok: boolean;
+  /** XLM offered as input, normalized decimal string. */
+  readonly amountIn: string;
+  /** Expected USDC output before slippage, decimal string. */
+  readonly amountOut: string;
+  /** Minimum USDC accepted after slippage tolerance, decimal string. */
+  readonly minAmountOut: string;
+  /** XLM input in stroops (integer string). */
+  readonly amountInStroops: string;
+  /** Expected USDC output in stroops (integer string). */
+  readonly amountOutStroops: string;
+  /** Estimated total fee in stroops when simulation succeeded. */
+  readonly feeStroops: string | null;
+  /** i18n key describing why the quote failed. */
+  readonly errorKey?: string;
+}
+
 /** Result of looking up a previously submitted transaction by hash. */
 export interface TxStatusResult {
   readonly state: TxState;
@@ -109,6 +131,11 @@ export interface StellarService {
   getBalance(): Promise<string>;
   /** Send native XLM to an address. */
   sendPayment(to: string, amountXlm: string): Promise<TxHandle>;
+
+  /** Quote XLM → USDC through the Soroswap router without submitting a transaction. */
+  quoteSwap(amountXlm: string): Promise<SwapQuote>;
+  /** Swap native XLM for testnet USDC through the Soroswap router. */
+  swap(amountXlm: string): Promise<TxHandle>;
 
   /** Current ledger snapshot. */
   getLedger(): Promise<LedgerSnapshot>;

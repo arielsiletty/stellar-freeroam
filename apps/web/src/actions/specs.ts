@@ -5,6 +5,7 @@ import type {
   ActionRequestLike,
   ActionServicePort,
   ActionSorobanArg,
+  ActionSwapQuote,
 } from './types';
 
 /** Learning card shown after a successful transaction of each kind. */
@@ -13,6 +14,7 @@ export const ACTION_LEARNING_CARD: Readonly<Record<TxKind, string>> = {
   payment: 'lm.payment',
   deploy: 'lm.deploy',
   invoke: 'lm.invoke',
+  swap: 'lm.swap',
 };
 
 function statusChecker(
@@ -83,6 +85,51 @@ export async function createPaymentRequest(
     amountXlm: amount,
     ...(previewErrorKey !== undefined ? { previewErrorKey } : {}),
     run: () => service.sendPayment(recipient, amount),
+  };
+  return withCheckStatus(base, service);
+}
+
+/**
+ * Build the Soroswap swap preview from a live or mock router quote.
+ * The quote runs before the panel opens so the minimum receive amount is
+ * visible; a failed quote disables confirmation with its error key.
+ */
+export async function createSwapRequest(
+  service: ActionServicePort,
+): Promise<ActionRequestLike> {
+  const amount = config.soroswap.defaultAmountXlm;
+  let feeStroops = config.network.baseFeeStroops;
+  let previewErrorKey: string | undefined;
+  let quote: ActionSwapQuote | undefined;
+  try {
+    quote = await service.quoteSwap(amount);
+    if (quote.ok) {
+      if (quote.feeStroops !== null && quote.feeStroops.length > 0) {
+        feeStroops = quote.feeStroops;
+      }
+    } else {
+      previewErrorKey = quote.errorKey ?? 'errors.swap.failed';
+    }
+  } catch (error: unknown) {
+    previewErrorKey = errorKeyFromUnknown(error, 'errors.swap.failed');
+  }
+
+  const values = {
+    amount: quote?.amountIn && quote.amountIn.length > 0 ? quote.amountIn : amount,
+    amountOut: quote?.ok ? quote.amountOut : '—',
+    minAmountOut: quote?.ok ? quote.minAmountOut : '—',
+    fee: stroopsToXlmDecimal(feeStroops, config.network.xlmStroopDecimals),
+  };
+  const base: ActionRequestLike = {
+    kind: 'swap',
+    titleKey: 'action.swap.title',
+    effectKey: 'action.swap.effect',
+    costKey: 'action.swap.cost',
+    changeKey: 'action.swap.change',
+    values,
+    amountXlm: amount,
+    ...(previewErrorKey !== undefined ? { previewErrorKey } : {}),
+    run: () => service.swap(amount),
   };
   return withCheckStatus(base, service);
 }
