@@ -3,9 +3,8 @@ import { useT, useUi } from '../UiContext';
 import { StarMark } from '../components/Icon';
 
 export function TitleScreen(): JSX.Element {
-  const { controller, store } = useUi();
+  const { controller } = useUi();
   const t = useT();
-  const locale = store.settings.value.locale;
   const hasProfile = controller.hasProfile();
 
   return (
@@ -20,6 +19,14 @@ export function TitleScreen(): JSX.Element {
         </div>
 
         <p class="title-lead">{t('title.lead')}</p>
+
+        <div class="title-ornament" aria-hidden="true">
+          <span class="title-ornament__line" />
+          <span class="title-ornament__diamond" />
+          <StarMark small />
+          <span class="title-ornament__diamond" />
+          <span class="title-ornament__line" />
+        </div>
 
         <div class="title-actions">
           {hasProfile ? (
@@ -61,26 +68,6 @@ export function TitleScreen(): JSX.Element {
             onClick={() => controller.navigate('about')}
           >
             {t('title.about')}
-          </button>
-        </div>
-
-        <div class="language-switch" role="group" aria-label={t('language.label')}>
-          <span class="language-switch__label">{t('language.label')}</span>
-          <button
-            type="button"
-            class={`chip${locale === 'id' ? ' is-active' : ''}`}
-            aria-pressed={locale === 'id'}
-            onClick={() => controller.setLocale('id')}
-          >
-            {t('language.id')}
-          </button>
-          <button
-            type="button"
-            class={`chip${locale === 'en' ? ' is-active' : ''}`}
-            aria-pressed={locale === 'en'}
-            onClick={() => controller.setLocale('en')}
-          >
-            {t('language.en')}
           </button>
         </div>
 

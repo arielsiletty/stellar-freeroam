@@ -186,6 +186,10 @@ function StellarCanvas(): preact.JSX.Element {
       render: (alpha, frameSeconds): void => {
         world.render(alpha, frameSeconds);
         const controller = runtime.controller;
+        if (controller) {
+          controller.setCameraHeading(world.playerCameraHeading);
+          controller.setPlayerMode(world.playerMode);
+        }
         const labels = runtime.labels;
         const inGame = controller !== null && controller.screen.value === 'game';
         if (labels) {

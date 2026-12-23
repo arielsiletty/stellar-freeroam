@@ -18,7 +18,7 @@ describe('Title and onboarding', () => {
   it('starts onboarding from title, validates nickname, saves appearance and enters the game', async () => {
     const onAdventureStart = vi.fn();
     const ui = await setupAt('title', { onAdventureStart });
-    buttonContaining(ui.container, 'Mulai').click();
+    buttonContaining(ui.container, 'Start').click();
     await flush();
     expect(ui.controller.screen.value).toBe('onboarding');
 
@@ -27,7 +27,7 @@ describe('Title and onboarding', () => {
     if (!form || !input) throw new Error('onboarding form missing');
     form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     await flush();
-    expect(ui.container.textContent).toContain('Nama panggilan wajib diisi.');
+    expect(ui.container.textContent).toContain('A nickname is required.');
     expect(ui.controller.screen.value).toBe('onboarding');
 
     input.value = '  Kirana  ';
@@ -42,7 +42,7 @@ describe('Title and onboarding', () => {
     select.value = 'scarf';
     select.dispatchEvent(new Event('change', { bubbles: true }));
     await flush();
-    expect(ui.container.textContent).toContain('id:onboarding.walletNotice');
+    expect(ui.container.textContent).toContain('en:onboarding.walletNotice');
 
     form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     await flush();
@@ -58,15 +58,15 @@ describe('Title and onboarding', () => {
     await flush();
     ui.store.setPlayer({ nickname: 'Kirana', bodyColor: 0x4a90d9, accessory: 'none' });
     await flush();
-    expect(buttonContaining(ui.container, 'Lanjutkan')).toBeDefined();
-    buttonContaining(ui.container, 'Lanjutkan').click();
+    expect(buttonContaining(ui.container, 'Continue')).toBeDefined();
+    buttonContaining(ui.container, 'Continue').click();
     await flush();
     expect(ui.controller.screen.value).toBe('game');
   });
 
   it('backs out of onboarding with common.back', async () => {
     const ui = await setupAt('onboarding');
-    buttonContaining(ui.container, 'id:common.back').click();
+    buttonContaining(ui.container, 'en:common.back').click();
     await flush();
     expect(ui.controller.screen.value).toBe('title');
   });
@@ -80,20 +80,20 @@ describe('Pause menu', () => {
     expect(ui.controller.screen.value).toBe('pause');
     expect(ui.container.querySelector('.pause-screen')).not.toBeNull();
     expect(ui.container.querySelector('.pause-backdrop')).not.toBeNull();
-    expect(buttonContaining(ui.container, 'Lanjut')).toBeDefined();
-    expect(buttonContaining(ui.container, 'id:pause.journal')).toBeDefined();
-    expect(buttonContaining(ui.container, 'id:pause.map')).toBeDefined();
-    expect(buttonContaining(ui.container, 'id:pause.glossary')).toBeDefined();
-    expect(buttonContaining(ui.container, 'id:pause.settings')).toBeDefined();
-    expect(buttonContaining(ui.container, 'id:pause.quitToTitle')).toBeDefined();
+    expect(buttonContaining(ui.container, 'Resume')).toBeDefined();
+    expect(buttonContaining(ui.container, 'en:pause.journal')).toBeDefined();
+    expect(buttonContaining(ui.container, 'en:pause.map')).toBeDefined();
+    expect(buttonContaining(ui.container, 'en:pause.glossary')).toBeDefined();
+    expect(buttonContaining(ui.container, 'en:pause.settings')).toBeDefined();
+    expect(buttonContaining(ui.container, 'en:pause.quitToTitle')).toBeDefined();
 
-    buttonContaining(ui.container, 'Lanjut').click();
+    buttonContaining(ui.container, 'Resume').click();
     await flush();
     expect(ui.controller.screen.value).toBe('game');
 
     ui.controller.handleEscape();
     await flush();
-    buttonContaining(ui.container, 'id:pause.journal').click();
+    buttonContaining(ui.container, 'en:pause.journal').click();
     await flush();
     expect(ui.controller.screen.value).toBe('journal');
     ui.controller.handleEscape();
@@ -111,22 +111,22 @@ describe('Mission journal', () => {
     ui.controller.navigate('journal');
     await flush();
     expect(ui.container.querySelectorAll('.journal-chapter').length).toBe(2);
-    expect(ui.container.querySelector('.journal-chapter')?.textContent).toContain('Bab 0');
+    expect(ui.container.querySelector('.journal-chapter')?.textContent).toContain('Chapter 0');
     expect(byTestId(ui.container, 'journal-mission-m1').classList.contains('is-completed')).toBe(true);
     expect(byTestId(ui.container, 'journal-mission-m2').classList.contains('is-active')).toBe(true);
-    expect(byTestId(ui.container, 'journal-mission-m2').textContent).toContain('id:journal.status.active');
+    expect(byTestId(ui.container, 'journal-mission-m2').textContent).toContain('en:journal.status.active');
     expect(byTestId(ui.container, 'journal-mission-m3').classList.contains('is-locked')).toBe(true);
     expect(byTestId(ui.container, 'journal-mission-m3').querySelector('button')).toBeNull();
     expect(byTestId(ui.container, 'journal-mission-m1').querySelector('button')).toBeNull();
 
-    const track = buttonContaining(byTestId(ui.container, 'journal-mission-m2'), 'id:journal.track');
+    const track = buttonContaining(byTestId(ui.container, 'journal-mission-m2'), 'en:journal.track');
     track.click();
     await flush();
     expect(ui.controller.trackedMissionId.value).toBe('m2');
     expect(ui.storage.getItem('sf:ui:tracked-mission:v1')).toBe('m2');
     const active = byTestId(ui.container, 'journal-active');
-    expect(active.textContent).toContain('id:mission.m2.title');
-    const untrack = buttonContaining(byTestId(ui.container, 'journal-mission-m2'), 'id:journal.untrack');
+    expect(active.textContent).toContain('en:mission.m2.title');
+    const untrack = buttonContaining(byTestId(ui.container, 'journal-mission-m2'), 'en:journal.untrack');
     expect(untrack.getAttribute('aria-pressed')).toBe('true');
     untrack.click();
     await flush();
@@ -136,15 +136,15 @@ describe('Mission journal', () => {
     const badges = ui.container.querySelectorAll('.badge-tile');
     expect(badges.length).toBe(2);
     const earned = Array.from(badges).find((tile) => tile.getAttribute('data-earned') === 'true');
-    expect(earned?.textContent).toContain('id:badge.first.name');
-    expect(earned?.textContent).toContain('id:journal.badgeEarned');
+    expect(earned?.textContent).toContain('en:badge.first.name');
+    expect(earned?.textContent).toContain('en:journal.badgeEarned');
   });
 
   it('shows empty states when no mission catalog is available', async () => {
     const ui = await setupAt('journal', { catalogs: {} });
-    expect(ui.container.textContent).toContain('id:journal.empty');
-    expect(ui.container.textContent).toContain('id:journal.noBadges');
-    expect(ui.container.textContent).toContain('id:journal.noActive');
+    expect(ui.container.textContent).toContain('en:journal.empty');
+    expect(ui.container.textContent).toContain('en:journal.noBadges');
+    expect(ui.container.textContent).toContain('en:journal.noActive');
   });
 
   it('restores the tracked mission from storage', async () => {
@@ -165,25 +165,25 @@ describe('Map', () => {
     expect(markers.length).toBe(7);
     const wallet = ui.container.querySelector<HTMLButtonElement>('.map-marker--wallet');
     if (!wallet) throw new Error('wallet marker missing');
-    expect(wallet.getAttribute('aria-label')).toContain('id:district.wallet.name');
+    expect(wallet.getAttribute('aria-label')).toContain('en:district.wallet.name');
     wallet.click();
     await flush();
     const card = byTestId(ui.container, 'map-selected');
-    expect(card.textContent).toContain('id:district.wallet.name');
-    expect(card.textContent).toContain('id:district.wallet.description');
+    expect(card.textContent).toContain('en:district.wallet.name');
+    expect(card.textContent).toContain('en:district.wallet.description');
 
-    buttonContaining(card, 'id:map.setDestination').click();
+    buttonContaining(card, 'en:map.setDestination').click();
     await flush();
     expect(ui.controller.destination.value).toBe('wallet');
     const destination = byTestId(ui.container, 'map-destination');
-    expect(destination.textContent).toContain('id:district.wallet.name');
+    expect(destination.textContent).toContain('en:district.wallet.name');
     expect(ui.container.querySelector('.minimap')).toBeNull();
     expect(ui.container.querySelector('.map-marker--wallet')?.classList.contains('is-destination')).toBe(true);
 
-    buttonContaining(byTestId(ui.container, 'map-selected'), 'id:map.clearDestination').click();
+    buttonContaining(byTestId(ui.container, 'map-selected'), 'en:map.clearDestination').click();
     await flush();
     expect(ui.controller.destination.value).toBeNull();
-    expect(byTestId(ui.container, 'map-destination').textContent).toContain('id:map.noDestination');
+    expect(byTestId(ui.container, 'map-destination').textContent).toContain('en:map.noDestination');
   });
 
   it('allows setting the Soroswap market as destination', async () => {
@@ -194,8 +194,8 @@ describe('Map', () => {
     market.click();
     await flush();
     const card = byTestId(ui.container, 'map-selected');
-    expect(card.textContent).toContain('id:district.soroswap.description');
-    const set = buttonContaining(card, 'id:map.setDestination') as HTMLButtonElement;
+    expect(card.textContent).toContain('en:district.soroswap.description');
+    const set = buttonContaining(card, 'en:map.setDestination') as HTMLButtonElement;
     expect(set.disabled).toBe(false);
     set.click();
     await flush();
@@ -226,7 +226,7 @@ describe('Glossary', () => {
     expect(ui.controller.screen.value).toBe('glossary');
     expect(byTestId(ui.container, 'glossary-term-ledger').classList.contains('is-focused')).toBe(true);
     expect(ui.container.querySelectorAll('.glossary-entry').length).toBe(4);
-    expect(byTestId(ui.container, 'glossary-count').textContent).toBe('4 istilah');
+    expect(byTestId(ui.container, 'glossary-count').textContent).toBe('4 terms');
 
     const search = ui.container.querySelector<HTMLInputElement>('input[type="search"]');
     if (!search) throw new Error('search input missing');
@@ -234,10 +234,10 @@ describe('Glossary', () => {
     search.dispatchEvent(new Event('input', { bubbles: true }));
     await flush();
     expect(ui.container.querySelectorAll('.glossary-entry').length).toBe(1);
-    expect(byTestId(ui.container, 'glossary-count').textContent).toBe('1 istilah');
+    expect(byTestId(ui.container, 'glossary-count').textContent).toBe('1 terms');
     expect(byTestId(ui.container, 'glossary-term-fee')).not.toBeNull();
 
-    buttonContaining(ui.container, 'id:glossary.clearSearch').click();
+    buttonContaining(ui.container, 'en:glossary.clearSearch').click();
     await flush();
     expect(ui.container.querySelectorAll('.glossary-entry').length).toBe(4);
 
@@ -245,9 +245,9 @@ describe('Glossary', () => {
     search.dispatchEvent(new Event('input', { bubbles: true }));
     await flush();
     expect(byTestId(ui.container, 'glossary-empty')).toBeDefined();
-    expect(byTestId(ui.container, 'glossary-count').textContent).toBe('0 istilah');
+    expect(byTestId(ui.container, 'glossary-count').textContent).toBe('0 terms');
 
-    buttonContaining(ui.container, 'id:common.close').click();
+    buttonContaining(ui.container, 'en:common.close').click();
     await flush();
     expect(ui.controller.screen.value).toBe('game');
     expect(ui.controller.glossaryFocus.value).toBeNull();
@@ -289,8 +289,8 @@ describe('Transaction history', () => {
 
     const row = ui.container.querySelector('[data-testid="history-row"]');
     expect(row).not.toBeNull();
-    expect(row?.textContent).toContain('id:tx.kind.payment');
-    expect(row?.textContent).toContain('id:action.state.success');
+    expect(row?.textContent).toContain('en:tx.kind.payment');
+    expect(row?.textContent).toContain('en:action.state.success');
     expect(row?.textContent).toContain('10 XLM');
     expect(byTestId(ui.container, 'history-hash').textContent).toBe('txhash123');
     const link = ui.container.querySelector<HTMLAnchorElement>('a[target="_blank"]');
@@ -301,16 +301,16 @@ describe('Transaction history', () => {
     copy?.click();
     await flush();
     expect(ui.clipboardWrites).toEqual(['txhash123']);
-    expect(ui.container.textContent).toContain('Disalin');
+    expect(ui.container.textContent).toContain('Copied');
   });
 
   it('shows empty state and clears history on request', async () => {
     const ui = await setupAt('history');
-    expect(byTestId(ui.container, 'history-empty').textContent).toBe('id:history.empty');
+    expect(byTestId(ui.container, 'history-empty').textContent).toBe('en:history.empty');
     ui.bus.emit({ type: 'tx', kind: 'payment', state: 'success', detail: { hash: 'only-hash', kind: 'payment' } });
     await flush();
     expect(ui.container.querySelectorAll('[data-testid="history-row"]').length).toBe(1);
-    buttonContaining(ui.container, 'id:history.clear').click();
+    buttonContaining(ui.container, 'en:history.clear').click();
     await flush();
     expect(ui.controller.history.value).toEqual([]);
     expect(byTestId(ui.container, 'history-empty')).toBeDefined();
@@ -326,8 +326,8 @@ describe('Transaction history', () => {
     });
     await flush();
     const row = ui.container.querySelector('[data-testid="history-row"]');
-    expect(row?.textContent).toContain('id:errors.tx.failed');
-    expect(row?.textContent).toContain('id:history.noHash');
+    expect(row?.textContent).toContain('en:errors.tx.failed');
+    expect(row?.textContent).toContain('en:history.noHash');
     expect(ui.container.querySelector('.history-row__hash')).toBeNull();
   });
 });
@@ -335,9 +335,9 @@ describe('Transaction history', () => {
 describe('About', () => {
   it('renders description, controls, data note and credits', async () => {
     const ui = await setupAt('about');
-    expect(ui.container.textContent).toContain('id:about.whatTitle');
-    expect(ui.container.textContent).toContain('id:about.testnetTitle');
-    expect(ui.container.querySelectorAll('.about-controls__row').length).toBe(10);
+    expect(ui.container.textContent).toContain('en:about.whatTitle');
+    expect(ui.container.textContent).toContain('en:about.testnetTitle');
+    expect(ui.container.querySelectorAll('.about-controls__row').length).toBe(12);
     expect(ui.container.querySelectorAll('.credit-row').length).toBe(2);
     const links = ui.container.querySelectorAll<HTMLAnchorElement>('.credit-row__link');
     expect(links.length).toBe(1);
@@ -348,7 +348,7 @@ describe('About', () => {
 
   it('shows the empty credits message when no credits exist', async () => {
     const ui = await setupAt('about', { catalogs: {} });
-    expect(ui.container.textContent).toContain('id:about.creditsEmpty');
+    expect(ui.container.textContent).toContain('en:about.creditsEmpty');
   });
 });
 
@@ -366,17 +366,17 @@ describe('Offline and error screen', () => {
     await flush();
     expect(ui.controller.screen.value).toBe('offline');
     expect(ui.store.offline.value).toBe(true);
-    expect(ui.container.textContent).toContain('id:offline.title');
-    expect(ui.container.textContent).toContain('id:offline.description');
-    expect(byTestId(ui.container, 'offline-status').textContent).toBe('Luring');
+    expect(ui.container.textContent).toContain('en:offline.title');
+    expect(ui.container.textContent).toContain('en:offline.description');
+    expect(byTestId(ui.container, 'offline-status').textContent).toBe('Offline');
 
-    const retryButton = buttonContaining(ui.container, 'Coba lagi') as HTMLButtonElement;
+    const retryButton = buttonContaining(ui.container, 'Retry') as HTMLButtonElement;
     retryButton.click();
     await flush();
     expect(retry).toHaveBeenCalledTimes(1);
     expect(retryButton.disabled).toBe(true);
-    expect(retryButton.textContent).toBe('id:offline.retrying');
-    expect(byTestId(ui.container, 'offline-status').textContent).toBe('Memeriksa jaringan');
+    expect(retryButton.textContent).toBe('en:offline.retrying');
+    expect(byTestId(ui.container, 'offline-status').textContent).toBe('Checking the network');
 
     resolveRetry(true);
     await flush();
@@ -391,9 +391,9 @@ describe('Offline and error screen', () => {
     await ui.controller.retryNetwork();
     await flush();
     expect(ui.controller.screen.value).toBe('offline');
-    expect(ui.container.textContent).toContain('id:errors.network.unreachable');
+    expect(ui.container.textContent).toContain('en:errors.network.unreachable');
 
-    buttonContaining(ui.container, 'Lanjut tanpa jaringan').click();
+    buttonContaining(ui.container, 'Continue offline').click();
     await flush();
     expect(ui.controller.screen.value).toBe('game');
     expect(ui.store.offline.value).toBe(false);

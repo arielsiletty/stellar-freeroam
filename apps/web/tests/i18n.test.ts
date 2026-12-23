@@ -15,24 +15,24 @@ const bundles: LocaleBundles = {
 };
 
 describe('i18n', () => {
-  it('resolves keys in the default locale (id)', () => {
+  it('resolves keys in the default locale (en)', () => {
     const i18n = new I18n(bundles);
-    expect(i18n.currentLocale).toBe('id');
-    expect(i18n.t('greet', { name: 'Raka' })).toBe('Halo, Raka!');
+    expect(i18n.currentLocale).toBe('en');
+    expect(i18n.t('greet', { name: 'Raka' })).toBe('Hello, Raka!');
   });
 
-  it('switches locale and notifies listeners', () => {
+  it('switches locale explicitly and notifies listeners', () => {
     const i18n = new I18n(bundles);
     const seen: string[] = [];
     const unsubscribe = i18n.onChange((locale) => seen.push(locale));
 
-    i18n.setLocale('en');
-    i18n.setLocale('en');
+    i18n.setLocale('id');
+    i18n.setLocale('id');
     unsubscribe();
 
-    expect(i18n.currentLocale).toBe('en');
-    expect(i18n.t('greet', { name: 'Raka' })).toBe('Hello, Raka!');
-    expect(seen).toEqual(['en']);
+    expect(i18n.currentLocale).toBe('id');
+    expect(i18n.t('greet', { name: 'Raka' })).toBe('Halo, Raka!');
+    expect(seen).toEqual(['id']);
   });
 
   it('falls back to the key and warns when a key is missing', () => {

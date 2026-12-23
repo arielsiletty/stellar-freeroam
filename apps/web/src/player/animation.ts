@@ -9,7 +9,9 @@ export type CharacterState =
   | 'jump'
   | 'fall'
   | 'land'
-  | 'interact';
+  | 'interact'
+  | 'riding'
+  | 'flying';
 
 interface StateParams {
   legSwing: number;
@@ -49,13 +51,17 @@ function mixParams(from: StateParams, to: StateParams, t: number, out: StatePara
 /**
  * Procedural character animation state machine. States crossfade over 0.15 s
  * with sine-driven limb swing scaled by speed; landing applies a brief squash
- * (0.9 y for 0.1 s) and reduced motion disables the squash and bob.
+ * (0.9 y for 0.1 s) and reduced motion disables the squash and bob. Travel
+ * modes add a flight hover/pose and a seated horse gallop.
  */
 export class CharacterAnimator {
   state: CharacterState = 'idle';
   private previous: CharacterState = 'idle';
   private blendTimer = config.animation.blendTime;
   private phase = 0;
+  private flyPhase = 0;
+  private horsePhase = 0;
+  private horseSwingAmplitude = 0;
   private landTimer = 0;
   private interactTimer = 0;
 
@@ -75,6 +81,9 @@ export class CharacterAnimator {
     bob: 0,
     squashY: 1,
     squashXZ: 1,
+    mounted: false,
+    horsePhase: 0,
+    horseSwing: 0,
   };
 
   private readonly currentParams: StateParams = {
@@ -139,7 +148,11 @@ export class CharacterAnimator {
 
     const speed = controller.horizontalSpeed;
     let desired: CharacterState;
-    if (!controller.grounded) {
+    if (controller.flying) {
+      desired = 'flying';
+    } else if (controller.mounted) {
+      desired = 'riding';
+    } else if (!controller.grounded) {
       desired = controller.velocityY > 0 ? 'jump' : 'fall';
     } else if (this.interactTimer > 0) {
       desired = 'interact';
@@ -155,7 +168,7 @@ export class CharacterAnimator {
     this.transitionTo(desired);
 
     // Advance gait phase scaled by speed and state stride rate.
-    if (controller.grounded && speed > anim.idleSpeedThreshold) {
+    if (controller.grounded && !controller.mounted && speed > anim.idleSpeedThreshold) {
       const strideRate =
         this.state === 'run'
           ? anim.runStrideRate
@@ -164,6 +177,26 @@ export class CharacterAnimator {
             : 0;
       this.phase += speed * strideRate * dt;
       if (this.phase >= TWO_PI) this.phase %= TWO_PI;
+    }
+
+    // Flight hover phase and horse gallop phase advance independently.
+    this.flyPhase += anim.flyBobRate * dt;
+    if (this.flyPhase >= TWO_PI) this.flyPhase %= TWO_PI;
+
+    if (!controller.flying && controller.mounted) {
+      const moving = speed > anim.idleSpeedThreshold;
+      const mount = config.mount;
+      if (moving) {
+        this.horsePhase += speed * mount.gallopRate * dt;
+        if (this.horsePhase >= TWO_PI) this.horsePhase %= TWO_PI;
+      }
+      const speedRatio = Math.min(1, speed / config.movement.walkSpeed);
+      const targetSwing = moving ? mount.gallopSwing * speedRatio : 0;
+      const blendStep = dt / Math.max(anim.blendTime, 1e-4);
+      this.horseSwingAmplitude +=
+        (targetSwing - this.horseSwingAmplitude) * Math.min(1, blendStep);
+    } else {
+      this.horseSwingAmplitude = 0;
     }
 
     this.evaluate(this.previous, this.previousParams, speed);
@@ -184,7 +217,17 @@ export class CharacterAnimator {
     pose.armSpread = this.blendedParams.armSpread;
     pose.legSpread = this.blendedParams.legSpread;
     pose.legBend = this.blendedParams.legBend;
-    pose.bob = reduceMotion ? 0 : this.blendedParams.bob;
+    const mounted = controller.mounted && !controller.flying;
+    pose.mounted = mounted;
+    pose.horsePhase = this.horsePhase;
+    pose.horseSwing = mounted ? this.horseSwingAmplitude : 0;
+    const flyBob = Math.sin(this.flyPhase) * anim.flyBob;
+    const rideBob =
+      mounted && speed > anim.idleSpeedThreshold
+        ? Math.abs(Math.sin(this.horsePhase)) * anim.rideBob
+        : 0;
+    const rawBob = (desired === 'flying' ? flyBob : 0) + rideBob;
+    pose.bob = reduceMotion ? 0 : this.blendedParams.bob + rawBob;
 
     if (this.landTimer > 0 && !reduceMotion) {
       pose.squashY = anim.landSquashY;
@@ -240,6 +283,16 @@ export class CharacterAnimator {
       case 'fall':
         out.armRaise = anim.fallArmRaise;
         out.legSpread = anim.fallLegSpread;
+        break;
+      case 'flying':
+        out.armRaise = anim.flyArmRaise;
+        out.armSpread = anim.flyArmSpread;
+        out.legBend = anim.flyLegBend;
+        break;
+      case 'riding':
+        out.armRaise = anim.rideArmRaise;
+        out.legBend = anim.rideLegBend;
+        out.legSpread = anim.rideLegSpread;
         break;
       case 'interact':
         out.armRaiseRight = anim.interactArmRaise;

@@ -18,6 +18,7 @@ interface RigFixture {
   rig: PlayerRig;
   scene: Scene;
   store: ReturnType<typeof createStore>;
+  canvas: HTMLCanvasElement;
   steps: () => number;
   capsule: CharacterBody;
 }
@@ -72,7 +73,7 @@ function makeRig(): RigFixture {
     },
     store,
   );
-  return { rig, scene, store, steps: () => stepCount, capsule };
+  return { rig, scene, store, canvas, steps: () => stepCount, capsule };
 }
 
 function stepRig(rig: PlayerRig, count: number): void {
@@ -148,6 +149,82 @@ describe('PlayerRig integration (T02.1-T02.14)', () => {
     expect(scene.getObjectByName('player-dust')).toBeUndefined();
     rig.fixedUpdate(STEP);
     expect(steps()).toBe(before);
+    rig.dispose();
+  });
+});
+
+describe('PlayerRig travel modes and compass heading', () => {
+  it('reports onFoot, riding and flying modes and shows the horse while mounted', () => {
+    const { rig, scene } = makeRig();
+    expect(rig.playerMode).toBe('onFoot');
+
+    keyEvent('keydown', 'KeyR');
+    stepRig(rig, 1);
+    keyEvent('keyup', 'KeyR');
+    expect(rig.playerMode).toBe('riding');
+    rig.render(1);
+    expect(scene.getObjectByName('player-horse')?.visible).toBe(true);
+
+    keyEvent('keydown', 'KeyF');
+    stepRig(rig, 1);
+    keyEvent('keyup', 'KeyF');
+    expect(rig.playerMode).toBe('flying');
+    rig.render(1);
+    expect(scene.getObjectByName('player-horse')?.visible).toBe(false);
+
+    keyEvent('keydown', 'KeyF');
+    stepRig(rig, 1);
+    keyEvent('keyup', 'KeyF');
+    expect(rig.playerMode).toBe('onFoot');
+    rig.dispose();
+  });
+
+  it('ignores locked fly and mount presses', () => {
+    const { rig } = makeRig();
+    rig.setInputLocked(true);
+    keyEvent('keydown', 'KeyR');
+    stepRig(rig, 1);
+    keyEvent('keyup', 'KeyR');
+    keyEvent('keydown', 'KeyF');
+    stepRig(rig, 1);
+    keyEvent('keyup', 'KeyF');
+    expect(rig.playerMode).toBe('onFoot');
+
+    rig.setInputLocked(false);
+    keyEvent('keydown', 'KeyR');
+    stepRig(rig, 1);
+    keyEvent('keyup', 'KeyR');
+    expect(rig.playerMode).toBe('riding');
+    rig.dispose();
+  });
+
+  it('reports orbit camera heading in radians clockwise from north', () => {
+    const { rig, canvas } = makeRig();
+    expect(rig.cameraHeading).toBeCloseTo(config.camera.initialYaw, 9);
+    try {
+      Object.defineProperty(document, 'pointerLockElement', {
+        configurable: true,
+        get: () => canvas,
+      });
+      document.dispatchEvent(new Event('pointerlockchange'));
+      for (const [dx, dy] of [[40, 0], [40, 0], [40, 0]] as const) {
+        const event = new MouseEvent('mousemove');
+        Object.defineProperty(event, 'movementX', { value: dx });
+        Object.defineProperty(event, 'movementY', { value: dy });
+        document.dispatchEvent(event);
+      }
+      stepRig(rig, 1);
+    } finally {
+      Object.defineProperty(document, 'pointerLockElement', {
+        configurable: true,
+        get: () => null,
+      });
+      document.dispatchEvent(new Event('pointerlockchange'));
+    }
+    expect(rig.cameraHeading).toBeCloseTo(
+      config.camera.initialYaw + 120 * config.camera.sensitivity,
+      5,
+    );
     rig.dispose();
   });
 });

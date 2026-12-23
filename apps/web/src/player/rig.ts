@@ -98,6 +98,18 @@ export class PlayerRig {
     return this.focusPosZ;
   }
 
+  /** Camera orbit yaw in radians, clockwise from north (for HUD compass). */
+  get cameraHeading(): number {
+    return this.orbit.yaw;
+  }
+
+  /** Current travel mode derived from the controller state. */
+  get playerMode(): 'onFoot' | 'riding' | 'flying' {
+    if (this.controller.flying) return 'flying';
+    if (this.controller.mounted) return 'riding';
+    return 'onFoot';
+  }
+
   private reducedMotion(): boolean {
     return this.source.settings.value.accessibility.reduceMotion || this.mediaReduceMotion;
   }
@@ -120,6 +132,8 @@ export class PlayerRig {
     frame.journalPressed = false;
     frame.mapPressed = false;
     frame.pausePressed = false;
+    frame.flyPressed = false;
+    frame.mountPressed = false;
     frame.yawDelta = 0;
     frame.pitchDelta = 0;
     frame.zoomDelta = 0;

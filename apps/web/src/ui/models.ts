@@ -30,6 +30,9 @@ export interface BadgeCelebration {
   readonly badgeId: string;
 }
 
+/** Player travel mode shown in the HUD. */
+export type PlayerMode = 'onFoot' | 'riding' | 'flying';
+
 export interface BadgeEntry {
   readonly id: string;
   readonly nameKey: string;

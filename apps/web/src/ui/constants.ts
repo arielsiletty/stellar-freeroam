@@ -62,6 +62,8 @@ export const INPUT_ACTIONS: readonly InputAction[] = [
   'journal',
   'map',
   'pause',
+  'fly',
+  'mount',
 ];
 
 export const DISTRICT_ORDER: readonly DistrictKey[] = [
@@ -85,6 +87,8 @@ export const DISPLAY_KEY_BY_ACTION: Readonly<Record<InputAction, string>> = {
   journal: 'input.journal',
   map: 'input.map',
   pause: 'input.pause',
+  fly: 'input.fly',
+  mount: 'input.mount',
 };
 
 /** Short keycap labels derived from KeyboardEvent.code. */

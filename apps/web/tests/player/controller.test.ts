@@ -566,3 +566,136 @@ describe('PlayerController deterministic replay (T02.15)', () => {
     expect(divergenceIndex).toBeLessThan(25);
   });
 });
+
+describe('PlayerController horse mount and flight', () => {
+  const mount = config.mount;
+  const flight = config.flight;
+
+  it('mounts and dismounts only while grounded and scales ground speed', () => {
+    const sim = createSim(0, REST_Y, 0);
+    settle(sim);
+    expect(sim.controller.mounted).toBe(false);
+
+    sim.controller.update(STEP, input({ mountPressed: true }), 0);
+    expect(sim.controller.mounted).toBe(true);
+
+    for (let i = 0; i < 20; i += 1) {
+      sim.controller.update(STEP, input({ moveZ: 1 }), 0);
+    }
+    expect(sim.controller.horizontalSpeed).toBeCloseTo(
+      M.walkSpeed * mount.speedMultiplier,
+      5,
+    );
+
+    for (let i = 0; i < 20; i += 1) {
+      sim.controller.update(STEP, input({ moveZ: 1, runActive: true }), 0);
+    }
+    expect(sim.controller.horizontalSpeed).toBeCloseTo(
+      M.runSpeed * mount.speedMultiplier,
+      5,
+    );
+
+    sim.controller.update(STEP, input({ mountPressed: true }), 0);
+    expect(sim.controller.mounted).toBe(false);
+
+    // Mounting in mid-air is ignored.
+    const air = createSim(0, REST_Y + 10, 0, 0);
+    air.floorEnabled = false;
+    air.body.grounded = false;
+    air.controller.update(STEP, input({ mountPressed: true }), 0);
+    expect(air.controller.mounted).toBe(false);
+  });
+
+  it('starts flight with takeoff lift, cancels mounting and flies camera-relative', () => {
+    const sim = createSim(0, REST_Y, 0);
+    settle(sim);
+    sim.controller.update(STEP, input({ mountPressed: true }), 0);
+    expect(sim.controller.mounted).toBe(true);
+
+    sim.controller.update(STEP, input({ flyPressed: true }), 0);
+    expect(sim.controller.flying).toBe(true);
+    expect(sim.controller.mounted).toBe(false);
+    expect(sim.controller.velocityY).toBeGreaterThan(3);
+    expect(sim.controller.grounded).toBe(false);
+
+    for (let i = 0; i < 30; i += 1) {
+      sim.controller.update(STEP, input({ moveZ: 1 }), 0);
+    }
+    expect(sim.controller.horizontalSpeed).toBeCloseTo(flight.speed, 5);
+    expect(Math.abs(sim.controller.currentZ)).toBeGreaterThan(2);
+
+    // Camera yaw rotates horizontal flight direction.
+    const rotated = createSim(0, REST_Y, 0);
+    settle(rotated);
+    rotated.controller.update(STEP, input({ flyPressed: true }), 0);
+    for (let i = 0; i < 120; i += 1) {
+      rotated.controller.update(STEP, input({ moveZ: 1 }), Math.PI / 2);
+    }
+    expect(rotated.controller.currentX).toBeGreaterThan(5);
+    expect(Math.abs(rotated.controller.currentZ)).toBeLessThan(1e-6);
+  });
+
+  it('ascends while jump is held, descends while run is held and clamps altitude', () => {
+    const sim = createSim(0, REST_Y, 0);
+    settle(sim);
+    sim.controller.update(STEP, input({ flyPressed: true }), 0);
+
+    for (let i = 0; i < 40; i += 1) {
+      sim.controller.update(STEP, input({ jumpHeld: true }), 0);
+    }
+    expect(sim.controller.velocityY).toBeCloseTo(flight.verticalSpeed, 5);
+    const climbed = sim.controller.currentY;
+    expect(climbed).toBeGreaterThan(REST_Y + 1);
+
+    for (let i = 0; i < 50; i += 1) {
+      sim.controller.update(STEP, input({ runHeld: true }), 0);
+    }
+    expect(sim.controller.velocityY).toBeCloseTo(-flight.verticalSpeed, 5);
+    expect(sim.controller.currentY).toBeLessThan(climbed);
+
+    sim.body.y = flight.maxAltitude + 5;
+    sim.controller.update(STEP, input({ jumpHeld: true }), 0);
+    expect(sim.body.y).toBeLessThanOrEqual(flight.maxAltitude + 1e-6);
+    expect(sim.controller.velocityY).toBeLessThanOrEqual(0);
+  });
+
+  it('toggles flight off to fall and resets to the safe point below the kill plane', () => {
+    const sim = createSim(0, REST_Y, 0);
+    settle(sim);
+    const safeX = sim.controller.currentX;
+    const safeY = sim.controller.currentY;
+    const safeZ = sim.controller.currentZ;
+
+    sim.controller.update(STEP, input({ flyPressed: true }), 0);
+    for (let i = 0; i < 10; i += 1) {
+      sim.controller.update(STEP, input({ moveZ: 1 }), 0);
+    }
+    expect(sim.controller.currentY).toBeGreaterThan(REST_Y);
+
+    sim.controller.update(STEP, input({ flyPressed: true }), 0);
+    expect(sim.controller.flying).toBe(false);
+    expect(sim.controller.velocityY).toBeLessThan(1);
+    for (let i = 0; i < 10; i += 1) {
+      sim.controller.update(STEP, createInputFrame(), 0);
+      expect(sim.controller.flying).toBe(false);
+    }
+
+    const falling = createSim(0, REST_Y, 0);
+    settle(falling);
+    falling.floorEnabled = false;
+    falling.body.grounded = false;
+    falling.body.y = M.killPlaneY - 2;
+    falling.controller.update(STEP, input({ flyPressed: true }), 0);
+    expect(falling.controller.flying).toBe(false);
+    expect(falling.controller.currentX).toBe(0);
+    expect(falling.controller.currentY).toBe(REST_Y);
+    expect(falling.controller.currentZ).toBe(0);
+
+    sim.controller.teleport(safeX, safeY, safeZ);
+    sim.controller.update(STEP, input({ flyPressed: true }), 0);
+    expect(sim.controller.flying).toBe(true);
+    sim.controller.teleport(safeX, safeY, safeZ);
+    expect(sim.controller.flying).toBe(false);
+    expect(sim.controller.mounted).toBe(false);
+  });
+});

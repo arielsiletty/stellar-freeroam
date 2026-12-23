@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createStore } from '@core/store';
+import { createStore, type Settings } from '@core/store';
 import { setup, flush, buttonContaining } from './fixtures';
 
 async function openSettings(options: Parameters<typeof setup>[0] = {}): Promise<ReturnType<typeof setup>> {
@@ -57,11 +57,8 @@ describe('Settings screen and persistence', () => {
     await toggle(panel, 'highContrast');
     await toggle(panel, 'visualSoundCues');
 
-    const scaleButton = buttonContaining(panel, 'id:settings.textScale.125');
+    const scaleButton = buttonContaining(panel, 'en:settings.textScale.125');
     scaleButton.click();
-    await flush();
-    const langButton = buttonContaining(panel, 'English');
-    langButton.click();
     await flush();
 
     const settings = ui.store.settings.value;
@@ -102,14 +99,14 @@ describe('Settings screen and persistence', () => {
   it('remaps a key and cancels capture with Escape', async () => {
     const ui = await openSettings();
     const keyButtons = Array.from(ui.container.querySelectorAll<HTMLButtonElement>('.key-button'));
-    expect(keyButtons.length).toBe(10);
+    expect(keyButtons.length).toBe(12);
     const forward = keyButtons[0];
     if (!forward) throw new Error('forward button missing');
     expect(forward.textContent).toBe('W');
 
     forward.click();
     await flush();
-    expect(forward.textContent).toBe('id:settings.pressKey');
+    expect(forward.textContent).toBe('en:settings.pressKey');
 
     window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape', bubbles: true }));
     await flush();
@@ -126,25 +123,17 @@ describe('Settings screen and persistence', () => {
     expect(updated?.textContent).toBe('T');
   });
 
-  it('switches language live without reload and persists locale', async () => {
-    const ui = setup();
-    await flush();
-    const english = buttonContaining(ui.container, 'English');
-    english.click();
-    await flush();
+  it('locks locale to English and persists it without offering a language switch', async () => {
+    const ui = await openSettings();
     expect(ui.store.settings.value.locale).toBe('en');
-    expect(ui.container.textContent).toContain('Explore the testnet city.');
-    expect(ui.container.textContent).not.toContain('Jelajahi kota testnet.');
+    expect(ui.container.textContent).toContain('en:settings.title');
+    expect(ui.container.textContent).not.toContain('Bahasa Indonesia');
+    expect(ui.container.querySelector('.language-switch')).toBeNull();
     expect(document.documentElement.lang).toBe('en');
     expect(document.title).toBe('Stellar Freeroam');
-    expect(JSON.parse(window.localStorage.getItem('sf:settings:v1') ?? '{}')).toMatchObject({ locale: 'en' });
-
-    const indonesian = buttonContaining(ui.container, 'Bahasa Indonesia');
-    indonesian.click();
+    ui.store.patchSettings({ locale: 'id' } as unknown as Partial<Settings>);
     await flush();
-    expect(ui.store.settings.value.locale).toBe('id');
-    expect(ui.container.textContent).toContain('Jelajahi kota testnet.');
-    expect(document.documentElement.lang).toBe('id');
+    expect(ui.store.settings.value.locale).toBe('en');
   });
 
   it('shows account address and copies the secret only after confirmation', async () => {
@@ -153,34 +142,34 @@ describe('Settings screen and persistence', () => {
     const ui = await openSettings({
       account: { getAddress, getSecret },
     });
-    const showButton = buttonContaining(ui.container, 'id:settings.showAddress');
+    const showButton = buttonContaining(ui.container, 'en:settings.showAddress');
     showButton.click();
     await flush();
     expect(ui.container.querySelector('[data-testid="account-address"]')?.textContent).toBe('GABCDEF123');
 
-    const copyButton = buttonContaining(ui.container, 'id:settings.copySecret');
+    const copyButton = buttonContaining(ui.container, 'en:settings.copySecret');
     copyButton.click();
     await flush();
-    expect(ui.container.textContent).toContain('Kunci ini hanya untuk testnet.');
+    expect(ui.container.textContent).toContain('This key is for testnet only.');
     expect(ui.clipboardWrites).toEqual([]);
 
-    const confirm = buttonContaining(ui.container, 'Salin kunci');
+    const confirm = buttonContaining(ui.container, 'Copy key');
     confirm.click();
     await flush();
     expect(ui.clipboardWrites).toEqual(['SABCDEF123']);
-    expect(ui.container.textContent).toContain('Kunci rahasia disalin.');
+    expect(ui.container.textContent).toContain('Secret key copied.');
   });
 
   it('reports copy failure when no secret is available', async () => {
     const ui = await openSettings({ account: { getAddress: () => null, getSecret: () => null } });
-    expect(ui.container.textContent).toContain('id:settings.noWallet');
-    const copyButton = buttonContaining(ui.container, 'id:settings.copySecret');
+    expect(ui.container.textContent).toContain('en:settings.noWallet');
+    const copyButton = buttonContaining(ui.container, 'en:settings.copySecret');
     copyButton.click();
     await flush();
-    const confirm = buttonContaining(ui.container, 'Salin kunci');
+    const confirm = buttonContaining(ui.container, 'Copy key');
     confirm.click();
     await flush();
-    expect(ui.container.textContent).toContain('id:settings.copyFailed');
+    expect(ui.container.textContent).toContain('en:settings.copyFailed');
     expect(ui.clipboardWrites).toEqual([]);
   });
 
@@ -193,10 +182,10 @@ describe('Settings screen and persistence', () => {
     ui.store.setLedger(123);
     ui.storage.setItem('sf:ui:learning-seen:v1', JSON.stringify(['tx']));
 
-    buttonContaining(ui.container, 'id:settings.restartAdventure').click();
+    buttonContaining(ui.container, 'en:settings.restartAdventure').click();
     await flush();
-    expect(ui.container.textContent).toContain('id:settings.restartConfirm');
-    buttonContaining(ui.container, 'id:settings.restartConfirmButton').click();
+    expect(ui.container.textContent).toContain('en:settings.restartConfirm');
+    buttonContaining(ui.container, 'en:settings.restartConfirmButton').click();
     await flush();
     expect(onRestartAdventure).toHaveBeenCalledTimes(1);
     expect(ui.store.player.value.nickname).toBe('');
@@ -206,10 +195,10 @@ describe('Settings screen and persistence', () => {
 
     ui.controller.navigate('settings');
     await flush();
-    buttonContaining(ui.container, 'id:settings.deleteData').click();
+    buttonContaining(ui.container, 'en:settings.deleteData').click();
     await flush();
-    expect(ui.container.textContent).toContain('id:settings.deleteConfirm');
-    buttonContaining(ui.container, 'id:settings.deleteConfirmButton').click();
+    expect(ui.container.textContent).toContain('en:settings.deleteConfirm');
+    buttonContaining(ui.container, 'en:settings.deleteConfirmButton').click();
     await flush();
     expect(onDeleteData).toHaveBeenCalledTimes(1);
     expect(ui.storage.getItem('sf:ui:learning-seen:v1')).toBeNull();

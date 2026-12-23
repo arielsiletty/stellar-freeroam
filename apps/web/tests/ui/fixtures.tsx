@@ -24,8 +24,6 @@ const OVERRIDES: Record<'id' | 'en', Record<string, string>> = {
     'title.settings': 'Pengaturan',
     'title.about': 'Tentang',
     'title.testnetNotice': 'Hanya testnet, tanpa uang sungguhan.',
-    'language.id': 'Bahasa Indonesia',
-    'language.en': 'English',
     'pause.resume': 'Lanjut',
     'pause.title': 'Jeda',
     'onboarding.start': 'Mulai petualangan',
@@ -53,6 +51,7 @@ const OVERRIDES: Record<'id' | 'en', Record<string, string>> = {
     'history.amount': '{amount} XLM',
     'history.count': '{count} transaksi',
     'hud.badgeCelebration': 'Lencana: {name}',
+    'hud.discoveriesValue': '{found} dari {total} tempat ditemukan',
   },
   en: {
     'app.name': 'Stellar Freeroam',
@@ -63,8 +62,6 @@ const OVERRIDES: Record<'id' | 'en', Record<string, string>> = {
     'title.settings': 'Settings',
     'title.about': 'About',
     'title.testnetNotice': 'Testnet only, no real money.',
-    'language.id': 'Bahasa Indonesia',
-    'language.en': 'English',
     'pause.resume': 'Resume',
     'pause.title': 'Paused',
     'onboarding.start': 'Start adventure',
@@ -92,6 +89,7 @@ const OVERRIDES: Record<'id' | 'en', Record<string, string>> = {
     'history.amount': '{amount} XLM',
     'history.count': '{count} transactions',
     'hud.badgeCelebration': 'Badge: {name}',
+    'hud.discoveriesValue': '{found} of {total} places found',
   },
 };
 

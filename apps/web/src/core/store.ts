@@ -2,6 +2,8 @@ import { signal, type ReadonlySignal } from '@preact/signals';
 import type { PerformanceMode } from './events';
 
 export type Locale = 'id' | 'en';
+/** Player-facing UI locale; the game ships English-only. */
+export type UiLocale = 'en';
 export type QualityTierSetting = 'auto' | 'low' | 'medium' | 'high';
 export type PixelRatioSetting = 'auto' | '0.75' | '1' | '1.5' | '2';
 export type TextScale = 1 | 1.25 | 1.5;
@@ -53,7 +55,7 @@ export interface MissionProgress {
 }
 
 export interface Settings {
-  readonly locale: Locale;
+  readonly locale: UiLocale;
   readonly graphics: GraphicsSettings;
   readonly audio: AudioSettings;
   readonly controls: ControlSettings;
@@ -63,7 +65,7 @@ export interface Settings {
 const STORAGE_KEY = 'sf:settings:v1';
 
 export const defaultSettings: Settings = {
-  locale: 'id',
+  locale: 'en',
   graphics: {
     quality: 'auto',
     pixelRatio: 'auto',
@@ -87,6 +89,8 @@ export const defaultSettings: Settings = {
       journal: 'KeyJ',
       map: 'KeyM',
       pause: 'Escape',
+      fly: 'KeyF',
+      mount: 'KeyR',
     },
   },
   accessibility: {
@@ -105,7 +109,6 @@ export interface Store {
   readonly ledger: ReadonlySignal<number>;
   readonly offline: ReadonlySignal<boolean>;
 
-  setLocale(locale: Locale): void;
   patchSettings(patch: SettingsPatch): void;
   setPlayer(profile: PlayerProfile): void;
   setWallet(wallet: WalletState): void;
@@ -136,10 +139,19 @@ function loadSettings(): Settings {
 
 function mergeSettings(base: Settings, patch: SettingsPatch): Settings {
   const next: Settings = {
-    locale: patch.locale ?? base.locale,
+    // The game UI is English-only; persisted or patched locales are ignored.
+    locale: 'en',
     graphics: { ...base.graphics, ...patch.graphics },
     audio: { ...base.audio, ...patch.audio },
-    controls: { ...base.controls, ...patch.controls },
+    controls: {
+      ...base.controls,
+      ...patch.controls,
+      bindings: {
+        ...defaultSettings.controls.bindings,
+        ...base.controls.bindings,
+        ...patch.controls?.bindings,
+      },
+    },
     accessibility: { ...base.accessibility, ...patch.accessibility },
   };
   return next;
@@ -182,11 +194,6 @@ export function createStore(initial?: Partial<Settings>): Store {
     missions: missionsSignal,
     ledger: ledgerSignal,
     offline: offlineSignal,
-
-    setLocale(locale: Locale): void {
-      settingsSignal.value = { ...settingsSignal.value, locale };
-      persist(settingsSignal.value);
-    },
 
     patchSettings(patch: SettingsPatch): void {
       settingsSignal.value = mergeSettings(settingsSignal.value, patch);

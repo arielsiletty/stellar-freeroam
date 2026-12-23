@@ -88,10 +88,10 @@ describe('Action panel and hold-to-confirm', () => {
     expect(panel?.getAttribute('role')).toBe('dialog');
     expect(panel?.getAttribute('aria-modal')).toBe('true');
     expect(panel?.dataset['actionPhase']).toBe('preview');
-    expect(ui.container.textContent).toContain('id:action.effectLabel');
-    expect(ui.container.textContent).toContain('id:action.costLabel');
-    expect(ui.container.textContent).toContain('id:action.changeLabel');
-    expect(ui.container.textContent).toContain('Tahan 0.6 detik');
+    expect(ui.container.textContent).toContain('en:action.effectLabel');
+    expect(ui.container.textContent).toContain('en:action.costLabel');
+    expect(ui.container.textContent).toContain('en:action.changeLabel');
+    expect(ui.container.textContent).toContain('Hold for 0.6 seconds');
     expect(run).not.toHaveBeenCalled();
   });
 
@@ -166,7 +166,7 @@ describe('Action panel and hold-to-confirm', () => {
     fake.emit('signing');
     await flush();
     expect(ui.container.querySelector<HTMLElement>('.action-panel')?.dataset['actionState']).toBe('signing');
-    expect(ui.container.textContent).toContain('id:action.state.signing');
+    expect(ui.container.textContent).toContain('en:action.state.signing');
 
     fake.emit('submitted', 'deadbeef');
     await flush();
@@ -177,10 +177,10 @@ describe('Action panel and hold-to-confirm', () => {
     fake.emit('success', 'deadbeef');
     await flush();
     expect(ui.container.querySelector<HTMLElement>('.action-panel')?.dataset['actionState']).toBe('success');
-    expect(ui.container.textContent).toContain('id:action.successHint');
+    expect(ui.container.textContent).toContain('en:action.successHint');
 
     const close = Array.from(ui.container.querySelectorAll('button')).find(
-      (button) => button.textContent?.trim() === 'id:common.close',
+      (button) => button.textContent?.trim() === 'en:common.close',
     );
     close?.click();
     await flush();
@@ -201,11 +201,11 @@ describe('Action panel and hold-to-confirm', () => {
     await flush();
     const panel = ui.container.querySelector<HTMLElement>('.action-panel');
     expect(panel?.dataset['actionState']).toBe('timeout');
-    expect(ui.container.textContent).toContain('id:action.timeoutHint');
+    expect(ui.container.textContent).toContain('en:action.timeoutHint');
     expect(run).toHaveBeenCalledTimes(1);
 
     const recheck = Array.from(ui.container.querySelectorAll('button')).find(
-      (button) => button.textContent?.trim() === 'id:action.checkStatus',
+      (button) => button.textContent?.trim() === 'en:action.checkStatus',
     );
     expect(recheck).toBeDefined();
     recheck?.click();
@@ -221,7 +221,7 @@ describe('Action panel and hold-to-confirm', () => {
       request: makeRequest({ run, previewErrorKey: 'errors.payment.insufficient' }),
     });
     const panel = ui.container.querySelector('.action-panel');
-    expect(panel?.textContent).toContain('id:errors.payment.insufficient');
+    expect(panel?.textContent).toContain('en:errors.payment.insufficient');
     const hold = ui.container.querySelector<HTMLButtonElement>('.hold-button');
     expect(hold?.disabled).toBe(true);
     await ui.controller.startAction();
@@ -242,7 +242,7 @@ describe('Action panel and hold-to-confirm', () => {
     await ui.controller.startAction();
     await flush();
     expect(ui.container.querySelector<HTMLElement>('.action-panel')?.dataset['actionState']).toBe('failed');
-    expect(ui.container.textContent).toContain('id:errors.tx.failed');
+    expect(ui.container.textContent).toContain('en:errors.tx.failed');
 
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
     await flush();

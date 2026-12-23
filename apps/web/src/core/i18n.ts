@@ -22,7 +22,7 @@ export class I18n {
   private readonly missing = new Set<string>();
   private readonly listeners = new Set<(locale: Locale) => void>();
 
-  constructor(bundles: LocaleBundles, locale: Locale = 'id') {
+  constructor(bundles: LocaleBundles, locale: Locale = 'en') {
     this.bundles = bundles;
     this.locale = locale;
   }

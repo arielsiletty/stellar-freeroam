@@ -35,7 +35,7 @@
 .ui-root .pause-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(8, 12, 22, 0.62);
+  background: rgba(8, 10, 18, 0.55);
 }
 
 .ui-root.high-contrast .pause-backdrop {
@@ -45,13 +45,13 @@
 .ui-root .panel {
   position: relative;
   pointer-events: auto;
-  width: min(960px, 100%);
+  width: min(560px, 100%);
   max-height: calc(100vh - 32px);
   overflow-y: auto;
-  padding: clamp(16px, 2.4vw, 28px);
+  padding: clamp(20px, 3vw, 32px);
   background: var(--ui-panel);
-  border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius-lg);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-md);
   box-shadow: var(--ui-shadow);
 }
 
@@ -65,14 +65,19 @@
 
 .ui-root .panel-title {
   margin: 0;
-  font-size: 1.25rem;
+  font-family: var(--ui-font-display);
+  font-size: 1.5rem;
+  font-weight: normal;
   line-height: 1.25;
+  letter-spacing: 3px;
+  color: var(--ui-accent);
 }
 
 .ui-root .panel-hint {
-  margin: 6px 0 0;
+  margin: 14px 0 0;
   color: var(--ui-text-muted);
-  font-size: 0.9rem;
+  font-size: 0.78rem;
+  text-align: center;
 }
 
 .ui-root .panel-actions {
@@ -81,30 +86,32 @@
   align-items: center;
   justify-content: flex-end;
   gap: 10px;
-  margin-top: 16px;
+  margin-top: 18px;
 }
 
 .ui-root .screen-title {
   margin: 0;
-  font-size: 1.6rem;
+  font-family: var(--ui-font-display);
+  font-size: 1.5rem;
+  font-weight: normal;
   line-height: 1.2;
-  letter-spacing: 0.01em;
+  letter-spacing: 3px;
+  color: var(--ui-accent);
 }
 
 .ui-root .hud-panel__eyebrow {
   display: block;
   color: var(--ui-text-muted);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.09em;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
 .ui-root .form-error {
   margin: 8px 0 0;
   padding: 8px 12px;
-  color: #fff3f1;
-  background: rgba(130, 38, 34, 0.75);
+  color: #ffe8e4;
+  background: rgba(84, 32, 28, 0.72);
   border: 1px solid var(--ui-danger);
   border-radius: var(--ui-radius-sm);
   font-size: 0.9rem;
@@ -118,11 +125,11 @@
 .ui-root .locked-note,
 .ui-root .warning-panel {
   padding: 10px 12px;
-  color: #fff5dd;
-  background: rgba(112, 70, 16, 0.72);
-  border: 1px solid var(--ui-warn);
+  color: #f4e6c8;
+  background: rgba(72, 52, 18, 0.72);
+  border: 1px solid rgba(230, 185, 106, 0.55);
   border-radius: var(--ui-radius-sm);
-  font-size: 0.9rem;
+  font-size: 0.86rem;
 }
 
 .ui-root.high-contrast .locked-note,
@@ -135,7 +142,7 @@
 .ui-root .hash-row__value,
 .ui-root .address-value {
   font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   overflow-wrap: anywhere;
 }
 
@@ -146,7 +153,9 @@
 
 .ui-root.reduce-motion .screen-frame,
 .ui-root.reduce-motion .minimap__player,
-.ui-root.reduce-motion .boot-spinner {
+.ui-root.reduce-motion .boot-spinner,
+.ui-root.reduce-motion .hud-prompt,
+.ui-root.reduce-motion .hud-compass__strip {
   animation-name: ui-screen-fade;
   animation-duration: var(--ui-transition-ms, 180ms);
 }
@@ -154,7 +163,9 @@
 @media (prefers-reduced-motion: reduce) {
   .ui-root .screen-frame,
   .ui-root .minimap__player,
-  .ui-root .boot-spinner {
+  .ui-root .boot-spinner,
+  .ui-root .hud-prompt,
+  .ui-root .hud-compass__strip {
     animation-name: ui-screen-fade;
   }
 }
@@ -162,7 +173,7 @@
 @keyframes ui-screen-enter {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;

@@ -51,12 +51,12 @@ describe('WorkshopScreen', () => {
       expect(byTestId(ui.container, `workshop-template-${id}`)).toBeTruthy();
     }
     expect(ui.container.querySelector('.workshop-privacy')?.textContent).toContain(
-      'id:workshop.privacyWarning',
+      'en:workshop.privacyWarning',
     );
     expect(byTestId(ui.container, 'workshop-wasm-state').dataset['status']).toBe('verified');
     expect(ui.container.querySelectorAll('.source-line__highlight').length).toBeGreaterThan(0);
     expect(ui.container.querySelector('.workshop-building-preview')?.textContent).toContain(
-      'id:workshop.model.counter-tower',
+      'en:workshop.model.counter-tower',
     );
     expect(ui.container.querySelector('.workshop-contracts')).toBeNull();
 
@@ -117,16 +117,16 @@ describe('WorkshopScreen', () => {
 
     const option = byTestId(ui.container, 'workshop-contract-option');
     expect(option.textContent).toContain(deployed.contractId);
-    expect(option.textContent).toContain('id:workshop.template.counter.name');
+    expect(option.textContent).toContain('en:workshop.template.counter.name');
     expect(byTestId(ui.container, 'workshop-function-increment').textContent).toContain(
-      'id:workshop.function.counter.increment',
+      'en:workshop.function.counter.increment',
     );
 
     const getButton = byTestId<HTMLButtonElement>(ui.container, 'workshop-function-get');
     getButton.click();
     await flush();
     const readButton = byTestId<HTMLButtonElement>(ui.container, 'workshop-invoke-button');
-    expect(readButton.textContent).toContain('id:workshop.invoke.readButton');
+    expect(readButton.textContent).toContain('en:workshop.invoke.readButton');
     readButton.click();
     await waitFor(() => h.runtime.readback.value.status === 'ready');
     await flush();
@@ -164,13 +164,13 @@ describe('NearbyContractValues HUD', () => {
     await flush();
 
     const panel = byTestId(ui.container, 'nearby-contracts');
-    expect(panel.textContent).toContain('id:workshop.nearby.label');
-    expect(panel.textContent).toContain('id:workshop.template.counter.name');
+    expect(panel.textContent).toContain('en:workshop.nearby.label');
+    expect(panel.textContent).toContain('en:workshop.template.counter.name');
     expect(panel.textContent).toContain('0');
     const contractId = h.runtime.contracts.value[0]?.contractId;
     if (!contractId) throw new Error('contract missing');
     expect(byTestId(ui.container, `nearby-contract-${contractId}`).textContent).toContain(
-      'id:workshop.nearby.distance',
+      'en:workshop.nearby.distance',
     );
   });
 });

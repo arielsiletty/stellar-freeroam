@@ -11,7 +11,9 @@ export type InputAction =
   | 'interact'
   | 'journal'
   | 'map'
-  | 'pause';
+  | 'pause'
+  | 'fly'
+  | 'mount';
 
 export type BindingMap = Readonly<Record<InputAction, string>>;
 
@@ -26,6 +28,8 @@ const BINDING_ACTION_LIST: readonly InputAction[] = [
   'journal',
   'map',
   'pause',
+  'fly',
+  'mount',
 ];
 
 /** Default keyboard bindings matching the store defaults (WASD + Space/Shift). */
@@ -40,6 +44,8 @@ export const DEFAULT_BINDINGS: BindingMap = {
   journal: 'KeyJ',
   map: 'KeyM',
   pause: 'Escape',
+  fly: 'KeyF',
+  mount: 'KeyR',
 };
 
 /** Structural subset of a standard-mapping gamepad used by the sampler. */
@@ -89,6 +95,8 @@ export interface GamepadSnapshot {
   journal: boolean;
   map: boolean;
   pause: boolean;
+  fly: boolean;
+  mount: boolean;
   buttons: boolean[];
 }
 
@@ -106,6 +114,8 @@ export function createGamepadSnapshot(): GamepadSnapshot {
     journal: false,
     map: false,
     pause: false,
+    fly: false,
+    mount: false,
     buttons: new Array<boolean>(16).fill(false),
   };
 }
@@ -114,6 +124,8 @@ const STICK = 0;
 const BUTTON_JUMP = 0;
 const BUTTON_INTERACT = 2;
 const BUTTON_JOURNAL = 3;
+const BUTTON_MOUNT = 1;
+const BUTTON_FLY = 4;
 const BUTTON_RUN = 5;
 const BUTTON_MAP = 8;
 const BUTTON_PAUSE = 9;
@@ -149,6 +161,8 @@ export function readStandardGamepad(
     out.journal = false;
     out.map = false;
     out.pause = false;
+    out.fly = false;
+    out.mount = false;
     out.buttons.fill(false);
     moveScratch.x = 0;
     moveScratch.y = 0;
@@ -190,6 +204,8 @@ export function readStandardGamepad(
   out.journal = out.buttons[BUTTON_JOURNAL] ?? false;
   out.map = out.buttons[BUTTON_MAP] ?? false;
   out.pause = out.buttons[BUTTON_PAUSE] ?? false;
+  out.fly = out.buttons[BUTTON_FLY] ?? false;
+  out.mount = out.buttons[BUTTON_MOUNT] ?? false;
 }
 
 /**

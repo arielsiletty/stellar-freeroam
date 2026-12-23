@@ -36,9 +36,10 @@ describe('UI CSS constraints', () => {
     expect(css['base.css']).toContain('@keyframes ui-screen-fade');
   });
 
-  it('defines one sans font stack, rounded tokens, flat colors and a high-contrast theme', () => {
+  it('defines a body font stack and display serif, rounded tokens, theme colors and a high-contrast theme', () => {
     expect(css['tokens.css']).toMatch(/--ui-font:\s*[^;]+;/);
-    expect(css['tokens.css']).toContain('--ui-radius-sm: 8px;');
+    expect(css['tokens.css']).toMatch(/--ui-font-display:\s*[^;]*serif;/);
+    expect(css['tokens.css']).toContain('--ui-radius-sm: 6px;');
     expect(css['tokens.css']).toContain('--ui-base-font: 16px;');
     expect(css['tokens.css']).toContain('.ui-root.high-contrast');
     expect(css['tokens.css']).toContain('--ui-panel: #000000;');

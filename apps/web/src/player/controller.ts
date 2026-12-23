@@ -56,6 +56,8 @@ export class PlayerController {
   private safeZ: number;
   private prevYawValue = 0;
   private lastYaw = 0;
+  private flyingFlag = false;
+  private mountedFlag = false;
 
   // Interpolation snapshot: previous and current fixed-step positions.
   private prevX: number;
@@ -126,6 +128,16 @@ export class PlayerController {
     return this.body.grounded;
   }
 
+  /** True while the character is in flight mode. */
+  get flying(): boolean {
+    return this.flyingFlag;
+  }
+
+  /** True while the character is riding the horse mount. */
+  get mounted(): boolean {
+    return this.mountedFlag;
+  }
+
   /** True if a landing occurred during the last fixed step. */
   get landed(): boolean {
     return this.landPending;
@@ -169,6 +181,38 @@ export class PlayerController {
     this.prevZ = this.currZ;
     this.prevYawValue = this.lastYaw;
     this.jumpPending = false;
+
+    // Ride toggles on the ground; flying toggles in the air or from the ground.
+    if (input.mountPressed && !this.flyingFlag) {
+      if (this.mountedFlag) {
+        this.mountedFlag = false;
+      } else if (body.grounded) {
+        this.mountedFlag = true;
+      }
+    }
+    if (input.flyPressed) {
+      if (this.flyingFlag) {
+        this.flyingFlag = false;
+        this.jumpCut = true;
+      } else {
+        this.flyingFlag = true;
+        this.mountedFlag = false;
+        this.vy = config.flight.takeoffVelocity;
+        this.coyote = 0;
+        this.jumpBuffer = 0;
+        this.jumpCut = true;
+        body.grounded = false;
+      }
+    }
+
+    if (this.flyingFlag) {
+      this.updateFlight(dt, input, cameraYaw);
+      this.currX = body.x;
+      this.currY = body.y;
+      this.currZ = body.z;
+      return;
+    }
+
     const wasGrounded = body.grounded;
 
     // Coyote timer is refreshed while grounded, then counts down in the air.
@@ -226,7 +270,8 @@ export class PlayerController {
       dirZ /= inputLength;
     }
 
-    const targetSpeed = input.runActive ? movement.runSpeed : movement.walkSpeed;
+    const speedScale = this.mountedFlag ? config.mount.speedMultiplier : 1;
+    const targetSpeed = (input.runActive ? movement.runSpeed : movement.walkSpeed) * speedScale;
     const targetVx = hasInput ? dirX * targetSpeed : 0;
     const targetVz = hasInput ? dirZ * targetSpeed : 0;
 
@@ -234,7 +279,7 @@ export class PlayerController {
     if (body.grounded) {
       accelRate = hasInput
         ? targetSpeed / movement.accelTime
-        : movement.walkSpeed / movement.stopTime;
+        : (movement.walkSpeed * speedScale) / movement.stopTime;
     } else {
       accelRate = hasInput
         ? (targetSpeed / movement.accelTime) * movement.airControl
@@ -292,6 +337,58 @@ export class PlayerController {
     this.currZ = body.z;
   }
 
+  private updateFlight(dt: number, input: InputFrame, cameraYaw: number): void {
+    const flight = config.flight;
+    const body = this.body;
+
+    const sinYaw = Math.sin(cameraYaw);
+    const cosYaw = Math.cos(cameraYaw);
+    let dirX = cosYaw * input.moveX + sinYaw * input.moveZ;
+    let dirZ = sinYaw * input.moveX - cosYaw * input.moveZ;
+    const inputLength = Math.hypot(dirX, dirZ);
+    const hasInput = inputLength > 0.0001;
+    if (hasInput && inputLength > 1) {
+      dirX /= inputLength;
+      dirZ /= inputLength;
+    }
+
+    const targetVx = hasInput ? dirX * flight.speed : 0;
+    const targetVz = hasInput ? dirZ * flight.speed : 0;
+    const maxDelta = (flight.speed / flight.accelTime) * dt;
+    this.vx = approach(this.vx, targetVx, maxDelta);
+    this.vz = approach(this.vz, targetVz, maxDelta);
+
+    if (hasInput) {
+      const desiredYaw = Math.atan2(dirX, -dirZ);
+      const diff = wrapAngle(desiredYaw - this.lastYaw);
+      const maxTurn = flight.turnRate * dt;
+      if (Math.abs(diff) <= maxTurn) {
+        this.lastYaw = desiredYaw;
+      } else {
+        this.lastYaw = wrapAngle(this.lastYaw + Math.sign(diff) * maxTurn);
+      }
+    }
+
+    const verticalInput = (input.jumpHeld ? 1 : 0) - (input.runHeld ? 1 : 0);
+    const targetVy = verticalInput * flight.verticalSpeed;
+    const maxVyDelta = (flight.verticalSpeed / flight.accelTime) * dt;
+    this.vy = approach(this.vy, targetVy, maxVyDelta);
+
+    body.move(this.vx * dt, this.vy * dt, this.vz * dt);
+    this.stepPhysics();
+    body.grounded = false;
+
+    if (body.y > flight.maxAltitude) {
+      const excess = flight.maxAltitude - body.y;
+      if (excess < 0) body.move(0, excess, 0);
+      if (this.vy > 0) this.vy = 0;
+    }
+    if (body.y < config.movement.killPlaneY) {
+      this.teleport(this.safeX, this.safeY, this.safeZ);
+      this.flyingFlag = false;
+    }
+  }
+
   /** Teleport body and clear interpolation/velocity state. */
   teleport(x: number, y: number, z: number): void {
     this.body.teleport(x, y, z);
@@ -302,6 +399,8 @@ export class PlayerController {
     this.jumpBuffer = 0;
     this.jumpCut = false;
     this.jumpPending = false;
+    this.flyingFlag = false;
+    this.mountedFlag = false;
     this.prevX = this.currX = x;
     this.prevY = this.currY = y;
     this.prevZ = this.currZ = z;

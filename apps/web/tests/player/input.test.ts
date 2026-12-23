@@ -559,3 +559,75 @@ describe('InputSampler', () => {
     keyUp('KeyL');
   });
 });
+
+describe('InputSampler flight and mount bindings', () => {
+  let manager: InputManager | null = null;
+
+  afterEach(() => {
+    manager?.dispose();
+    manager = null;
+  });
+
+  it('emits keyboard fly and mount press edges', () => {
+    const store = createStore();
+    manager = new InputManager(document.createElement('canvas'));
+    const sampler = new InputSampler(manager);
+    const frame = createInputFrame();
+    sampler.sample(frame, 1 / 60, store.settings.value, null);
+    expect(frame.flyPressed).toBe(false);
+    expect(frame.mountPressed).toBe(false);
+
+    keyDown('KeyF');
+    keyDown('KeyR');
+    sampler.sample(frame, 1 / 60, store.settings.value, null);
+    expect(frame.flyPressed).toBe(true);
+    expect(frame.mountPressed).toBe(true);
+
+    sampler.sample(frame, 1 / 60, store.settings.value, null);
+    expect(frame.flyPressed).toBe(false);
+    expect(frame.mountPressed).toBe(false);
+
+    keyUp('KeyF');
+    keyUp('KeyR');
+    sampler.sample(frame, 1 / 60, store.settings.value, null);
+    keyDown('KeyF');
+    sampler.sample(frame, 1 / 60, store.settings.value, null);
+    expect(frame.flyPressed).toBe(true);
+    keyUp('KeyF');
+  });
+
+  it('maps gamepad mount and fly buttons to edge-triggered presses', () => {
+    const store = createStore();
+    manager = new InputManager(document.createElement('canvas'));
+    const sampler = new InputSampler(manager);
+    const frame = createInputFrame();
+    const pad = makePad();
+    pressButton(pad, 1);
+    pressButton(pad, 4);
+    sampler.sample(frame, 1 / 60, store.settings.value, [pad]);
+    expect(frame.mountPressed).toBe(false);
+    expect(frame.flyPressed).toBe(false);
+
+    releaseButton(pad, 1);
+    releaseButton(pad, 4);
+    sampler.sample(frame, 1 / 60, store.settings.value, [pad]);
+
+    pressButton(pad, 1);
+    pressButton(pad, 4);
+    sampler.sample(frame, 1 / 60, store.settings.value, [pad]);
+    expect(frame.mountPressed).toBe(true);
+    expect(frame.flyPressed).toBe(true);
+
+    sampler.sample(frame, 1 / 60, store.settings.value, [pad]);
+    expect(frame.mountPressed).toBe(false);
+    expect(frame.flyPressed).toBe(false);
+
+    releaseButton(pad, 1);
+    releaseButton(pad, 4);
+    sampler.sample(frame, 1 / 60, store.settings.value, [pad]);
+    pressButton(pad, 1);
+    sampler.sample(frame, 1 / 60, store.settings.value, [pad]);
+    expect(frame.mountPressed).toBe(true);
+    expect(frame.flyPressed).toBe(false);
+  });
+});

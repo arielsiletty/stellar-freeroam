@@ -26,7 +26,6 @@ export function SettingsScreen(): JSX.Element {
   const { controller, store, clipboard } = useUi();
   const t = useT();
   const settings = store.settings.value;
-  const locale = settings.locale;
   const [capturing, setCapturing] = useState<InputAction | null>(null);
   const [showAddress, setShowAddress] = useState(false);
   const [secretStage, setSecretStage] = useState<'idle' | 'warn' | 'copied' | 'failed'>('idle');
@@ -264,30 +263,6 @@ export function SettingsScreen(): JSX.Element {
               />
               <span>{t('settings.toggleRun')}</span>
             </label>
-          </section>
-
-          <section class="settings-section" aria-labelledby="settings-language-heading">
-            <h2 id="settings-language-heading" class="settings-section__title">
-              {t('settings.section.language')}
-            </h2>
-            <div class="segmented" role="group" aria-label={t('language.label')}>
-              <button
-                type="button"
-                class={`chip${locale === 'id' ? ' is-active' : ''}`}
-                aria-pressed={locale === 'id'}
-                onClick={() => controller.setLocale('id')}
-              >
-                {t('language.id')}
-              </button>
-              <button
-                type="button"
-                class={`chip${locale === 'en' ? ' is-active' : ''}`}
-                aria-pressed={locale === 'en'}
-                onClick={() => controller.setLocale('en')}
-              >
-                {t('language.en')}
-              </button>
-            </div>
           </section>
 
           <section class="settings-section" aria-labelledby="settings-accessibility-heading">

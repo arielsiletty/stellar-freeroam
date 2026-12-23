@@ -25,8 +25,8 @@ describe('mission HUD surfaces', () => {
     await flush();
 
     const marker = byTestId(ui.container, 'mission-hint-marker');
-    expect(marker.textContent).toContain('id:mission.m1.title');
-    expect(byTestId(ui.container, 'mission-short-hint').textContent).toBe('id:mission.m1.desc');
+    expect(marker.textContent).toContain('en:mission.m1.title');
+    expect(byTestId(ui.container, 'mission-short-hint').textContent).toBe('en:mission.m1.desc');
     expect(marker.querySelector('.hud-hint-target__arrow svg')).not.toBeNull();
     expect(ui.container.querySelector('.hud-mission__hint')).toBeNull();
 
@@ -34,7 +34,7 @@ describe('mission HUD surfaces', () => {
     ui.controller.setPlayerPosition(10 - config.missions.hintNearDistance + 1, 10);
     await flush();
     expect(ui.container.querySelector('.hud-mission__hint')?.textContent).toBe(
-      'id:mission.m1.desc',
+      'en:mission.m1.desc',
     );
     expect(ui.controller.isInputLocked()).toBe(false);
   });
@@ -44,7 +44,7 @@ describe('mission HUD surfaces', () => {
     ui.controller.showBadgeCelebration('badge-first');
     await flush();
     const celebration = byTestId(ui.container, 'badge-celebration');
-    expect(celebration.textContent).toContain('id:badge.first.name');
+    expect(celebration.textContent).toContain('en:badge.first.name');
 
     celebration.querySelector<HTMLButtonElement>('.icon-button')?.click();
     await flush();
@@ -59,11 +59,11 @@ describe('mission HUD surfaces', () => {
 
     const offer = byTestId(ui.container, 'testnet-reset-offer');
     expect(offer.querySelector('[role="alertdialog"]')?.getAttribute('aria-modal')).toBe('true');
-    expect(offer.textContent).toContain('id:reset.title');
-    expect(offer.textContent).toContain('id:reset.body');
+    expect(offer.textContent).toContain('en:reset.title');
+    expect(offer.textContent).toContain('en:reset.body');
     expect(ui.controller.isInputLocked()).toBe(true);
 
-    buttonContaining(offer, 'id:reset.dismiss').click();
+    buttonContaining(offer, 'en:reset.dismiss').click();
     await flush();
     expect(ui.container.querySelector('[data-testid="testnet-reset-offer"]')).toBeNull();
     expect(ui.controller.testnetResetOffer.value).toBe(false);
@@ -72,7 +72,7 @@ describe('mission HUD surfaces', () => {
 
     ui.controller.offerTestnetReset();
     await flush();
-    buttonContaining(byTestId(ui.container, 'testnet-reset-offer'), 'id:reset.newAdventure').click();
+    buttonContaining(byTestId(ui.container, 'testnet-reset-offer'), 'en:reset.newAdventure').click();
     await flush();
     expect(onRestartAdventure).toHaveBeenCalledTimes(1);
     expect(ui.controller.testnetResetOffer.value).toBe(false);

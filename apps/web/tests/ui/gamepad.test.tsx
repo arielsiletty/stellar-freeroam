@@ -46,7 +46,7 @@ describe('Gamepad navigation', () => {
     const first = document.activeElement as HTMLElement;
     navigator.poll([makePad([0])]);
     expect(ui.controller.screen.value).toBe('onboarding');
-    expect(first.textContent).toContain('Mulai');
+    expect(first.textContent).toContain('Start');
 
     navigator.poll([makePad([])]);
     navigator.poll([makePad([1])]);

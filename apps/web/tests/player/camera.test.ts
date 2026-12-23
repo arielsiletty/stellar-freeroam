@@ -285,3 +285,21 @@ describe('OrbitCamera (T02.9, T02.10)', () => {
     capsule.dispose();
   });
 });
+
+describe('Third-person camera guard', () => {
+  it('keeps a positive orbit boom distance and stays behind the player', () => {
+    expect(config.camera.minDistance).toBeGreaterThan(0);
+    const orbit = new OrbitCamera(0, 0, 0);
+    const controller = asController(makeController());
+    const camera = makeCamera();
+    for (let i = 0; i < 80; i += 1) {
+      orbit.fixedUpdate(STEP, makeInput({ zoomDelta: -1 }), controller, false);
+    }
+    orbit.apply(1, camera, null, false);
+    expect(orbit.effectiveDistance).toBeGreaterThanOrEqual(config.camera.minDistance);
+    expect(camera.position.distanceTo(new Vector3(0, config.camera.pivotHeight, 0))).toBeGreaterThan(
+      config.camera.minDistance * 0.5,
+    );
+    expect(camera.position.z).toBeGreaterThan(0);
+  });
+});

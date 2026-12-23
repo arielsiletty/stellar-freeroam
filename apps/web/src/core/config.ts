@@ -662,6 +662,67 @@ export interface DistrictWorldConfig {
   readonly labelUpdateSeconds: number;
 }
 
+/** Flight mode tuning (toggle with the fly action). */
+export interface FlightConfig {
+  /** Horizontal cruise speed while flying in m/s. */
+  readonly speed: number;
+  /** Target vertical speed while rising or descending in m/s. */
+  readonly verticalSpeed: number;
+  /** Seconds to reach target horizontal or vertical speed. */
+  readonly accelTime: number;
+  /** Maximum body yaw rate while flying in rad/s. */
+  readonly turnRate: number;
+  /** Initial upward velocity applied when taking off in m/s. */
+  readonly takeoffVelocity: number;
+  /** Soft ceiling above ground in metres. */
+  readonly maxAltitude: number;
+}
+
+/** Horse mount tuning and procedural model proportions. */
+export interface MountConfig {
+  /** Ground movement speed multiplier while mounted. */
+  readonly speedMultiplier: number;
+  /** Rider origin offset above the ground in metres. */
+  readonly saddleHeight: number;
+  readonly bodyLength: number;
+  readonly bodyHeight: number;
+  readonly bodyWidth: number;
+  readonly bodyCenterY: number;
+  readonly legLength: number;
+  readonly legWidth: number;
+  readonly legSpacingX: number;
+  readonly legSpacingZ: number;
+  readonly neckHeight: number;
+  readonly neckDepth: number;
+  readonly headWidth: number;
+  readonly headHeight: number;
+  readonly headDepth: number;
+  readonly tailLength: number;
+  readonly saddleWidth: number;
+  readonly saddleLength: number;
+  readonly saddleHeightDelta: number;
+  readonly coatColor: number;
+  readonly maneColor: number;
+  readonly hoofColor: number;
+  readonly saddleColor: number;
+  /** Phase rate of the horse gallop cycle while moving. */
+  readonly gallopRate: number;
+  /** Limb swing amplitude for the horse legs in radians. */
+  readonly gallopSwing: number;
+}
+
+/** Discovery tracking and compass presentation tuning. */
+export interface ExplorationConfig {
+  /** Distance in metres from a district anchor that marks it discovered. */
+  readonly discoverRadius: number;
+  /** Half-width of the visible compass window in degrees. */
+  readonly compassWindowDeg: number;
+  /** Angular spacing of compass ticks in degrees. */
+  readonly compassTickDeg: number;
+  /** Minimum heading delta before the HUD heading signal updates. */
+  readonly headingEpsilon: number;
+}
+
 export interface UiConfig {
   /** Screen transition duration in milliseconds. */
   readonly transitionMs: number;
@@ -730,6 +791,24 @@ export interface AnimationConfig {
   /** Steps per second used to phase the vertical bob. */
   readonly bobRateWalk: number;
   readonly bobRateRun: number;
+  /** Arm outward spread while flying in radians. */
+  readonly flyArmSpread: number;
+  /** Arm forward raise while flying in radians. */
+  readonly flyArmRaise: number;
+  /** Leg bend while flying in radians. */
+  readonly flyLegBend: number;
+  /** Gentle hover bob while flying in metres. */
+  readonly flyBob: number;
+  /** Phase rate for the flight hover bob in rad/s. */
+  readonly flyBobRate: number;
+  /** Vertical bob amplitude of the rider while the horse gallops in metres. */
+  readonly rideBob: number;
+  /** Arm forward raise while riding in radians. */
+  readonly rideArmRaise: number;
+  /** Leg bend while seated on the horse in radians. */
+  readonly rideLegBend: number;
+  /** Leg outward spread while seated on the horse in radians. */
+  readonly rideLegSpread: number;
 }
 
 /** Low-poly character model dimensions and palette (WP02 policy). */
@@ -782,6 +861,9 @@ export interface MissionsConfig {
 
 export interface Config {
   readonly movement: MovementConfig;
+  readonly flight: FlightConfig;
+  readonly mount: MountConfig;
+  readonly exploration: ExplorationConfig;
   readonly camera: CameraConfig;
   readonly input: InputConfig;
   readonly animation: AnimationConfig;
@@ -835,6 +917,47 @@ export const config: Config = {
     killPlaneY: -20, // PRD
     skinWidth: 0.01, // derived: 1 cm contact offset
   },
+  flight: {
+    speed: 9.5, // policy: faster than running, comfortable over the city
+    verticalSpeed: 6.0, // policy
+    accelTime: 0.3, // policy
+    turnRate: 10, // policy rad/s
+    takeoffVelocity: 3.5, // policy
+    maxAltitude: 95, // policy
+  },
+  mount: {
+    speedMultiplier: 1.75, // policy: horse is clearly faster than running
+    saddleHeight: 0.64, // policy m
+    bodyLength: 1.35, // policy m
+    bodyHeight: 0.52, // policy m
+    bodyWidth: 0.5, // policy m
+    bodyCenterY: 1.02, // policy m
+    legLength: 0.76, // policy m (reaches the ground under the horse body)
+    legWidth: 0.16, // policy m
+    legSpacingX: 0.2, // policy m
+    legSpacingZ: 0.44, // policy m
+    neckHeight: 0.72, // policy m
+    neckDepth: 0.3, // policy m
+    headWidth: 0.26, // policy m
+    headHeight: 0.32, // policy m
+    headDepth: 0.58, // policy m
+    tailLength: 0.55, // policy m
+    saddleWidth: 0.58, // policy m
+    saddleLength: 0.62, // policy m
+    saddleHeightDelta: 0.08, // policy m
+    coatColor: 0x8b5a38, // policy palette
+    maneColor: 0x33231a, // policy palette
+    hoofColor: 0x2b2723, // policy palette
+    saddleColor: 0xd9b45a, // policy palette
+    gallopRate: 0.9, // policy
+    gallopSwing: 0.85, // policy rad
+  },
+  exploration: {
+    discoverRadius: 30, // policy m around district anchors
+    compassWindowDeg: 75, // policy: visible half-window of compass strip
+    compassTickDeg: 15, // policy
+    headingEpsilon: 0.02, // policy rad (~1.1 degrees)
+  },
   camera: {
     pivotHeight: 1.5, // PRD
     distance: 5.0, // PRD
@@ -883,6 +1006,15 @@ export const config: Config = {
     runBob: 0.045, // policy m
     bobRateWalk: 3.2, // policy
     bobRateRun: 4.6, // policy
+    flyArmSpread: 1.15, // policy rad
+    flyArmRaise: 0.25, // policy rad
+    flyLegBend: 0.3, // policy rad
+    flyBob: 0.08, // policy m
+    flyBobRate: 2.4, // policy rad/s
+    rideBob: 0.035, // policy m
+    rideArmRaise: 0.65, // policy rad
+    rideLegBend: 0.95, // policy rad
+    rideLegSpread: 0.34, // policy rad
   },
   character: {
     torsoWidth: 0.48, // policy m

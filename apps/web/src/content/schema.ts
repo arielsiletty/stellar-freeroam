@@ -66,6 +66,7 @@ export const KNOWN_PLACEHOLDERS = [
   'contract',
   'count',
   'fee',
+  'found',
   'function',
   'minAmountOut',
   'name',
@@ -73,6 +74,7 @@ export const KNOWN_PLACEHOLDERS = [
   'seconds',
   'sequence',
   'template',
+  'total',
   'value',
 ] as const;
 export type KnownPlaceholder = (typeof KNOWN_PLACEHOLDERS)[number];

@@ -73,6 +73,10 @@ export interface PlayerAdapter {
   readonly focusX: number;
   readonly focusY: number;
   readonly focusZ: number;
+  /** Camera orbit yaw in radians clockwise from north. */
+  readonly cameraHeading?: number;
+  /** Current player travel mode. */
+  readonly playerMode?: 'onFoot' | 'riding' | 'flying';
 }
 
 /** Creates the player rig; returns null to keep the placeholder preview. */
@@ -315,6 +319,16 @@ export class GameWorld {
   /** Interpolated player Z from the most recent rendered frame (for HUD/minimap). */
   get playerZ(): number {
     return this.lastPlayerZ;
+  }
+
+  /** Camera orbit yaw in radians for the HUD compass. */
+  get playerCameraHeading(): number {
+    return this.adapter?.cameraHeading ?? 0;
+  }
+
+  /** Current player travel mode for the HUD status display. */
+  get playerMode(): 'onFoot' | 'riding' | 'flying' {
+    return this.adapter?.playerMode ?? 'onFoot';
   }
 
   /** True while the world is showing the offline state (grey tower). */

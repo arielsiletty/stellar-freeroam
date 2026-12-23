@@ -115,21 +115,18 @@ describe('UI i18n coverage and no hard-coded player text', () => {
     for (const key of expected) expect(keys.has(key), `fixture missing ${key}`).toBe(true);
   });
 
-  it('renders every screen in both locales without missing-key warnings', async () => {
+  it('renders every screen in English without missing-key warnings', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     try {
-      for (const locale of ['id', 'en'] as const) {
-        for (const screen of SCREENS) {
-          const ui = setup();
-          await flush();
-          ui.controller.setLocale(locale);
-          ui.controller.goToRoot(screen);
-          await flush();
-          const root = ui.container.querySelector('.ui-root');
-          expect(root?.getAttribute('data-locale'), `${locale}:${screen}`).toBe(locale);
-          expect(root?.textContent?.length ?? 0, `${locale}:${screen}`).toBeGreaterThan(0);
-          ui.unmount();
-        }
+      for (const screen of SCREENS) {
+        const ui = setup();
+        await flush();
+        ui.controller.goToRoot(screen);
+        await flush();
+        const root = ui.container.querySelector('.ui-root');
+        expect(root?.getAttribute('data-locale'), `en:${screen}`).toBe('en');
+        expect(root?.textContent?.length ?? 0, `en:${screen}`).toBeGreaterThan(0);
+        ui.unmount();
       }
     } finally {
       warn.mockRestore();
@@ -205,21 +202,21 @@ describe('UI i18n coverage and no hard-coded player text', () => {
     expect(warn.mock.calls.filter((call) => String(call[0]).includes('[i18n]'))).toEqual([]);
   });
 
-  it('switches the whole UI between Indonesian and English without reloading', async () => {
+  it('keeps the UI English-only with no language switcher', async () => {
     const ui = setup();
-    await flush();
-    expect(ui.container.querySelector('.title-lead')?.textContent).toBe('Jelajahi kota testnet.');
-    buttonContaining(ui.container, 'English').click();
     await flush();
     expect(ui.container.querySelector('.title-lead')?.textContent).toBe('Explore the testnet city.');
     expect(ui.container.querySelector('h1')?.textContent).toBe('Stellar Freeroam');
+    expect(ui.i18n.currentLocale).toBe('en');
+    expect(ui.store.settings.value.locale).toBe('en');
     expect(document.documentElement.lang).toBe('en');
-    expect(ui.container.querySelector('.title-screen')?.textContent).not.toContain('Jelajahi');
-    ui.controller.back();
-    buttonContaining(ui.container, 'Bahasa Indonesia').click();
+    expect(ui.container.querySelector('.language-switch')).toBeNull();
+    expect(ui.container.textContent).not.toContain('Bahasa Indonesia');
+    buttonContaining(ui.container, 'Settings').click();
     await flush();
-    expect(ui.container.querySelector('.title-lead')?.textContent).toBe('Jelajahi kota testnet.');
-    expect(document.documentElement.lang).toBe('id');
+    expect(ui.container.querySelector('.language-switch')).toBeNull();
+    expect(ui.container.textContent).not.toContain('English');
+    expect(ui.container.textContent).not.toContain('Bahasa Indonesia');
   });
 
   it('contains no raw JSX text nodes or hard-coded label attributes in UI components', () => {

@@ -1,40 +1,43 @@
-/* Design tokens: one font, flat dusk palette, rounded corners, high-contrast override. */
+/* Design tokens: calm low-poly open-world palette with warm gold accents,
+   one serif body font, one serif display face and a high-contrast override. */
 .ui-root {
   /* Injected by UiRoot from core config; fallbacks keep tokens valid in isolation. */
   --ui-transition-ms: 180ms;
   --ui-base-font: 16px;
   --ui-text-scale: 1;
 
-  --ui-font: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --ui-radius-sm: 8px;
-  --ui-radius-md: 14px;
-  --ui-radius-lg: 22px;
+  --ui-font: Georgia, 'Times New Roman', serif;
+  --ui-font-display: Georgia, 'Times New Roman', serif;
+  --ui-radius-sm: 6px;
+  --ui-radius-md: 8px;
+  --ui-radius-lg: 8px;
 
-  --ui-ink: #111827;
-  --ui-panel: rgba(18, 26, 42, 0.92);
-  --ui-panel-solid: #121a2a;
-  --ui-panel-raised: rgba(31, 43, 66, 0.96);
-  --ui-border: #3b4c6b;
-  --ui-border-strong: #6d84ad;
-  --ui-text: #f4f1e6;
-  --ui-text-muted: #b9c4d8;
-  --ui-accent: #f2c14e;
-  --ui-accent-ink: #1c1505;
-  --ui-secondary: #2f6f8f;
-  --ui-secondary-ink: #f4fbff;
-  --ui-success: #56c596;
-  --ui-warn: #f0a94c;
-  --ui-danger: #e0605a;
-  --ui-focus: #ffe38a;
-  --ui-shadow: 0 12px 28px rgba(4, 9, 18, 0.42);
+  --ui-ink: #0a0e14;
+  --ui-panel: rgba(14, 18, 26, 0.88);
+  --ui-panel-solid: #0e121a;
+  --ui-panel-raised: rgba(24, 31, 42, 0.86);
+  --ui-parchment: #f0ead8;
+  --ui-border: rgba(240, 234, 216, 0.16);
+  --ui-border-strong: rgba(255, 233, 176, 0.25);
+  --ui-text: #f0ead8;
+  --ui-text-muted: #9a937e;
+  --ui-accent: #ffe9b0;
+  --ui-accent-ink: #171208;
+  --ui-secondary: #4b5a75;
+  --ui-secondary-ink: #f0ead8;
+  --ui-success: #9dd0a3;
+  --ui-warn: #e6b96a;
+  --ui-danger: #e28076;
+  --ui-focus: #ffe9b0;
+  --ui-shadow: 0 10px 28px rgba(4, 6, 10, 0.45);
 
-  --district-wallet: #3fb7a0;
-  --district-friendbot: #3b9eff;
-  --district-ledger: #f2c14e;
-  --district-post: #e0605a;
-  --district-workshop: #f08a2e;
-  --district-observatory: #8d6fe0;
-  --district-soroswap: #d94f9a;
+  --district-wallet: #6fb7a5;
+  --district-friendbot: #73b6dc;
+  --district-ledger: #e4c86a;
+  --district-post: #d07a70;
+  --district-workshop: #d79a63;
+  --district-observatory: #9c86d8;
+  --district-soroswap: #cf8aae;
 
   position: fixed;
   inset: 0;
@@ -42,7 +45,7 @@
   pointer-events: none;
   font-family: var(--ui-font);
   font-size: calc(var(--ui-base-font) * var(--ui-text-scale));
-  line-height: 1.45;
+  line-height: 1.5;
   color: var(--ui-text);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -58,6 +61,7 @@
   --ui-panel: #000000;
   --ui-panel-solid: #000000;
   --ui-panel-raised: #0a0a0a;
+  --ui-parchment: #ffffff;
   --ui-border: #ffffff;
   --ui-border-strong: #ffffff;
   --ui-text: #ffffff;
@@ -70,4 +74,5 @@
   --ui-success: #7dffb2;
   --ui-warn: #ffd166;
   --ui-danger: #ff9c96;
+  --ui-shadow: none;
 }

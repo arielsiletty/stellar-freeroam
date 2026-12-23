@@ -26,6 +26,8 @@ export interface InputFrame {
   journalPressed: boolean;
   mapPressed: boolean;
   pausePressed: boolean;
+  flyPressed: boolean;
+  mountPressed: boolean;
   /** Look yaw delta in radians, positive turns the view right. */
   yawDelta: number;
   /** Pitch delta in radians, positive looks down. */
@@ -49,6 +51,8 @@ export function createInputFrame(): InputFrame {
     journalPressed: false,
     mapPressed: false,
     pausePressed: false,
+    flyPressed: false,
+    mountPressed: false,
     yawDelta: 0,
     pitchDelta: 0,
     zoomDelta: 0,
@@ -67,6 +71,8 @@ const BINDING_ACTIONS: readonly InputAction[] = [
   'journal',
   'map',
   'pause',
+  'fly',
+  'mount',
 ];
 
 function resolveBindings(source: Readonly<Record<string, string>>): BindingMap {
@@ -146,6 +152,10 @@ export class InputSampler {
     const runHeld = this.manager.isActionHeld('run') || gpRun;
     const gpJumpPressed = gpJump && !this.gpPrevButtons[0];
     const gpRunPressed = gpRun && !this.gpPrevButtons[5];
+    const gpFly = this.gp.connected && this.gp.fly;
+    const gpMount = this.gp.connected && this.gp.mount;
+    const gpFlyPressed = gpFly && !this.gpPrevButtons[4];
+    const gpMountPressed = gpMount && !this.gpPrevButtons[1];
     const runPressed = this.manager.isActionPressed('run') || gpRunPressed;
 
     if (controls.toggleRun) {
@@ -172,6 +182,8 @@ export class InputSampler {
     frame.pausePressed =
       this.manager.isActionPressed('pause') ||
       (this.gp.connected && this.gp.pause && !this.gpPrevButtons[9]);
+    frame.flyPressed = this.manager.isActionPressed('fly') || gpFlyPressed;
+    frame.mountPressed = this.manager.isActionPressed('mount') || gpMountPressed;
 
     this.manager.takeMouse(this.mouseScratch);
     const sensitivity = config.camera.sensitivity * controls.sensitivity;

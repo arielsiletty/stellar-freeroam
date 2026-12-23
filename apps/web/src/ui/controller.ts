@@ -1,5 +1,5 @@
-import { effect, signal, type ReadonlySignal } from '@preact/signals';
-import { config } from '@core/config';
+import { signal, type ReadonlySignal } from '@preact/signals';
+import { config, type DistrictKey } from '@core/config';
 import { bus as defaultBus, type EventBus, type ScreenId, type TxKind, type TxState } from '@core/events';
 import type { I18n } from '@core/i18n';
 import { store as defaultStore, type PlayerProfile, type Store } from '@core/store';
@@ -14,6 +14,7 @@ import type {
   LearningCardDetail,
   MissionHint,
   OfflineState,
+  PlayerMode,
   StorageLike,
   TxHistoryEntry,
   UiAccountAdapter,
@@ -98,6 +99,14 @@ export class UiController {
   readonly missionHint: ReadonlySignal<MissionHint | null>;
   readonly badgeCelebration: ReadonlySignal<BadgeCelebration | null>;
   readonly testnetResetOffer: ReadonlySignal<boolean>;
+  /** Camera bearing in radians clockwise from north, for the HUD compass. */
+  readonly cameraHeading: ReadonlySignal<number>;
+  /** Current travel mode reported by the player rig. */
+  readonly playerMode: ReadonlySignal<PlayerMode>;
+  /** Districts discovered while exploring. */
+  readonly discoveredPlaces: ReadonlySignal<readonly DistrictKey[]>;
+  /** Nearest district anchor to the player, or null outside the city. */
+  readonly currentPlace: ReadonlySignal<DistrictKey | null>;
 
   private readonly screenSignal = signal<ScreenId>('title');
   private readonly historySignal = signal<readonly TxHistoryEntry[]>([]);
@@ -120,6 +129,10 @@ export class UiController {
   private readonly missionHintSignal = signal<MissionHint | null>(null);
   private readonly badgeCelebrationSignal = signal<BadgeCelebration | null>(null);
   private readonly testnetResetOfferSignal = signal(false);
+  private readonly cameraHeadingSignal = signal(0);
+  private readonly playerModeSignal = signal<PlayerMode>('onFoot');
+  private readonly discoveredSignal = signal<readonly DistrictKey[]>([]);
+  private readonly currentPlaceSignal = signal<DistrictKey | null>(null);
 
   private readonly storage: StorageLike | null;
   private readonly options: UiControllerOptions;
@@ -128,7 +141,6 @@ export class UiController {
   private readonly noticeTimers = new Map<string, number>();
   private readonly txAmounts = new Map<string, string>();
   private readonly disposers: (() => void)[] = [];
-  private readonly disposeLocaleEffect: () => void;
 
   private activeHandle: UiTxHandle | null = null;
   private activeUnsubscribe: (() => void) | null = null;
@@ -164,16 +176,17 @@ export class UiController {
     this.missionHint = this.missionHintSignal;
     this.badgeCelebration = this.badgeCelebrationSignal;
     this.testnetResetOffer = this.testnetResetOfferSignal;
+    this.cameraHeading = this.cameraHeadingSignal;
+    this.playerMode = this.playerModeSignal;
+    this.discoveredPlaces = this.discoveredSignal;
+    this.currentPlace = this.currentPlaceSignal;
 
     this.loadPersistedState();
     this.updateTitleAttract(this.screenSignal.value === 'title');
     this.syncInputLock();
 
-    this.disposeLocaleEffect = effect(() => {
-      const locale = this.store.settings.value.locale;
-      if (this.i18n.currentLocale !== locale) this.i18n.setLocale(locale);
-    });
-    this.i18n.setLocale(this.store.settings.value.locale);
+    this.i18n.setLocale('en');
+    this.updateExploration(this.positionSignal.value.x, this.positionSignal.value.z);
 
     this.disposers.push(
       this.bus.on('tx', (event) => {
@@ -314,11 +327,6 @@ export class UiController {
     this.goToRoot('game');
   }
 
-  setLocale(locale: 'id' | 'en'): void {
-    this.store.setLocale(locale);
-    this.i18n.setLocale(locale);
-  }
-
   // ---- HUD ----------------------------------------------------------------
 
   setInteractionPrompt(prompt: InteractionPrompt | null): void {
@@ -329,6 +337,43 @@ export class UiController {
     const current = this.positionSignal.value;
     if (Math.abs(current.x - x) < 0.001 && Math.abs(current.z - z) < 0.001) return;
     this.positionSignal.value = { x, z };
+    this.updateExploration(x, z);
+  }
+
+  /** Update the camera bearing shown on the HUD compass (radians clockwise from north). */
+  setCameraHeading(yaw: number): void {
+    const twoPi = Math.PI * 2;
+    let normalized = yaw % twoPi;
+    if (normalized < 0) normalized += twoPi;
+    const current = this.cameraHeadingSignal.value;
+    let diff = Math.abs(normalized - current);
+    if (diff > Math.PI) diff = twoPi - diff;
+    if (diff < config.exploration.headingEpsilon) return;
+    this.cameraHeadingSignal.value = normalized;
+  }
+
+  /** Update the HUD travel mode from the player rig. */
+  setPlayerMode(mode: PlayerMode): void {
+    if (this.playerModeSignal.value === mode) return;
+    this.playerModeSignal.value = mode;
+  }
+
+  private updateExploration(x: number, z: number): void {
+    const anchors = config.districts.anchors;
+    let nearest: (typeof anchors)[number] | null = null;
+    let nearestDistance = Infinity;
+    for (const anchor of anchors) {
+      const distance = Math.hypot(anchor.x - x, anchor.z - z);
+      if (distance < nearestDistance) {
+        nearest = anchor;
+        nearestDistance = distance;
+      }
+    }
+    const place = nearest !== null && nearestDistance <= config.exploration.discoverRadius ? nearest.key : null;
+    if (this.currentPlaceSignal.value !== place) this.currentPlaceSignal.value = place;
+    if (place !== null && !this.discoveredSignal.value.includes(place)) {
+      this.discoveredSignal.value = [...this.discoveredSignal.value, place];
+    }
   }
 
   setMissionHint(hint: MissionHint | null): void {
@@ -765,7 +810,7 @@ export class UiController {
         // Ignore storage failures during cleanup.
       }
     }
-    this.i18n.setLocale(this.store.settings.value.locale);
+    this.i18n.setLocale('en');
     this.goToRoot('title');
     this.syncInputLock();
   }
@@ -807,7 +852,6 @@ export class UiController {
     this.actionToken += 1;
     this.activeUnsubscribe?.();
     this.activeHandle = null;
-    this.disposeLocaleEffect();
     this.updateTitleAttract(false);
     if (this.badgeTimer !== null && typeof window !== 'undefined') {
       window.clearTimeout(this.badgeTimer);

@@ -17,8 +17,8 @@ describe('UI shell router and accessibility', () => {
     expect(frame).not.toBeNull();
     expect(ui.container.querySelector('[data-screen="title"].title-screen')).not.toBeNull();
     expect(root?.textContent).toContain('Stellar Freeroam');
-    expect(root?.textContent).toContain('Jelajahi kota testnet.');
-    expect(document.documentElement.lang).toBe('id');
+    expect(root?.textContent).toContain('Explore the testnet city.');
+    expect(document.documentElement.lang).toBe('en');
     expect(config.ui.transitionMs).toBeGreaterThanOrEqual(150);
     expect(config.ui.transitionMs).toBeLessThanOrEqual(200);
   });
@@ -30,7 +30,7 @@ describe('UI shell router and accessibility', () => {
     ui.bus.on('screen', (event) => emitted.push(event.screen));
 
     const settingsButton = Array.from(ui.container.querySelectorAll('button')).find(
-      (button) => button.textContent?.trim() === 'Pengaturan',
+      (button) => button.textContent?.trim() === 'Settings',
     );
     expect(settingsButton).toBeDefined();
     settingsButton?.click();
@@ -138,7 +138,7 @@ describe('UI shell router and accessibility', () => {
     boot.unmount();
     const workshop = setup({ initialScreen: 'workshop' });
     expect(workshop.container.querySelector('.workshop-screen')).not.toBeNull();
-    expect(workshop.container.textContent).toContain('id:workshop.title');
+    expect(workshop.container.textContent).toContain('en:workshop.title');
   });
 
   it('mounts without errors under the default gamepad-free test shell', () => {

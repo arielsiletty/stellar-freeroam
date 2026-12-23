@@ -18,6 +18,8 @@ interface FakeControllerState {
   grounded: boolean;
   yaw: number;
   previousYaw: number;
+  flying: boolean;
+  mounted: boolean;
 }
 
 function makeController(overrides: Partial<FakeControllerState> = {}): FakeControllerState {
@@ -33,6 +35,8 @@ function makeController(overrides: Partial<FakeControllerState> = {}): FakeContr
     grounded: true,
     yaw: 0,
     previousYaw: 0,
+    flying: false,
+    mounted: false,
     ...overrides,
   };
 }
@@ -58,6 +62,9 @@ function makePose(overrides: Partial<CharacterPose> = {}): CharacterPose {
     bob: 0,
     squashY: 1,
     squashXZ: 1,
+    mounted: false,
+    horsePhase: 0,
+    horseSwing: 0,
     ...overrides,
   };
 }
@@ -321,5 +328,140 @@ describe('CharacterModel (T02.12)', () => {
     expect(model.group.visible).toBe(true);
     model.dispose();
     expect(model.group.parent).toBeNull();
+  });
+});
+
+describe('CharacterAnimator travel modes', () => {
+  it('uses the flying state and spread-arm pose with priority over mounting', () => {
+    const animator = new CharacterAnimator();
+    const flying = asController(
+      makeController({ grounded: false, flying: true, mounted: true, velocityY: 1 }),
+    );
+    let maxBob = 0;
+    let minBob = 0;
+    for (let i = 0; i < 100; i += 1) {
+      animator.update(1 / 60, flying, false);
+      maxBob = Math.max(maxBob, animator.pose.bob);
+      minBob = Math.min(minBob, animator.pose.bob);
+    }
+    expect(animator.state).toBe('flying');
+    expect(animator.pose.mounted).toBe(false);
+    expect(animator.pose.horseSwing).toBe(0);
+    expect(animator.pose.armSpread).toBeCloseTo(anim.flyArmSpread, 4);
+    expect(animator.pose.armRaise).toBeCloseTo(anim.flyArmRaise, 4);
+    expect(animator.pose.legBend).toBeCloseTo(anim.flyLegBend, 4);
+    expect(maxBob).toBeGreaterThan(0);
+    expect(minBob).toBeLessThan(0);
+    expect(Math.max(Math.abs(maxBob), Math.abs(minBob))).toBeLessThanOrEqual(
+      anim.flyBob + 1e-9,
+    );
+
+    const reduced = new CharacterAnimator();
+    for (let i = 0; i < 20; i += 1) reduced.update(1 / 60, flying, false, true);
+    expect(reduced.state).toBe('flying');
+    expect(reduced.pose.bob).toBe(0);
+  });
+
+  it('uses the riding state, seated pose and galloping horse phase', () => {
+    const animator = new CharacterAnimator();
+    const riding = asController(
+      makeController({ grounded: true, mounted: true, horizontalSpeed: 4 }),
+    );
+    let maxBob = 0;
+    for (let i = 0; i < 40; i += 1) {
+      animator.update(1 / 60, riding, false);
+      maxBob = Math.max(maxBob, animator.pose.bob);
+    }
+    expect(animator.state).toBe('riding');
+    expect(animator.pose.mounted).toBe(true);
+    expect(animator.pose.armRaise).toBeCloseTo(anim.rideArmRaise, 4);
+    expect(animator.pose.legBend).toBeCloseTo(anim.rideLegBend, 4);
+    expect(animator.pose.legSpread).toBeCloseTo(anim.rideLegSpread, 4);
+    expect(animator.pose.horsePhase).toBeGreaterThan(0);
+    expect(animator.pose.horseSwing).toBeGreaterThan(0);
+    expect(animator.pose.horsePhase).toBeLessThan(Math.PI * 2);
+    expect(maxBob).toBeGreaterThan(0);
+
+    const idle = new CharacterAnimator();
+    const idleRiding = asController(makeController({ grounded: true, mounted: true }));
+    for (let i = 0; i < 20; i += 1) idle.update(1 / 60, idleRiding, false);
+    expect(idle.state).toBe('riding');
+    expect(idle.pose.mounted).toBe(true);
+    expect(idle.pose.horsePhase).toBe(0);
+    expect(idle.pose.horseSwing).toBe(0);
+
+    const reduced = new CharacterAnimator();
+    for (let i = 0; i < 20; i += 1) reduced.update(1 / 60, riding, false, true);
+    expect(reduced.pose.mounted).toBe(true);
+    expect(reduced.pose.bob).toBe(0);
+  });
+
+  it('leaves the flying state when flight is switched off', () => {
+    const animator = new CharacterAnimator();
+    const flying = asController(makeController({ grounded: false, flying: true }));
+    for (let i = 0; i < 12; i += 1) animator.update(1 / 60, flying, false);
+    expect(animator.state).toBe('flying');
+    const falling = asController(
+      makeController({ grounded: false, flying: false, velocityY: -2 }),
+    );
+    for (let i = 0; i < 12; i += 1) animator.update(1 / 60, falling, false);
+    expect(animator.state).toBe('fall');
+    expect(animator.pose.mounted).toBe(false);
+  });
+});
+
+describe('CharacterModel horse mount', () => {
+  const mount = config.mount;
+  const models: CharacterModel[] = [];
+
+  afterEach(() => {
+    while (models.length > 0) models.pop()?.dispose();
+  });
+
+  function makeModel(): CharacterModel {
+    const model = new CharacterModel(0x4a90d9);
+    models.push(model);
+    return model;
+  }
+
+  it('builds an articulated horse that is hidden on foot', () => {
+    const model = makeModel();
+    const horse = model.group.children.find((child) => child.name === 'player-horse');
+    expect(horse).toBeDefined();
+    expect(horse?.visible).toBe(false);
+    expect(horse?.children.find((child) => child.name === 'horse-body')).toBeDefined();
+    expect(horse?.children.find((child) => child.name === 'horse-neck')).toBeDefined();
+    expect(horse?.children.find((child) => child.name === 'horse-tail')).toBeDefined();
+    const legs = horse?.children.filter((child) => child.name === 'horse-leg') ?? [];
+    expect(legs.length).toBe(4);
+    for (const leg of legs) {
+      expect(leg.children[0]?.name).toBe('horse-leg-mesh');
+    }
+  });
+
+  it('shows the horse, lifts the rider and swings the legs when mounted', () => {
+    const model = makeModel();
+    const squash = model.group.children[0];
+    model.applyPose(makePose({ mounted: true, horsePhase: Math.PI / 2, horseSwing: 0.8 }));
+    const horse = model.group.children.find((child) => child.name === 'player-horse');
+    expect(horse?.visible).toBe(true);
+    expect(squash?.position.y).toBeCloseTo(mount.saddleHeight, 9);
+    const legs = horse?.children.filter((child) => child.name === 'horse-leg') ?? [];
+    expect(legs[0]?.rotation.x).toBeCloseTo(0.8, 6);
+    expect(legs[2]?.rotation.x).toBeCloseTo(-0.8, 6);
+    expect(legs[1]?.rotation.x).not.toBeCloseTo(legs[0]?.rotation.x ?? 0, 3);
+    const tail = horse?.children.find((child) => child.name === 'horse-tail');
+    const neck = horse?.children.find((child) => child.name === 'horse-neck');
+    const tailAtFirst = tail?.rotation.x ?? 0;
+    const neckAtFirst = neck?.rotation.x ?? 0;
+
+    model.applyPose(makePose({ mounted: true, horsePhase: Math.PI, horseSwing: 0.4 }));
+    expect(legs[0]?.rotation.x).toBeCloseTo(0, 6);
+    expect(tail?.rotation.x ?? 0).not.toBeCloseTo(tailAtFirst, 3);
+    expect(neck?.rotation.x ?? 0).not.toBeCloseTo(neckAtFirst, 3);
+
+    model.applyPose(makePose({ mounted: false }));
+    expect(horse?.visible).toBe(false);
+    expect(squash?.position.y).toBe(0);
   });
 });

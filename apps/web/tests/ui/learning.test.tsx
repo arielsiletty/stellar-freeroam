@@ -20,12 +20,12 @@ describe('Learning-moment card', () => {
     await flush();
     expect(shown).toBe(true);
     const card = byTestId(ui.container, 'learning-card');
-    expect(card.textContent).toContain('id:lm.test.title');
-    expect(card.textContent).toContain('id:lm.test.body');
+    expect(card.textContent).toContain('en:lm.test.title');
+    expect(card.textContent).toContain('en:lm.test.body');
     expect(card.textContent).not.toContain('cardhash');
     expect(card.textContent).not.toContain('77');
     const behindButton = Array.from(card.querySelectorAll('button')).find((button) =>
-      button.textContent?.includes('id:learning.behindTheScenes'),
+      button.textContent?.includes('en:learning.behindTheScenes'),
     );
     expect(behindButton?.getAttribute('aria-expanded')).toBe('false');
     behindButton?.click();
@@ -63,15 +63,15 @@ describe('Learning-moment card', () => {
     const ui = await setupGame();
     ui.controller.showLearningMoment('tx');
     await flush();
-    expect(byTestId(ui.container, 'learning-card').textContent).toContain('id:lm.test.body');
+    expect(byTestId(ui.container, 'learning-card').textContent).toContain('en:lm.test.body');
     ui.controller.closeLearningCard();
     await flush();
     ui.controller.showLearningMoment('tx');
     await flush();
     const collapsed = ui.container.querySelector<HTMLElement>('.learning-card--collapsed');
     expect(collapsed).not.toBeNull();
-    expect(collapsed?.textContent).toContain('id:lm.test.title');
-    expect(collapsed?.textContent).not.toContain('id:lm.test.body');
+    expect(collapsed?.textContent).toContain('en:lm.test.title');
+    expect(collapsed?.textContent).not.toContain('en:lm.test.body');
     expect(ui.container.querySelector('[data-testid="learning-card"]')).toBeNull();
     expect(ui.storage.getItem('sf:ui:learning-seen:v1')).toContain('tx');
 
@@ -92,7 +92,7 @@ describe('Learning-moment card', () => {
     await flush();
     const card = byTestId(ui.container, 'learning-card');
     const termButton = Array.from(card.querySelectorAll('button')).find((button) =>
-      button.textContent?.includes('id:glossary.term.fee'),
+      button.textContent?.includes('en:glossary.term.fee'),
     );
     expect(termButton).toBeDefined();
     termButton?.click();
@@ -113,7 +113,7 @@ describe('Learning-moment card', () => {
     expect(external?.getAttribute('target')).toBe('_blank');
     expect(external?.getAttribute('rel')).toBe('noopener noreferrer');
     const mapButton = Array.from(card.querySelectorAll('button')).find((button) =>
-      button.textContent?.includes('id:lm.test.linkMap'),
+      button.textContent?.includes('en:lm.test.linkMap'),
     );
     mapButton?.click();
     await flush();
