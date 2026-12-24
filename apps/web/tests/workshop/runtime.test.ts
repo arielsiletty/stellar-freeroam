@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { config } from '@core/config';
 import type { ActionRequestLike } from '@actions/types';
 import { createWorkshopHarness, readContractsBytes, readContractsFile, settle, type WorkshopHarness } from './helpers';
@@ -45,6 +45,7 @@ afterEach(() => {
 describe('WorkshopRuntime manifest and template shelf', () => {
   it('loads the manifest, selects the first template and prepares deploy data', async () => {
     const h = harness();
+    const previewSpy = vi.spyOn(h.service, 'preview');
     await h.runtime.loadManifest();
     expect(h.runtime.manifestState.value).toEqual({ status: 'ready' });
     expect(h.runtime.templates.value.map((template) => template.id)).toEqual([
@@ -74,6 +75,15 @@ describe('WorkshopRuntime manifest and template shelf', () => {
       status: 'ready',
       feeStroops: config.network.baseFeeStroops,
     });
+    expect(previewSpy).toHaveBeenCalledWith(
+      'deploy',
+      'counter',
+      expect.any(Array),
+      expect.objectContaining({
+        wasmHash: '9cdbee764d04d42abeecbcc6c27be14ce15c142d22d08f901fea954419442ef5',
+        wasmBase64: expect.any(String),
+      }),
+    );
   });
 
   it('reports manifest load failures', async () => {
@@ -371,6 +381,39 @@ describe('WorkshopRuntime deploy and invoke flows', () => {
     });
     h.runtime.focusContract(null);
     expect(h.runtime.selectedContractId.value).toBeNull();
+  });
+
+  it('silently refreshes the selected readback when a new ledger arrives', async () => {
+    const h = harness();
+    await fund(h);
+    await h.runtime.loadManifest();
+    await waitTemplateReady(h);
+    expect(await h.runtime.requestDeploy()).toBe(true);
+    const request = h.opened[0];
+    if (!request) throw new Error('deploy request missing');
+    expect(await runRequest(request)).toBe('success');
+    await settle(2);
+    const deployed = h.runtime.contracts.value[0];
+    if (!deployed) throw new Error('deployed contract missing');
+    h.runtime.focusContract(deployed.contractId);
+    await waitFor(() => h.runtime.readback.value.status === 'ready');
+
+    let reads = 0;
+    h.service.readContract = async () => {
+      reads += 1;
+      return { ok: true, value: { type: 'number', value: '1' } };
+    };
+    h.bus.emit({
+      type: 'ledger',
+      sequence: 987654,
+      closedAt: new Date().toISOString(),
+    });
+    await waitFor(
+      () =>
+        h.runtime.readback.value.status === 'ready' &&
+        h.runtime.readback.value.value?.value === '1',
+    );
+    expect(reads).toBeGreaterThanOrEqual(1);
   });
 
   it('publishes ledger-cached live values for nearby contract buildings', async () => {

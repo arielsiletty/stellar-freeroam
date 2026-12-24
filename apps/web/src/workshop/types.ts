@@ -6,6 +6,7 @@ import type {
   ContractCallResult,
   DeployedContract,
   LedgerSnapshot,
+  PreviewOptions,
   PreviewResult,
   SorobanValue,
   TxHandle,
@@ -143,6 +144,7 @@ export interface WorkshopServicePort {
     kind: 'payment' | 'deploy' | 'invoke',
     target: string,
     args: readonly SorobanValue[],
+    options?: PreviewOptions,
   ): Promise<PreviewResult>;
   readContract(
     contractId: string,

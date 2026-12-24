@@ -16,6 +16,7 @@ import {
   txPaymentNoDestinationResult,
   txPaymentUnderfundedResult,
   wasmContractInstance,
+  VALID_WASM,
   VALID_WASM_BASE64,
   VALID_WASM_HASH,
   type FakeClock,
@@ -1000,6 +1001,42 @@ describe('LiveStellarService', () => {
       expect(h.rpc.calls.simulateTransaction).toBe(2);
     });
 
+    it('drops an in-flight read that resolves after the cache is cleared', async () => {
+      const h = await createHarness();
+      h.service.createWallet();
+      h.rpc.simulationRetval = sdk.nativeToScVal(0n, { type: 'i128' });
+      const original = h.rpc.simulateTransaction.bind(h.rpc);
+      let first = true;
+      let markStarted!: () => void;
+      let release!: () => void;
+      const started = new Promise<void>((resolve) => {
+        markStarted = resolve;
+      });
+      const gate = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      h.rpc.simulateTransaction = async (tx) => {
+        const response = await original(tx);
+        if (first) {
+          first = false;
+          markStarted();
+          await gate;
+        }
+        return response;
+      };
+
+      const pending = h.service.readContract(CONTRACT_ID, 'get', []);
+      await started;
+      h.service.clearLocalData();
+      release();
+      expect(await pending).toEqual({ ok: true, value: { type: 'number', value: '0' } });
+      // The cleared snapshot must not satisfy the next read after the wallet is gone.
+      expect(await h.service.readContract(CONTRACT_ID, 'get', [])).toEqual({
+        ok: false,
+        errorKey: 'errors.account.unfunded',
+      });
+    });
+
     it('previews payments with validation against the live balance', async () => {
       const h = await createHarness();
       h.service.createWallet();
@@ -1045,6 +1082,86 @@ describe('LiveStellarService', () => {
       expect(await funded.service.preview('deploy', CONTRACT_ID, [])).toEqual({
         feeStroops: BASE_FEE,
         ok: true,
+      });
+    });
+
+    it('previews deploy by simulating the upload when the WASM hash is new', async () => {
+      const h = await createHarness();
+      h.service.createWallet();
+      const preview = await h.service.preview('deploy', 'counter', [], {
+        wasmHash: VALID_WASM_HASH,
+        wasmBase64: VALID_WASM_BASE64,
+      });
+      expect(preview).toEqual({ feeStroops: String(Number(BASE_FEE) + 500), ok: true });
+      expect(h.rpc.calls.simulateTransaction).toBe(1);
+      const simulated = parsedSentOps(h.rpc.simulatedXdr[0] ?? '');
+      expect(simulated[0]?.hostFunc).toBe('hostFunctionTypeUploadContractWasm');
+    });
+
+    it('previews deploy by simulating contract creation when the WASM exists', async () => {
+      const h = await createHarness();
+      h.service.createWallet();
+      h.rpc.existingWasmHash = VALID_WASM_HASH;
+      const args = [
+        { type: 'number' as const, value: '42' },
+        { type: 'string' as const, value: 'hello' },
+      ];
+      const preview = await h.service.preview('deploy', 'counter', args, {
+        wasmHash: VALID_WASM_HASH,
+        wasmBase64: VALID_WASM_BASE64,
+      });
+      expect(preview).toEqual({ feeStroops: String(Number(BASE_FEE) + 500), ok: true });
+      expect(h.rpc.calls.simulateTransaction).toBe(1);
+      const simulated = parsedSentOps(h.rpc.simulatedXdr[0] ?? '');
+      expect(simulated[0]?.hostFunc).toContain('CreateContract');
+    });
+
+    it('falls back to create plus init simulation when the constructor fails', async () => {
+      const h = await createHarness();
+      h.service.createWallet();
+      h.rpc.existingWasmHash = VALID_WASM_HASH;
+      h.rpc.simulationErrors = ['HostError: constructor missing', null, null];
+      const preview = await h.service.preview(
+        'deploy',
+        'counter',
+        [{ type: 'number', value: '1' }],
+        { wasmHash: VALID_WASM_HASH, wasmBase64: VALID_WASM_BASE64 },
+      );
+      expect(preview).toEqual({
+        feeStroops: String((Number(BASE_FEE) + 500) * 2),
+        ok: true,
+      });
+      expect(h.rpc.calls.simulateTransaction).toBe(3);
+      const init = sentInvokeOperation(h.rpc.simulatedXdr[2] ?? '');
+      expect(init.functionName).toBe('init');
+      expect(init.args).toHaveLength(1);
+    });
+
+    it('rejects mismatched WASM during deploy preview and maps simulation failures', async () => {
+      const h = await createHarness();
+      h.service.createWallet();
+      expect(
+        await h.service.preview('deploy', 'counter', [], {
+          wasmHash: '0'.repeat(64),
+          wasmBase64: btoa(String.fromCharCode(...VALID_WASM)),
+        }),
+      ).toEqual({
+        feeStroops: null,
+        ok: false,
+        errorKey: 'errors.workshop.wasm-hash',
+      });
+      expect(h.rpc.calls.simulateTransaction).toBe(0);
+
+      h.rpc.simulationErrors = ['HostError: trapped'];
+      expect(
+        await h.service.preview('deploy', 'counter', [], {
+          wasmHash: VALID_WASM_HASH,
+          wasmBase64: VALID_WASM_BASE64,
+        }),
+      ).toEqual({
+        feeStroops: null,
+        ok: false,
+        errorKey: 'errors.simulation.failed',
       });
     });
 

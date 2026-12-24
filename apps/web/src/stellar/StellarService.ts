@@ -65,6 +65,16 @@ export interface PreviewResult {
   readonly errorKey?: string;
 }
 
+/**
+ * Optional inputs for simulating a contract deploy before confirmation. The
+ * workshop sends the verified manifest hash and WASM bytes so the live service
+ * can simulate the real upload/create (and init fallback) operations.
+ */
+export interface PreviewOptions {
+  readonly wasmHash?: string;
+  readonly wasmBase64?: string;
+}
+
 export interface ContractCallResult {
   readonly ok: boolean;
   readonly value?: SorobanValue;
@@ -163,6 +173,7 @@ export interface StellarService {
     kind: 'payment' | 'deploy' | 'invoke',
     target: string,
     args: readonly SorobanValue[],
+    options?: PreviewOptions,
   ): Promise<PreviewResult>;
 
   /** Read a contract function without submitting a transaction. */

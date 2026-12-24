@@ -4,6 +4,7 @@ import type { EventBus, EventOf } from '@core/events';
 import type { ActionRequestLike } from '@actions/types';
 import type {
   DeployedContract,
+  PreviewOptions,
   PreviewResult,
   SorobanValue,
 } from '@stellar/StellarService';
@@ -264,7 +265,6 @@ export class WorkshopRuntime {
       walletAddress = null;
     }
     this.deployFormSignal.value = createFormState(template.schema.fields, walletAddress);
-    this.sourceStateSignal.value = { status: 'loading' };
     const sourceTerms = sourceHighlightTerms(
       template.schema.fields.map((field) => field.name),
       template.schema.fields
@@ -288,8 +288,9 @@ export class WorkshopRuntime {
         };
       });
     const wasmPromise = this.verifyWasm(template, token);
-    const previewPromise = this.refreshDeployPreview();
-    await Promise.all([sourcePromise, wasmPromise, previewPromise]);
+    await Promise.all([sourcePromise, wasmPromise]);
+    if (this.disposed || token !== this.templateToken) return;
+    await this.refreshDeployPreview();
   }
 
   setDeployField(name: string, value: string): void {
@@ -356,8 +357,20 @@ export class WorkshopRuntime {
       this.deployPreviewSignal.value = { status: 'idle' };
       return { status: 'idle' };
     }
+    const bundle = this.verifiedWasm.get(template.id);
+    if (!bundle) {
+      this.deployPreviewSignal.value = { status: 'idle' };
+      return { status: 'idle' };
+    }
     this.deployPreviewSignal.value = { status: 'loading' };
-    const state = await this.simulatePreview('deploy', template.id, validation.args, token, this.deployPreviewSignal);
+    const state = await this.simulatePreview(
+      'deploy',
+      template.id,
+      validation.args,
+      token,
+      this.deployPreviewSignal,
+      { wasmHash: template.wasmHash, wasmBase64: bundle.base64 },
+    );
     return state;
   }
 
@@ -599,7 +612,7 @@ export class WorkshopRuntime {
   }
 
   /** Read the template's live value function for the selected contract. */
-  async refreshReadback(): Promise<void> {
+  async refreshReadback(silent = false): Promise<void> {
     const contractId = this.selectedContractIdSignal.value;
     if (!contractId) return;
     const contract = this.contractsSignal.value.find((entry) => entry.contractId === contractId);
@@ -609,7 +622,7 @@ export class WorkshopRuntime {
       return;
     }
     const token = (this.readbackToken += 1);
-    this.readbackSignal.value = { status: 'loading' };
+    if (!silent) this.readbackSignal.value = { status: 'loading' };
     try {
       const result = await this.service.readContract(
         contractId,
@@ -709,6 +722,11 @@ export class WorkshopRuntime {
     if (!Number.isFinite(sequence) || sequence === this.ledgerSequence) return;
     this.ledgerSequence = sequence;
     this.nearbyCache.setLedger(sequence);
+    // A read issued immediately after an invocation can observe the previous
+    // ledger on a lagging RPC; refresh silently once the new ledger arrives.
+    if (this.selectedContractIdSignal.value !== null) {
+      void this.refreshReadback(true);
+    }
   }
 
   private handleTx(event: EventOf<'tx'>): void {
@@ -750,10 +768,14 @@ export class WorkshopRuntime {
     signalRef: {
       value: PreviewState;
     },
+    options?: PreviewOptions,
   ): Promise<PreviewState> {
     let result: PreviewResult;
     try {
-      result = await this.service.preview(kind, target, args);
+      result =
+        options === undefined
+          ? await this.service.preview(kind, target, args)
+          : await this.service.preview(kind, target, args, options);
     } catch (error: unknown) {
       const errorKey = errorKeyOf(error, 'errors.simulation.failed');
       const state: PreviewState = { status: 'error', feeStroops: null, errorKey };

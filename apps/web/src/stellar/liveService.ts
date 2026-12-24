@@ -36,6 +36,7 @@ import {
   type DeployedContract,
   type LedgerSnapshot,
   type NetworkStatus,
+  type PreviewOptions,
   type PreviewResult,
   type SorobanValue,
   type StellarEndpoints,
@@ -60,6 +61,7 @@ import { LocalWallet, type WalletStorage } from './wallet';
 export const CONTRACTS_STORAGE_KEY = 'stellar-freeroam.contracts.v1';
 
 type ScVal = import('@stellar/stellar-sdk').xdr.ScVal;
+type XdrOperation = ReturnType<StellarSdk['Operation']['uploadContractWasm']>;
 
 const FXAA_NOT_FOUND = /not found|could not obtain|does not exist|missing value|\b404\b/i;
 
@@ -297,6 +299,7 @@ export class LiveStellarService implements StellarService {
 
   private readonly deployed: DeployedContract[];
   private readonly readCache = new Map<string, ContractCallResult>();
+  private readCacheGeneration = 0;
   private cacheLedger: number | null = null;
 
   private constructor(deps: {
@@ -394,6 +397,7 @@ export class LiveStellarService implements StellarService {
     this.wallet.clear();
     this.deployed.length = 0;
     this.readCache.clear();
+    this.readCacheGeneration += 1;
     this.cacheLedger = null;
     if (!this.storage) return;
     try {
@@ -605,15 +609,12 @@ export class LiveStellarService implements StellarService {
     kind: 'payment' | 'deploy' | 'invoke',
     target: string,
     args: readonly SorobanValue[],
+    options?: PreviewOptions,
   ): Promise<PreviewResult> {
     try {
       if (kind === 'payment') return await this.previewPayment(target, args);
       if (kind === 'invoke') return await this.previewInvoke(target, args);
-      const account = await this.getAccount();
-      if (!account.funded) {
-        return { feeStroops: null, ok: false, errorKey: ERROR_KEY_BY_CODE.unfunded };
-      }
-      return { feeStroops: this.timing.baseFeeStroops, ok: true };
+      return await this.previewDeploy(args, options);
     } catch (error) {
       const classified = error instanceof StellarError ? error : classifyError(error);
       return { feeStroops: null, ok: false, errorKey: classified.errorKey };
@@ -645,6 +646,7 @@ export class LiveStellarService implements StellarService {
         this.readCache.set(key, cached);
         return cached;
       }
+      const generation = this.readCacheGeneration;
       if (!this.wallet.hasWallet()) {
         return { ok: false, errorKey: ERROR_KEY_BY_CODE.unfunded };
       }
@@ -679,7 +681,11 @@ export class LiveStellarService implements StellarService {
       } else {
         result = { ok: false, errorKey: ERROR_KEY_BY_CODE['simulation-failed'] };
       }
-      if (result.ok) this.cacheResult(key, result);
+      // A read started before an invocation may resolve after the cache was
+      // cleared; never let that stale snapshot repopulate the cache.
+      if (result.ok && this.readCacheGeneration === generation) {
+        this.cacheResult(key, result);
+      }
       return result;
     } catch (error) {
       const classified =
@@ -796,6 +802,7 @@ export class LiveStellarService implements StellarService {
           this.sdk.nativeToScVal(deadline, { type: 'u64' }),
         ],
       });
+      this.clearReadCache();
       const state = await executeTransaction(
         this.context,
         handle,
@@ -836,6 +843,9 @@ export class LiveStellarService implements StellarService {
         function: fn,
         args: scArgs,
       });
+      // Invalidate before submitting: the success event is emitted inside
+      // executeTransaction, and subscribers read the new value immediately.
+      this.clearReadCache();
       const state = await executeTransaction(
         this.context,
         handle,
@@ -1141,6 +1151,144 @@ export class LiveStellarService implements StellarService {
     return { feeStroops: this.timing.baseFeeStroops, ok: true };
   }
 
+  /**
+   * Simulate the deploy fee. Verifies the WASM hash when the workshop provides
+   * the bundle, simulates an upload when the hash is not on-chain yet, and
+   * otherwise simulates the same create/constructor-or-init path as runDeploy.
+   */
+  private async previewDeploy(
+    args: readonly SorobanValue[],
+    options: PreviewOptions | undefined,
+  ): Promise<PreviewResult> {
+    const account = await this.getAccount();
+    if (!account.funded) {
+      return { feeStroops: null, ok: false, errorKey: ERROR_KEY_BY_CODE.unfunded };
+    }
+    if (options?.wasmHash === undefined || options.wasmBase64 === undefined) {
+      return { feeStroops: this.timing.baseFeeStroops, ok: true };
+    }
+    const normalizedHash = options.wasmHash.toLowerCase();
+    if (!/^[0-9a-f]{64}$/.test(normalizedHash)) {
+      return { feeStroops: null, ok: false, errorKey: 'errors.workshop.wasm-hash' };
+    }
+    let wasm: Uint8Array;
+    try {
+      wasm = decodeBase64(options.wasmBase64);
+    } catch {
+      return { feeStroops: null, ok: false, errorKey: 'errors.workshop.wasm-hash' };
+    }
+    if (bytesToHex(this.sdk.hash(wasm)) !== normalizedHash) {
+      return { feeStroops: null, ok: false, errorKey: 'errors.workshop.wasm-hash' };
+    }
+    let scArgs: ScVal[];
+    try {
+      scArgs = args.map((arg) => toScVal(this.sdk, arg));
+    } catch {
+      return { feeStroops: null, ok: false, errorKey: ERROR_KEY_BY_CODE['simulation-failed'] };
+    }
+    if (!this.wallet.hasWallet()) {
+      return { feeStroops: null, ok: false, errorKey: ERROR_KEY_BY_CODE.unfunded };
+    }
+    const source = this.wallet.getAddress();
+    const rpcAccount = await this.fetchSourceAccount(source);
+    const wasmHashBytes = hexToBytes(normalizedHash);
+    const exists = await this.wasmExists(normalizedHash);
+    if (!exists) {
+      const upload = await this.previewOperationFee(
+        rpcAccount,
+        this.sdk.Operation.uploadContractWasm({ wasm }),
+      );
+      if (!upload.ok) return { feeStroops: null, ok: false, errorKey: upload.errorKey };
+      return { feeStroops: upload.feeStroops, ok: true };
+    }
+    const salt = this.randomBytes(config.network.deploySaltBytes);
+    const address = this.sdk.Address.fromString(source);
+    if (scArgs.length > 0) {
+      const constructorFee = await this.previewOperationFee(
+        rpcAccount,
+        this.sdk.Operation.createCustomContract({
+          address,
+          wasmHash: wasmHashBytes,
+          salt,
+          constructorArgs: scArgs,
+        }),
+      );
+      if (constructorFee.ok) return { feeStroops: constructorFee.feeStroops, ok: true };
+      const createFee = await this.previewOperationFee(
+        rpcAccount,
+        this.sdk.Operation.createCustomContract({
+          address,
+          wasmHash: wasmHashBytes,
+          salt,
+        }),
+      );
+      if (!createFee.ok) {
+        return { feeStroops: null, ok: false, errorKey: constructorFee.errorKey };
+      }
+      const contractId = contractIdFor(this.sdk, source, salt, this.networkPassphrase);
+      const initFee = await this.previewOperationFee(
+        rpcAccount,
+        this.sdk.Operation.invokeContractFunction({
+          contract: contractId,
+          function: 'init',
+          args: scArgs,
+        }),
+      );
+      if (!initFee.ok) return { feeStroops: null, ok: false, errorKey: initFee.errorKey };
+      return {
+        feeStroops: (BigInt(createFee.feeStroops) + BigInt(initFee.feeStroops)).toString(),
+        ok: true,
+      };
+    }
+    const createFee = await this.previewOperationFee(
+      rpcAccount,
+      this.sdk.Operation.createCustomContract({
+        address,
+        wasmHash: wasmHashBytes,
+        salt,
+      }),
+    );
+    if (!createFee.ok) return { feeStroops: null, ok: false, errorKey: createFee.errorKey };
+    return { feeStroops: createFee.feeStroops, ok: true };
+  }
+
+  /** Simulate one operation and return base + resource fee when it succeeds. */
+  private async previewOperationFee(
+    account: Awaited<ReturnType<StellarRpc['getAccount']>>,
+    operation: XdrOperation,
+  ): Promise<
+    | { readonly ok: true; readonly feeStroops: string }
+    | { readonly ok: false; readonly errorKey: string }
+  > {
+    const builder = new this.sdk.TransactionBuilder(account, {
+      fee: this.timing.baseFeeStroops,
+      networkPassphrase: this.networkPassphrase,
+    });
+    builder.setTimeout(this.timing.txTimeBoundsSeconds);
+    builder.addOperation(operation);
+    const simulation = await requestWithRetry(this.context, () =>
+      this.rpc.simulateTransaction(builder.build()),
+    );
+    if (this.sdk.rpc.Api.isSimulationError(simulation)) {
+      return {
+        ok: false,
+        errorKey: FXAA_NOT_FOUND.test(simulation.error)
+          ? ERROR_KEY_BY_CODE['contract-not-found']
+          : ERROR_KEY_BY_CODE['simulation-failed'],
+      };
+    }
+    if (!this.sdk.rpc.Api.isSimulationSuccess(simulation)) {
+      return { ok: false, errorKey: ERROR_KEY_BY_CODE['simulation-failed'] };
+    }
+    let fee = this.timing.baseFeeStroops;
+    try {
+      fee = (BigInt(simulation.minResourceFee || '0') + BigInt(fee)).toString();
+    } catch {
+      // Keep the classic base fee estimate when the node returns malformed data.
+    }
+    return { ok: true, feeStroops: fee };
+  }
+
   private async previewInvoke(
     target: string,
     args: readonly SorobanValue[],
@@ -1223,10 +1371,12 @@ export class LiveStellarService implements StellarService {
     if (this.cacheLedger === ledger) return;
     this.cacheLedger = ledger;
     this.readCache.clear();
+    this.readCacheGeneration += 1;
   }
 
   private clearReadCache(): void {
     this.readCache.clear();
+    this.readCacheGeneration += 1;
   }
 
   private cacheResult(key: string, result: ContractCallResult): void {
