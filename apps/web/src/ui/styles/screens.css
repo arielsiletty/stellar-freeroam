@@ -1,6 +1,5 @@
 /* Screens: centered translucent panels over the low-poly world. */
 .ui-root .title-screen {
-  position: relative;
   align-items: center;
   justify-content: center;
   padding: clamp(16px, 4vw, 48px);
@@ -189,18 +188,6 @@
 }
 
 /* Pause menu */
-.ui-root .pause-screen,
-.ui-root .journal-screen,
-.ui-root .map-screen,
-.ui-root .glossary-screen,
-.ui-root .history-screen,
-.ui-root .about-screen,
-.ui-root .offline-screen,
-.ui-root .settings-screen,
-.ui-root .workshop-screen {
-  position: relative;
-}
-
 .ui-root .pause-panel {
   width: min(360px, 100%);
   text-align: center;
