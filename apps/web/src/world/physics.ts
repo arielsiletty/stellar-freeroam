@@ -90,6 +90,16 @@ export class PhysicsWorld {
     });
   }
 
+  /** Add the analytic terrain as one fixed trimesh collider. */
+  addTerrainMesh(vertices: Float32Array, indices: Uint32Array): Collider {
+    const body = this.world.createRigidBody(RAPIER.RigidBodyDesc.fixed());
+    const desc = RAPIER.ColliderDesc.trimesh(vertices, indices).setFriction(
+      frictionByKind.ground,
+    );
+    this.staticBodies.push(body);
+    return this.world.createCollider(desc, body);
+  }
+
   /** Add one fixed cuboid collider. */
   addStaticBox(spec: StaticBoxSpec): Collider {
     const body = this.world.createRigidBody(

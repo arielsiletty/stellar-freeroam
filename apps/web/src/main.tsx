@@ -165,7 +165,6 @@ function StellarCanvas(): preact.JSX.Element {
       triggerInteraction: () => world.triggerInteraction(),
       setWorldOffline: (offline: boolean) => world.setWorldOffline(offline),
     };
-
     runtime.world = world;
     world.setInputLocked(runtime.controller?.isInputLocked() ?? true);
     runtime.workshop?.setPlayerPosition(world.playerX, world.playerZ);

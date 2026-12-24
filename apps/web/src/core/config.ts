@@ -279,6 +279,151 @@ export interface WorldConfig {
   readonly districtCount: number;
 }
 
+/** Landmark anchor in the game's world coordinates (reference z - 210). */
+export interface LandscapePoint {
+  readonly x: number;
+  readonly z: number;
+}
+
+/** Tuning for the natural landscape, vegetation, weather and ambient life. */
+export interface LandscapeConfig {
+  /** Edge length of the playable natural world in metres. */
+  readonly worldSize: number;
+  /** Soft circular boundary used for scatter placement. */
+  readonly worldRadius: number;
+  /** Reference source offset applied to z coordinates. */
+  readonly refZOffset: number;
+  /** Global water surface height in world coordinates. */
+  readonly waterY: number;
+  /** Vertical shift from reference heights to this world. */
+  readonly heightOffset: number;
+  /** Segments per side of the rendered terrain mesh. */
+  readonly terrainSegments: number;
+  readonly terrainSegmentsLow: number;
+  /** Segments per side of the physics terrain trimesh. */
+  readonly terrainPhysicsSegments: number;
+  /** Half-extent of the perfectly flat city floor. */
+  readonly cityFlattenInner: number;
+  /** Half-extent where terrain blends fully into natural height. */
+  readonly cityFlattenOuter: number;
+  /** Radius around the spawn plaza kept clear of scenery. */
+  readonly plazaClearRadius: number;
+  /** Extra clearance around city buildings for scattered scenery. */
+  readonly cityScatterMargin: number;
+  /** Half-width of city roads that scenery leaves free. */
+  readonly roadClearHalfWidth: number;
+  /** Start time of day (0 midnight, 0.5 noon). */
+  readonly skyTimeOfDay: number;
+  /** Seconds for one full day/night cycle. */
+  readonly dayLengthSeconds: number;
+  /** Exponential fog density. */
+  readonly fogDensity: number;
+  /** Number of drifting cloud clusters. */
+  readonly cloudCount: number;
+  /** Vertical fog/cloud world constants. */
+  readonly cloudAltitudeMin: number;
+  readonly cloudAltitudeSpan: number;
+  readonly cloudWrapExtent: number;
+  /** Landmark positions in world coordinates. */
+  readonly lake: { readonly x: number; readonly z: number; readonly r: number };
+  readonly peak: LandscapePoint;
+  readonly overlook: LandscapePoint;
+  readonly forest: { readonly x: number; readonly z: number; readonly r: number };
+  readonly grove: LandscapePoint;
+  readonly ruins: LandscapePoint;
+  readonly door: LandscapePoint;
+  readonly colossus: LandscapePoint;
+  readonly bridgeX: number;
+  readonly waterfall: { readonly x: number; readonly z: number };
+  readonly waystone: LandscapePoint;
+  readonly shrine: LandscapePoint;
+  /** Scatter counts at high and low quality. */
+  readonly treeCount: readonly [number, number];
+  readonly pineCount: readonly [number, number];
+  readonly rockCount: readonly [number, number];
+  readonly grassCount: readonly [number, number];
+  readonly flowerCount: readonly [number, number];
+  readonly reedCount: readonly [number, number];
+  /** Ambient creature counts at high and low quality. */
+  readonly birdCount: readonly [number, number];
+  readonly deerCount: readonly [number, number];
+  readonly butterflyCount: readonly [number, number];
+  readonly fishCount: readonly [number, number];
+  /** Firefly and pollen particle counts. */
+  readonly fireflyCount: number;
+  readonly pollenCount: number;
+  /** Deer home ranges in world coordinates. */
+  readonly deerHomes: readonly LandscapePoint[];
+  /** Butterfly swarm centres in world coordinates. */
+  readonly butterflySpots: readonly LandscapePoint[];
+  /** Grass ring parameters for the realistic grass clump layer. */
+  readonly grassRingRadiusHigh: number;
+  readonly grassRingRadiusLow: number;
+  readonly grassRingCell: number;
+  readonly grassRingCapHigh: number;
+  readonly grassRingCapLow: number;
+  readonly grassRingMoveThreshold: number;
+  /** Instance scale range for detailed grass clumps in the near ring. */
+  readonly grassRingScaleMin: number;
+  readonly grassRingScaleMax: number;
+  /** Maximum grade handled before a tree spot is rejected. */
+  readonly treeMaxSlope: number;
+  /** Keeps a shrub or grass clump clear of the plaza and roads. */
+  readonly grassClearMargin: number;
+  /** Shadow frustum half-extent for the directional sun. */
+  readonly shadowExtent: number;
+  /** Alpha cut-off for ez-tree leaf cards. */
+  readonly treeLeafAlphaTest: number;
+  /** Target height range (m) for scattered deciduous trees. */
+  readonly deciduousHeightMin: number;
+  readonly deciduousHeightMax: number;
+  /** Target height range (m) for scattered conifers. */
+  readonly pineHeightMin: number;
+  readonly pineHeightMax: number;
+  /** Sink (m) applied to tree and rock bases so slopes never show gaps. */
+  readonly baseSink: number;
+  /** Geometry clustering resolution used to lighten CC0 rock meshes. */
+  readonly rockSimplifyResolution: number;
+  /** Visual scale range of scattered rock instances. */
+  readonly rockScaleMin: number;
+  readonly rockScaleMax: number;
+  /** Grass field tuft size range (m) and blade count per tuft. */
+  readonly grassTuftHeightMin: number;
+  readonly grassTuftHeightMax: number;
+  readonly grassTuftWidth: number;
+  readonly grassBladeCount: number;
+  /** Reed height range (m). */
+  readonly reedHeightMin: number;
+  readonly reedHeightMax: number;
+  /** Flower height range (m). */
+  readonly flowerHeightMin: number;
+  readonly flowerHeightMax: number;
+  /** Pointer ring visibility distance and foam/mist particle counts. */
+  readonly waterfallMistCount: number;
+  readonly waterfallDrop: number;
+  readonly fishDepth: number;
+  /** Day/night ambient critter parameters. */
+  readonly birdFlightHeightMin: number;
+  readonly birdFlightHeightMax: number;
+  readonly birdFlightRadius: number;
+  readonly deerRange: number;
+  readonly deerMoveSpeed: number;
+  readonly birdOrbitSpeedMin: number;
+  readonly birdOrbitSpeedMax: number;
+  readonly deerMoveTimeMin: number;
+  readonly deerMoveTimeMax: number;
+  readonly deerIdleTimeMin: number;
+  readonly deerIdleTimeMax: number;
+  readonly butterflyRadiusMin: number;
+  readonly butterflyRadiusMax: number;
+  readonly butterflyHeightMin: number;
+  readonly butterflyHeightMax: number;
+  readonly fishOrbitSpeedMin: number;
+  readonly fishOrbitSpeedMax: number;
+  readonly fishRadiusMin: number;
+  readonly fishRadiusMax: number;
+}
+
 export interface PhysicsConfig {
   /** Half thickness of the ground slab collider in metres. */
   readonly groundHalfThickness: number;
@@ -878,6 +1023,7 @@ export interface Config {
   readonly soroswap: SoroswapConfig;
   readonly budgets: PerformanceBudgets;
   readonly world: WorldConfig;
+  readonly landscape: LandscapeConfig;
   readonly physics: PhysicsConfig;
   readonly greybox: GreyboxConfig;
   readonly districts: DistrictsConfig;
@@ -964,8 +1110,8 @@ export const config: Config = {
     minDistance: 2.5, // PRD
     maxDistance: 8.0, // PRD
     zoomStep: 0.5, // policy
-    baseFovDeg: 60, // PRD
-    runFovDeg: 66, // PRD
+    baseFovDeg: 70, // open-world framing
+    runFovDeg: 76, // PRD
     fovTransition: 0.2, // PRD
     minPitchDeg: -35, // PRD
     maxPitchDeg: 65, // PRD
@@ -1054,37 +1200,37 @@ export const config: Config = {
     scanInterval: 0.1, // policy: 10 Hz proximity scan
   },
   render: {
-    farPlane: 300, // PRD
+    farPlane: 2400, // policy: mountain ring and sky dome stay in view
     nearPlane: 0.1, // policy
     maxPixelRatio: 2, // policy: cap DPR for cost
     shadowMapSize: 2048, // PRD
     lowShadowMapSize: 1024, // PRD
-    shadowDistance: 40, // policy: follow player within 40 m
-    fogNear: 60, // policy
-    fogFar: 300, // PRD far plane
-    skyTop: 0x2a3a5c, // policy palette
-    skyBottom: 0xe8a87c, // policy palette
-    sunColor: 0xffd9a0, // policy palette
-    sunIntensity: 2.2, // policy
-    hemiSky: 0x9db8e0, // policy palette
-    hemiGround: 0x4a4030, // policy palette
-    hemiIntensity: 0.55, // policy
-    ambientIntensity: 0.25, // policy
-    fovDeg: 60, // PRD (matches camera base)
+    shadowDistance: 40, // policy: legacy focus distance
+    fogNear: 60, // policy: legacy linear fog value
+    fogFar: 300, // policy: legacy linear fog value
+    skyTop: 0x4a90c8, // policy palette
+    skyBottom: 0xbcd8e8, // policy palette
+    sunColor: 0xfff4d6, // policy palette
+    sunIntensity: 1.35, // policy
+    hemiSky: 0xbcd8e8, // policy palette
+    hemiGround: 0x5a6b4a, // policy palette
+    hemiIntensity: 0.5, // policy
+    ambientIntensity: 0.05, // policy
+    fovDeg: 70, // matches camera baseFovDeg
     maxLights: 2, // policy: one sun + one hemisphere
-    sunDirX: -0.42, // policy: warm dusk sun from the west
+    sunDirX: -0.42, // policy: warm sun from the west
     sunDirY: 0.72, // policy
     sunDirZ: 0.55, // policy
-    sunDistance: 120, // policy: light distance from shadow focus
+    sunDistance: 220, // policy: light distance from shadow focus
     shadowBias: -0.0006, // policy
-    shadowNormalBias: 0.03, // policy
+    shadowNormalBias: 1.5, // policy
     shadowCameraPadding: 2, // policy
-    shadowNear: 1, // policy
-    skyDomeRadius: 280, // policy: inside the 300 m far plane
-    skyDomeSegments: 24, // policy
-    skyDomeRings: 12, // policy
-    skyGradientPower: 0.7, // policy
-    toneMappingExposure: 1.0, // policy
+    shadowNear: 10, // policy
+    skyDomeRadius: 2000, // policy: inside the 2400 m far plane
+    skyDomeSegments: 32, // policy
+    skyDomeRings: 16, // policy
+    skyGradientPower: 0.72, // policy
+    toneMappingExposure: 1.08, // policy: ACES filmic exposure
   },
   adaptive: {
     slowFrameMs: 20, // PRD rule 6
@@ -1141,9 +1287,9 @@ export const config: Config = {
     swapFunction: 'swap_exact_tokens_for_tokens', // router swap method
   },
   budgets: {
-    maxTriangles: 150_000, // PRD
-    maxDrawCalls: 150, // PRD
-    maxMaterials: 8, // PRD
+    maxTriangles: 2_400_000, // realistic open-world scenery budget
+    maxDrawCalls: 400, // instanced scenery + city chunks + shadows
+    maxMaterials: 40, // terrain splat, PBR set and generated foliage
     frameBudgetMs: 16.6, // PRD
     targetFps: 60, // PRD
     fallbackFps: 30, // policy (ADR-0006)
@@ -1157,6 +1303,114 @@ export const config: Config = {
     spawnY: 1.0, // policy
     spawnZ: 0, // policy
     districtCount: 7, // PRD six districts + Soroswap market
+  },
+  landscape: {
+    worldSize: 1000,
+    worldRadius: 468,
+    refZOffset: 210,
+    waterY: -5.5,
+    heightOffset: -5.5,
+    terrainSegments: 240,
+    terrainSegmentsLow: 120,
+    terrainPhysicsSegments: 180,
+    cityFlattenInner: 150,
+    cityFlattenOuter: 195,
+    plazaClearRadius: 17,
+    cityScatterMargin: 2.5,
+    roadClearHalfWidth: 4.5,
+    skyTimeOfDay: 0.6,
+    dayLengthSeconds: 480,
+    fogDensity: 0.0021,
+    cloudCount: 14,
+    cloudAltitudeMin: 190,
+    cloudAltitudeSpan: 90,
+    cloudWrapExtent: 900,
+    lake: { x: 285, z: -240, r: 105 },
+    peak: { x: -60, z: -640 },
+    overlook: { x: -48, z: -528 },
+    forest: { x: -215, z: -305, r: 195 },
+    grove: { x: -330, z: -445 },
+    ruins: { x: 205, z: 45 },
+    door: { x: 96, z: -205 },
+    colossus: { x: -210, z: -55 },
+    bridgeX: -30,
+    waterfall: { x: 398, z: -240 },
+    waystone: { x: 28, z: -182 },
+    shrine: { x: 210, z: -160 },
+    treeCount: [470, 190],
+    pineCount: [150, 55],
+    rockCount: [220, 90],
+    grassCount: [32000, 10000],
+    flowerCount: [2400, 900],
+    reedCount: [420, 180],
+    birdCount: [14, 7],
+    deerCount: [8, 4],
+    butterflyCount: [48, 20],
+    fishCount: [26, 12],
+    fireflyCount: 140,
+    pollenCount: 90,
+    deerHomes: [
+      { x: -190, z: 55 },
+      { x: 95, z: 178 },
+      { x: -185, z: -205 },
+      { x: -80, z: 188 },
+    ],
+    butterflySpots: [
+      { x: 22, z: 26 },
+      { x: -42, z: -26 },
+      { x: 100, z: 150 },
+      { x: -320, z: -430 },
+    ],
+    grassRingRadiusHigh: 80,
+    grassRingRadiusLow: 55,
+    grassRingCell: 40,
+    grassRingCapHigh: 210,
+    grassRingCapLow: 70,
+    grassRingMoveThreshold: 9,
+    grassRingScaleMin: 1.2,
+    grassRingScaleMax: 2.4,
+    treeMaxSlope: 0.85,
+    grassClearMargin: 0.3,
+    shadowExtent: 110,
+    treeLeafAlphaTest: 0.2,
+    deciduousHeightMin: 9,
+    deciduousHeightMax: 16,
+    pineHeightMin: 10,
+    pineHeightMax: 17,
+    baseSink: 0.28,
+    rockSimplifyResolution: 4,
+    rockScaleMin: 0.8,
+    rockScaleMax: 2.4,
+    grassTuftHeightMin: 0.38,
+    grassTuftHeightMax: 0.78,
+    grassTuftWidth: 0.32,
+    grassBladeCount: 5,
+    reedHeightMin: 1.2,
+    reedHeightMax: 2.2,
+    flowerHeightMin: 0.22,
+    flowerHeightMax: 0.48,
+    waterfallMistCount: 90,
+    waterfallDrop: 22,
+    fishDepth: 0.35,
+    birdFlightHeightMin: 24,
+    birdFlightHeightMax: 62,
+    birdFlightRadius: 110,
+    deerRange: 26,
+    deerMoveSpeed: 1.35,
+    birdOrbitSpeedMin: 0.05,
+    birdOrbitSpeedMax: 0.11,
+    deerMoveTimeMin: 2.5,
+    deerMoveTimeMax: 6,
+    deerIdleTimeMin: 1.5,
+    deerIdleTimeMax: 5,
+    butterflyRadiusMin: 1.5,
+    butterflyRadiusMax: 5.5,
+    butterflyHeightMin: 0.7,
+    butterflyHeightMax: 2.4,
+    fishOrbitSpeedMin: 0.08,
+    fishOrbitSpeedMax: 0.2,
+    fishRadiusMin: 12,
+    fishRadiusMax: 82,
   },
   physics: {
     groundHalfThickness: 1.0, // policy: thick slab avoids tunnelling
@@ -1506,7 +1760,7 @@ export const qualityProfiles: Readonly<Record<QualityTier, QualityProfile>> = {
     pixelRatio: 0.75,
     shadowMapSize: config.render.lowShadowMapSize,
     shadowsEnabled: false,
-    drawDistance: 180,
+    drawDistance: 460,
     particleBudget: 24,
     msaa: false,
   },
@@ -1514,7 +1768,7 @@ export const qualityProfiles: Readonly<Record<QualityTier, QualityProfile>> = {
     pixelRatio: 1,
     shadowMapSize: config.render.shadowMapSize,
     shadowsEnabled: true,
-    drawDistance: 240,
+    drawDistance: 900,
     particleBudget: 60,
     msaa: true,
   },

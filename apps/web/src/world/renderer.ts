@@ -1,7 +1,7 @@
 import {
+  ACESFilmicToneMapping,
   LinearFilter,
   Mesh,
-  NoToneMapping,
   OrthographicCamera,
   PCFShadowMap,
   PlaneGeometry,
@@ -234,7 +234,7 @@ export class WorldRenderer {
       powerPreference: 'high-performance',
     });
     this.renderer.outputColorSpace = SRGBColorSpace;
-    this.renderer.toneMapping = NoToneMapping;
+    this.renderer.toneMapping = ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = config.render.toneMappingExposure;
     this.renderer.setClearColor(config.render.skyBottom, 1);
     this.renderer.shadowMap.enabled = this.profile.shadowsEnabled;

@@ -1,8 +1,4 @@
 import {
-  Color,
-  InstancedBufferAttribute,
-  InstancedMesh,
-  Matrix4,
   Mesh,
   MeshBasicMaterial,
   MeshLambertMaterial,
@@ -10,6 +6,8 @@ import {
   Scene,
   Vector3,
   type BufferGeometry,
+  type Material,
+  type Texture,
 } from 'three';
 import { config, qualityProfiles, type QualityProfile, type QualityTier } from '@core/config';
 import { bus, type EventBus } from '@core/events';
@@ -29,7 +27,6 @@ import {
 } from './buildings';
 import type { CameraCast, CapsuleBody } from './collision';
 import { DistrictWorldState } from './districts/state';
-import { createFog, SkyDome } from './fog';
 import {
   createContractInteractable,
   createDistrictInteractables,
@@ -38,15 +35,24 @@ import {
   type WorldInteractionPrompt,
 } from './interactables';
 import { CITY_LAYOUT, type CityLayout } from './layout';
-import { LightingRig } from './lighting';
 import type { PhysicsWorld } from './physics';
-import {
-  buildTreeGeometry,
-  createCapsuleGeometry,
-  fillInstanceTintColors,
-  writeTreeInstance,
-} from './procedural/primitives';
+import { createCapsuleGeometry } from './procedural/primitives';
 import { FrameStatsProbe, WorldRenderer } from './renderer';
+import { Creatures } from './creatures';
+import {
+  buildTerrainMaterial,
+  getEnvMap,
+  makeTextureLoader,
+} from './materials';
+import { buildScatter, type ScatterSpots } from './scatter';
+import { Sky } from './sky';
+import { Structures } from './structures';
+import {
+  buildTerrainColliderData,
+  buildTerrainGeometry,
+} from './terrain';
+import { Vegetation, type WindUniform } from './vegetation';
+import { Water } from './water';
 
 /** Unique materials owned by the world: lit + glow + sky (+ FXAA when active). */
 export const BASE_MATERIAL_COUNT = 3;
@@ -161,8 +167,8 @@ export class GameWorld {
   readonly scene: Scene;
   readonly camera: PerspectiveCamera;
   readonly renderer: WorldRenderer;
-  readonly lighting: LightingRig;
-  readonly sky: SkyDome;
+  readonly sky: Sky;
+  readonly water: Water;
 
   private readonly litMaterial: MeshLambertMaterial;
   private readonly glowMaterial: MeshBasicMaterial;
@@ -171,6 +177,20 @@ export class GameWorld {
   private readonly adaptive: AdaptiveResolution;
   private readonly probe = new FrameStatsProbe();
   private readonly geometries: BufferGeometry[] = [];
+  private readonly extraGeometries: BufferGeometry[] = [];
+  private readonly extraMaterials: Material[] = [];
+  private readonly extraTextures: Texture[] = [];
+  private readonly terrainMesh: Mesh;
+  private readonly terrainFallbackMaterial: MeshLambertMaterial;
+  private terrainMaterial: Material | null = null;
+  private readonly terrainTriangles: number;
+  private readonly scatter: ScatterSpots;
+  private readonly structures: Structures;
+  private vegetation: Vegetation | null = null;
+  private creatures: Creatures | null = null;
+  private readonly wind: WindUniform = { value: 0 };
+  private windTime = 0;
+  private readonly focusScratch = new Vector3();
 
   private readonly bus: EventBus;
   private readonly layout: CityLayout = CITY_LAYOUT;
@@ -261,21 +281,37 @@ export class GameWorld {
     this.camera.updateProjectionMatrix();
 
     this.scene = new Scene();
-    this.scene.fog = createFog();
 
     this.litMaterial = new MeshLambertMaterial({ vertexColors: true, flatShading: true });
     this.glowMaterial = new MeshBasicMaterial({ vertexColors: true });
 
-    this.lighting = new LightingRig(this.tier);
-    this.lighting.addTo(this.scene);
-
-    this.sky = new SkyDome();
-    this.scene.add(this.sky.mesh);
+    this.sky = new Sky(this.scene, this.tier);
+    this.water = new Water(this.scene);
 
     this.city = createCity();
-    this.addGround(this.city);
     this.addChunks(this.city.chunks);
-    this.addTrees(this.city);
+
+    const terrainSegments =
+      this.tier === 'low'
+        ? config.landscape.terrainSegmentsLow
+        : config.landscape.terrainSegments;
+    const terrainGeometry = buildTerrainGeometry(terrainSegments);
+    this.extraGeometries.push(terrainGeometry);
+    this.terrainTriangles = terrainSegments * terrainSegments * 2;
+    this.terrainFallbackMaterial = new MeshLambertMaterial({ vertexColors: true });
+    const terrainMesh = new Mesh(terrainGeometry, this.terrainFallbackMaterial);
+    terrainMesh.name = 'terrain';
+    terrainMesh.castShadow = false;
+    terrainMesh.receiveShadow = this.profile.shadowsEnabled;
+    terrainMesh.frustumCulled = false;
+    this.terrainMesh = terrainMesh;
+    this.scene.add(terrainMesh);
+
+    this.scatter = buildScatter({
+      cityColliders: this.city.colliders,
+      high: this.tier !== 'low',
+    });
+    this.structures = new Structures({ scene: this.scene, wind: this.wind });
     this.capsuleMesh = this.addCapsule();
 
     const registry = new InteractableRegistry(createDistrictInteractables(this.layout));
@@ -304,6 +340,7 @@ export class GameWorld {
 
     this.adaptive = new AdaptiveResolution();
     this.updateCamera(0);
+    void this.loadScenery();
   }
 
   /** Focused interactable prompt, or null when nothing is in reach. */
@@ -434,16 +471,36 @@ export class GameWorld {
     this.cadenceCounter += 1;
     if (divisor > 1 && this.cadenceCounter % divisor !== 0) return;
 
+    const frameDt =
+      Number.isFinite(frameSeconds) && frameSeconds > 0
+        ? Math.min(frameSeconds, config.budgets.maxDeltaSeconds)
+        : 0;
     const adapter = this.adapter;
+    let focusX: number;
+    let focusY: number;
+    let focusZ: number;
     if (adapter) {
       adapter.render(alpha);
       this.lastPlayerX = adapter.focusX;
       this.lastPlayerZ = adapter.focusZ;
-      this.sky.update(this.camera.position);
-      this.lighting.updateShadowFocus(adapter.focusX, adapter.focusY, adapter.focusZ);
+      focusX = adapter.focusX;
+      focusY = adapter.focusY;
+      focusZ = adapter.focusZ;
+      this.focusScratch.set(focusX, focusY, focusZ);
     } else {
       this.updateCamera(alpha);
+      focusX = this.lastPlayerX;
+      focusY = this.capsuleMesh.position.y;
+      focusZ = this.lastPlayerZ;
+      this.focusScratch.set(focusX, focusY, focusZ);
     }
+    this.windTime += frameDt;
+    this.wind.value = this.windTime;
+    this.sky.update(frameDt, this.focusScratch);
+    this.water.update(frameDt, this.sky, this.camera);
+    this.vegetation?.update(focusX, focusZ);
+    this.structures.update(frameDt, this.camera.position, this.focusScratch, this.sky.night);
+    this.creatures?.update(frameDt);
     this.updateDistrictVisuals();
     this.camera.getWorldDirection(this.forwardScratch);
     const scanDt =
@@ -493,10 +550,10 @@ export class GameWorld {
       chunkCount: this.chunkEntries.length,
       visibleChunks: this.visibleChunks,
       buildingCount: this.city.buildingCount,
-      treeCount: this.city.trees.length,
+      treeCount: this.scatter.trees.length + this.scatter.pines.length,
       colliderCount: this.city.colliders.length + 1,
       staticTriangles: this.countStaticTriangles(),
-      lightCount: this.lighting.lightCount,
+      lightCount: 2,
       physicsReady: this.physicsReady,
       contractCount: this.state.contracts.length,
       interactionId: this.interactionRuntime.current?.id ?? null,
@@ -544,24 +601,29 @@ export class GameWorld {
       this.geometries[i]?.dispose();
     }
     this.geometries.length = 0;
+    this.vegetation?.dispose();
+    this.vegetation = null;
+    this.creatures?.dispose();
+    this.creatures = null;
+    this.structures.dispose();
+    this.water.dispose();
+    this.sky.dispose();
+    this.terrainMesh.removeFromParent();
+    this.terrainFallbackMaterial.dispose();
+    this.terrainMaterial?.dispose();
+    this.terrainMaterial = null;
+    for (const geo of this.extraGeometries) geo.dispose();
+    for (const mat of this.extraMaterials) mat.dispose();
+    for (const tex of this.extraTextures) tex.dispose();
+    this.extraGeometries.length = 0;
+    this.extraMaterials.length = 0;
+    this.extraTextures.length = 0;
     this.litMaterial.dispose();
     this.glowMaterial.dispose();
-    this.sky.dispose();
-    this.lighting.dispose();
     this.renderer.dispose();
     this.scene.clear();
   }
 
-  private addGround(city: BuiltCity): void {
-    const geometry = city.ground.build();
-    this.geometries.push(geometry);
-    const mesh = new Mesh(geometry, this.litMaterial);
-    mesh.name = 'ground';
-    mesh.receiveShadow = this.profile.shadowsEnabled;
-    mesh.castShadow = false;
-    mesh.frustumCulled = false;
-    this.scene.add(mesh);
-  }
 
   private addChunks(chunks: readonly CityChunk[]): void {
     const shadows = this.profile.shadowsEnabled;
@@ -600,32 +662,6 @@ export class GameWorld {
     }
   }
 
-  private addTrees(city: BuiltCity): void {
-    const count = city.trees.length;
-    if (count === 0) return;
-    const geometry = buildTreeGeometry();
-    this.geometries.push(geometry);
-    const mesh = new InstancedMesh(geometry, this.litMaterial, count);
-    mesh.name = 'trees';
-    mesh.castShadow = this.profile.shadowsEnabled;
-    mesh.receiveShadow = false;
-    const matrix = new Matrix4();
-    const color = new Color(1, 1, 1);
-    const hashes: number[] = [];
-    for (let i = 0; i < count; i++) {
-      const tree = city.trees[i];
-      if (!tree) continue;
-      hashes.push(tree.hash);
-      writeTreeInstance(tree.hash, tree.x, 0, tree.z, matrix, color);
-      mesh.setMatrixAt(i, matrix);
-    }
-    const tints = new Float32Array(count * 3);
-    fillInstanceTintColors(hashes, tints);
-    mesh.instanceColor = new InstancedBufferAttribute(tints, 3);
-    mesh.instanceMatrix.needsUpdate = true;
-    mesh.computeBoundingSphere();
-    this.scene.add(mesh);
-  }
 
   private addCapsule(): Mesh {
     const geometry = createCapsuleGeometry();
@@ -660,8 +696,6 @@ export class GameWorld {
       tz + this.cameraOffsetZ,
     );
     this.camera.lookAt(tx, ty, tz);
-    this.sky.update(this.camera.position);
-    this.lighting.updateShadowFocus(ix, iy, iz);
   }
 
   private emitPrompt(prompt: WorldInteractionPrompt | null): void {
@@ -805,7 +839,81 @@ export class GameWorld {
       if (!chunk) continue;
       total += chunk.lit.triangleCount + chunk.glow.triangleCount;
     }
-    return total + city.ground.triangleCount;
+    return total + this.terrainTriangles;
+  }
+
+  /** Load PBR textures, instanced vegetation and creatures asynchronously. */
+  private async loadScenery(): Promise<void> {
+    const renderer = this.renderer.renderer;
+    try {
+      const envMap = getEnvMap(renderer);
+      const tex = makeTextureLoader(renderer);
+      void tex('waternormals.jpg')
+        .then((normal) => {
+          if (this.disposed) {
+            normal.dispose();
+            return;
+          }
+          this.extraTextures.push(normal);
+          this.water.setNormalTexture(normal);
+        })
+        .catch((error: unknown) => {
+          console.warn('Failed to load water normal texture', error);
+        });
+      const material = await buildTerrainMaterial(tex, envMap);
+      if (this.disposed) {
+        material.dispose();
+        this.trackMaterialTextures(material);
+        return;
+      }
+      this.terrainMaterial = material;
+      this.terrainMesh.material = material;
+      this.terrainFallbackMaterial.dispose();
+      this.trackMaterialTextures(material);
+    } catch (error: unknown) {
+      console.warn('Failed to load terrain PBR materials', error);
+    }
+    if (this.disposed) return;
+    try {
+      const vegetation = await Vegetation.create(this.scene, {
+        scatter: this.scatter,
+        high: this.tier !== 'low',
+        shadows: this.profile.shadowsEnabled,
+        wind: this.wind,
+      });
+      if (this.disposed) {
+        vegetation.dispose();
+        return;
+      }
+      this.vegetation = vegetation;
+    } catch (error: unknown) {
+      console.warn('Failed to build vegetation', error);
+    }
+    if (this.disposed) return;
+    try {
+      const creatures = await Creatures.create({
+        scene: this.scene,
+        high: this.tier !== 'low',
+      });
+      if (this.disposed) {
+        creatures.dispose();
+        return;
+      }
+      this.creatures = creatures;
+    } catch (error: unknown) {
+      console.warn('Failed to create creatures', error);
+    }
+  }
+
+  private trackMaterialTextures(material: Material): void {
+    const list = material.userData['textures'];
+    if (!Array.isArray(list)) return;
+    for (const item of list) {
+      if (item instanceof Object && 'dispose' in item) {
+        const texture = item as Texture;
+        if (!this.extraTextures.includes(texture)) this.extraTextures.push(texture);
+      }
+    }
   }
 
   /** Load Rapier and create the static colliders + capsule once, after first paint. */
@@ -819,7 +927,12 @@ export class GameWorld {
 
       const physics = new physicsModule.PhysicsWorld();
       const capsule = new collisionModule.CapsuleBody(physics);
-      collisionModule.buildStaticColliders(physics, this.city.colliders);
+      const terrain = buildTerrainColliderData();
+      physics.addTerrainMesh(terrain.vertices, terrain.indices);
+      for (let i = 0; i < this.city.colliders.length; i += 1) {
+        const spec = this.city.colliders[i];
+        if (spec) physics.addStaticBox(spec);
+      }
 
       if (this.disposed) {
         capsule.dispose();
