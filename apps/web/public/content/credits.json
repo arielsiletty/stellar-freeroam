@@ -5,6 +5,36 @@
       "creator": "Avramania (avramania.com)",
       "license": "CC0-1.0",
       "url": "https://avramania.itch.io/free-collection"
+    },
+    {
+      "name": "Poly Haven PBR textures and world prop models (leafy grass, forest ground, brown mud, rock face, wooden planks, rough wood, stone, water normals, boulders and rock moss sets)",
+      "creator": "Poly Haven (polyhaven.com)",
+      "license": "CC0-1.0",
+      "url": "https://polyhaven.com/"
+    },
+    {
+      "name": "ez-tree procedural tree generator",
+      "creator": "Daniel Greenheck",
+      "license": "MIT",
+      "url": "https://github.com/dgreenheck/ez-tree"
+    },
+    {
+      "name": "Animated Deer (Kelgar rigged and animated animals)",
+      "creator": "CDmir",
+      "license": "CC0-1.0",
+      "url": "https://opengameart.org/content/old-deer-male"
+    },
+    {
+      "name": "Animated Bird, Pigeon",
+      "creator": "dudecon",
+      "license": "CC-BY-4.0",
+      "url": "https://sketchfab.com/3d-models/animated-bird-pigeon-797d27b68af3453e865149435df6aa30"
+    },
+    {
+      "name": "three.js WebGL renderer",
+      "creator": "three.js authors",
+      "license": "MIT",
+      "url": "https://threejs.org/"
     }
   ]
 }
