@@ -86,6 +86,17 @@ describe('WorkshopRuntime manifest and template shelf', () => {
     );
   });
 
+  it('fills wallet-default fields when the wallet is created after the manifest loads', async () => {
+    const h = harness({ createWallet: false });
+    await h.runtime.loadManifest();
+    expect(h.runtime.deployForm.value?.values).toMatchObject({ owner: '' });
+    const address = h.service.createWallet();
+    h.bus.emit({ type: 'wallet', address, funded: false });
+    expect(h.runtime.deployForm.value?.values.owner).toBe(address);
+    await settle();
+    expect(h.runtime.deployPreview.value.status).toBe('ready');
+  });
+
   it('reports manifest load failures', async () => {
     const h = harness({
       fetcherOptions: { failures: new Set(['templates.json']) },

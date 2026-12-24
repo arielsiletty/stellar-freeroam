@@ -77,6 +77,8 @@ export interface PlayerAdapter {
   dispose(): void;
   /** Freeze player/camera input while a panel or non-game screen is open. */
   setInputLocked?(locked: boolean): void;
+  /** Place the player instantly (debug/test seam). */
+  teleport?(x: number, y: number, z: number): void;
   readonly focusX: number;
   readonly focusY: number;
   readonly focusZ: number;
@@ -117,7 +119,10 @@ export interface WorldStats {
   readonly tier: QualityTier;
   readonly width: number;
   readonly height: number;
+  /** Triangles submitted by the last render, including the shadow-map pass. */
   readonly triangles: number;
+  /** Unique scene-geometry triangles (instances included, shadow pass excluded). */
+  readonly sceneTriangles: number;
   readonly drawCalls: number;
   readonly uniqueMaterials: number;
   readonly msaaActive: boolean;
@@ -497,6 +502,36 @@ export class GameWorld {
     this.updateDistrictVisuals();
   }
 
+  /**
+   * Move the player onto an interactable and focus its prompt immediately.
+   * Debug/test seam for deterministic E2E runs; not used by gameplay code.
+   */
+  debugTeleportToInteractable(id: string): boolean {
+    if (this.disposed) return false;
+    const item = this.interactionRuntime.registry.get(id);
+    if (!item) return false;
+    // Stand just south of the target so the default north-facing camera looks
+    // straight at it, staying inside the interaction radius and outside most
+    // landmark colliders.
+    const standOff = Math.min(1.5, item.radius * 0.6);
+    const x = item.position.x;
+    const y = config.world.spawnY;
+    const z = item.position.z + standOff;
+    if (this.adapter?.teleport) {
+      this.adapter.teleport(x, y, z);
+    } else {
+      this.capsule?.teleport(x, y, z);
+      this.prevX = this.currX = x;
+      this.prevY = this.currY = y;
+      this.prevZ = this.currZ = z;
+      this.velocityY = 0;
+    }
+    this.lastPlayerX = x;
+    this.lastPlayerZ = z;
+    this.interactionRuntime.scanNow(x, z, 0, -1);
+    return true;
+  }
+
   /** True once the Rapier world and capsule controller are live. */
   get physicsReady(): boolean {
     return this.physics !== null && this.capsule !== null;
@@ -630,6 +665,7 @@ export class GameWorld {
       width: this.renderer.width,
       height: this.renderer.height,
       triangles: this.lastTriangles,
+      sceneTriangles: this.countSceneTriangles(),
       drawCalls: this.lastDrawCalls,
       uniqueMaterials: BASE_MATERIAL_COUNT + (this.renderer.fxaaFallbackActive ? 1 : 0),
       msaaActive: this.renderer.antialiasActive,
@@ -928,6 +964,23 @@ export class GameWorld {
       if (show) visible += 1;
     }
     this.visibleChunks = visible;
+  }
+
+  /** Budget metric: visible scene geometry with instancing, excluding shadow-map duplicates. */
+  private countSceneTriangles(): number {
+    let total = 0;
+    this.scene.traverse((object) => {
+      const mesh = object as Mesh & { readonly isInstancedMesh?: boolean; readonly count?: number };
+      if (mesh.isMesh !== true || mesh.visible !== true) return;
+      const geometry = mesh.geometry;
+      const position = geometry.getAttribute('position');
+      if (!position) return;
+      const index = geometry.getIndex();
+      const triangles = (index ? index.count : position.count) / 3;
+      const instances = mesh.isInstancedMesh === true ? mesh.count ?? 1 : 1;
+      total += triangles * instances;
+    });
+    return Math.round(total);
   }
 
   private countStaticTriangles(): number {

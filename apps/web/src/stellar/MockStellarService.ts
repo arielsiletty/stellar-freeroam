@@ -243,8 +243,8 @@ function failedQuote(errorKey: string): SwapQuote {
 export class MockStellarService implements StellarService {
   readonly networkPassphrase = testnetEndpoints.networkPassphrase;
 
-  private readonly latencyMs: number;
-  private readonly jitterMs: number;
+  private latencyMs: number;
+  private jitterMs: number;
   private readonly ledgerIntervalSeconds: number;
   private readonly startingBalance: bigint;
   private readonly random: () => number;
@@ -309,6 +309,12 @@ export class MockStellarService implements StellarService {
   /** Force a network-reachable state (offline simulation). */
   setReachable(reachable: boolean): void {
     this.reachable = reachable;
+  }
+
+  /** Override simulated RPC latency for slow-network tests. */
+  setLatency(latencyMs: number, jitterMs = 0): void {
+    if (Number.isFinite(latencyMs) && latencyMs >= 0) this.latencyMs = latencyMs;
+    if (Number.isFinite(jitterMs) && jitterMs >= 0) this.jitterMs = jitterMs;
   }
 
   /** Manually advance the simulated ledger. */

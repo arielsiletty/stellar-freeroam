@@ -208,6 +208,13 @@ export function readStandardGamepad(
   out.mount = out.buttons[BUTTON_MOUNT] ?? false;
 }
 
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (typeof HTMLElement === 'undefined' || !(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+  return target.isContentEditable || target.getAttribute('role') === 'textbox';
+}
+
 /**
  * DOM input collector: keyboard state, pointer-lock mouse deltas, wheel zoom
  * and button edges. The player-level sampler consumes these into an
@@ -235,10 +242,15 @@ export class InputManager {
 
   private readonly onKeyDown = (event: KeyboardEvent): void => {
     if (this.disposed) return;
+    if (isEditableTarget(event.target)) return;
     const code = event.code;
     if (!this.held.has(code)) this.pressed.add(code);
     this.held.add(code);
-    if (this.isBound(code)) event.preventDefault();
+    // UI shortcuts (pause/journal/map) are handled by the DOM UI layer; keep
+    // their default action intact so the UI keydown listener is not skipped.
+    if (this.isBound(code) && code !== this.bindings.pause && code !== this.bindings.journal && code !== this.bindings.map) {
+      event.preventDefault();
+    }
   };
 
   private readonly onKeyUp = (event: KeyboardEvent): void => {

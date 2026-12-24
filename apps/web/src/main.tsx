@@ -31,14 +31,21 @@ import '@ui/styles/index.css';
 
 declare global {
   interface Window {
-    /** Debug handle for perf probes / screenshot scripts. Read-only. */
+    /** Debug handle for perf probes / E2E / screenshot scripts. Read-only. */
     __stellarWorld?: {
       getStats(): WorldStats;
       triggerInteraction(): void;
       setWorldOffline(offline: boolean): void;
+      teleportToInteractable(id: string): boolean;
     };
-    /** Debug handle for UI probes and screenshot scripts. */
-    __stellarUi?: { controller: UiController };
+    /** Debug handle for UI probes, E2E hooks and screenshot scripts. */
+    __stellarUi?: {
+      controller: UiController;
+      workshop: WorkshopRuntime;
+      missions: MissionRuntime;
+      /** Null when the live Stellar service is active. */
+      mock: MockStellarService | null;
+    };
   }
 }
 
@@ -166,6 +173,7 @@ function StellarCanvas(): preact.JSX.Element {
       getStats: () => world.getStats(),
       triggerInteraction: () => world.triggerInteraction(),
       setWorldOffline: (offline: boolean) => world.setWorldOffline(offline),
+      teleportToInteractable: (id: string) => world.debugTeleportToInteractable(id),
     };
     world.applyGraphics(store.settings.value.graphics);
     world.setPerformanceMode(store.settings.value.graphics.performanceMode);
@@ -433,7 +441,12 @@ function UiLayer(): preact.JSX.Element | null {
           controller.navigate('workshop');
         },
       });
-      window.__stellarUi = { controller };
+      window.__stellarUi = {
+        controller,
+        workshop,
+        missions: missionRuntime,
+        mock: service instanceof MockStellarService ? service : null,
+      };
       runtime.controller = controller;
       runtime.i18n = i18n;
       controller.setInteractionPrompt(runtime.world?.interactionPrompt ?? null);

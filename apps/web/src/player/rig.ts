@@ -123,6 +123,14 @@ export class PlayerRig {
     this.locked = locked;
   }
 
+  /** Place the character instantly and sync render focus (debug/test seam). */
+  teleport(x: number, y: number, z: number): void {
+    this.controller.teleport(x, y, z);
+    this.focusPosX = x;
+    this.focusPosY = y - config.movement.capsuleHeight * 0.5;
+    this.focusPosZ = z;
+  }
+
   private clearLockedInput(): void {
     const frame = this.frame;
     frame.moveX = 0;

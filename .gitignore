@@ -38,3 +38,6 @@ npm-debug.log*
 
 # Local asset bake cache (source GLBs are downloaded here, never committed)
 .cache/
+test-results/
+playwright-report/
+apps/web/public/demo/

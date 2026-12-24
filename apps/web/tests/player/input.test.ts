@@ -339,6 +339,25 @@ describe('InputManager', () => {
     expect(manager.pointerLocked).toBe(false);
   });
 
+  it('leaves UI shortcut keys un-prevented so the DOM UI can handle them', () => {
+    manager = new InputManager(document.createElement('canvas'));
+    expect(keyDown('Escape').defaultPrevented).toBe(false);
+    expect(keyDown('KeyJ').defaultPrevented).toBe(false);
+    expect(keyDown('KeyM').defaultPrevented).toBe(false);
+    expect(keyDown('KeyW').defaultPrevented).toBe(true);
+  });
+
+  it('ignores keyboard events originating from editable controls', () => {
+    manager = new InputManager(document.createElement('canvas'));
+    const input = document.createElement('input');
+    document.body.appendChild(input);
+    const event = new KeyboardEvent('keydown', { code: 'KeyW', bubbles: true, cancelable: true });
+    input.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
+    expect(manager.isActionHeld('forward')).toBe(false);
+    input.remove();
+  });
+
   it('stops listening after dispose', () => {
     manager = new InputManager(document.createElement('canvas'));
     manager.dispose();

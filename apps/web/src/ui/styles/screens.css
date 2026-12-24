@@ -1002,9 +1002,340 @@
   justify-content: space-between;
 }
 
-/* Workshop placeholder */
+/* Contract Workshop */
 .ui-root .workshop-panel {
-  width: min(760px, 100%);
+  width: min(1080px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+}
+
+.ui-root .workshop-layout {
+  display: grid;
+  gap: 18px;
+}
+
+.ui-root .workshop-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.ui-root .workshop-column {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.ui-root .workshop-section {
+  min-width: 0;
+  padding: 14px 16px;
+  background: var(--ui-panel-raised);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+}
+
+.ui-root .workshop-section .panel-title {
+  font-size: 1.15rem;
+  letter-spacing: 1.5px;
+}
+
+.ui-root .workshop-section .panel-hint {
+  text-align: left;
+  margin-top: 6px;
+}
+
+.ui-root .workshop-templates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.ui-root .workshop-template {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  text-align: left;
+  color: var(--ui-text);
+  background: rgba(0, 0, 0, 0.24);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.ui-root .workshop-template:hover {
+  background: rgba(255, 233, 176, 0.07);
+  border-color: var(--ui-border-strong);
+}
+
+.ui-root .workshop-template.is-active {
+  background: rgba(255, 233, 176, 0.12);
+  border-color: rgba(255, 233, 176, 0.5);
+}
+
+.ui-root .workshop-template__name {
+  color: var(--ui-accent);
+  font-family: var(--ui-font-display);
+  font-size: 0.95rem;
+  font-weight: normal;
+  letter-spacing: 1px;
+}
+
+.ui-root .workshop-template__description {
+  color: #d8d2be;
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+
+.ui-root .workshop-template__functions {
+  color: var(--ui-text-muted);
+  font-size: 0.7rem;
+  line-height: 1.4;
+}
+
+.ui-root .workshop-privacy {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  color: #f4e6c8;
+  background: rgba(72, 52, 18, 0.45);
+  border: 1px solid rgba(230, 185, 106, 0.35);
+  border-radius: var(--ui-radius-sm);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.ui-root .workshop-form {
+  margin-top: 12px;
+}
+
+.ui-root .workshop-fields {
+  display: grid;
+  gap: 2px;
+}
+
+.ui-root .workshop-building-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 10px;
+  padding: 10px 12px;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+}
+
+.ui-root .workshop-building-preview__shape {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  background: linear-gradient(145deg, rgba(255, 233, 176, 0.35), rgba(215, 154, 99, 0.25));
+  border: 1px solid var(--ui-border-strong);
+  border-radius: 4px;
+  clip-path: polygon(50% 0%, 100% 28%, 100% 100%, 0% 100%, 0% 28%);
+}
+
+.ui-root .workshop-building-preview__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 0.82rem;
+}
+
+.ui-root .workshop-building-preview__text .panel-hint {
+  margin-top: 0;
+}
+
+.ui-root .workshop-preview {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 8px 0;
+  padding: 8px 10px;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  font-size: 0.8rem;
+}
+
+.ui-root .workshop-preview__label {
+  color: var(--ui-text-muted);
+}
+
+.ui-root .workshop-preview__fee {
+  color: var(--ui-accent);
+}
+
+.ui-root .workshop-preview--error {
+  border-color: var(--ui-danger);
+}
+
+.ui-root .workshop-preview--error .panel-hint,
+.ui-root .workshop-preview--error .form-error {
+  margin-top: 0;
+}
+
+.ui-root .workshop-wasm {
+  margin: 6px 0;
+  font-size: 0.76rem;
+}
+
+.ui-root .workshop-wasm__ok {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: var(--ui-success);
+}
+
+.ui-root .workshop-contracts {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ui-root .workshop-contract {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  width: 100%;
+  padding: 8px 10px;
+  font: inherit;
+  text-align: left;
+  color: var(--ui-text);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  cursor: pointer;
+}
+
+.ui-root .workshop-contract:hover {
+  border-color: var(--ui-border-strong);
+}
+
+.ui-root .workshop-contract.is-active {
+  background: rgba(255, 233, 176, 0.1);
+  border-color: rgba(255, 233, 176, 0.45);
+}
+
+.ui-root .workshop-contract__name {
+  color: var(--ui-accent);
+  font-size: 0.84rem;
+}
+
+.ui-root .workshop-contract__id {
+  max-width: 100%;
+  color: var(--ui-text-muted);
+  font-size: 0.7rem;
+  overflow-wrap: anywhere;
+}
+
+.ui-root .workshop-contract__value {
+  color: #d8d2be;
+  font-size: 0.76rem;
+}
+
+.ui-root .workshop-panel__sub {
+  margin-top: 14px;
+}
+
+.ui-root .workshop-subtitle {
+  margin: 0 0 8px;
+  color: #d8d2be;
+  font-family: var(--ui-font-display);
+  font-size: 0.95rem;
+  font-weight: normal;
+  letter-spacing: 1px;
+}
+
+.ui-root .workshop-functions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.ui-root .workshop-readback {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 9px 12px;
+  background: rgba(0, 0, 0, 0.24);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  font-size: 0.85rem;
+}
+
+.ui-root .workshop-readback__label {
+  color: var(--ui-text-muted);
+}
+
+.ui-root .workshop-readback__value {
+  color: var(--ui-accent);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.ui-root .workshop-source {
+  max-height: 220px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  overflow: auto;
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  line-height: 1.55;
+}
+
+.ui-root .source-line {
+  display: flex;
+  gap: 10px;
+  white-space: pre;
+}
+
+.ui-root .source-line__num {
+  flex: none;
+  min-width: 2.2em;
+  color: rgba(240, 234, 216, 0.38);
+  text-align: right;
+  user-select: none;
+}
+
+.ui-root .source-line__text {
+  color: #d8d2be;
+}
+
+.ui-root .source-line__highlight {
+  padding: 0 2px;
+  color: var(--ui-accent-ink);
+  background: var(--ui-accent);
+  border-radius: 2px;
+}
+
+.ui-root .workshop-error {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+@media (max-width: 860px) {
+  .ui-root .workshop-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Narrow viewports keep panels readable and map stacked. */

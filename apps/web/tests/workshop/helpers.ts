@@ -84,6 +84,7 @@ export function readContractsBytes(relative: string): Uint8Array {
 }
 
 export interface WorkshopHarnessOptions {
+  readonly createWallet?: boolean;
   readonly fetcherOptions?: FileFetcherOptions;
   readonly baseUrl?: string;
   readonly readRadius?: number;
@@ -109,7 +110,7 @@ export function createWorkshopHarness(options: WorkshopHarnessOptions = {}): Wor
     manualLedger: true,
   });
   const baseUrl = options.baseUrl ?? '/contracts';
-  service.createWallet();
+  if (options.createWallet !== false) service.createWallet();
   const opened: RequestLike[] = [];
   const runtime = new WorkshopRuntime({
     bus,

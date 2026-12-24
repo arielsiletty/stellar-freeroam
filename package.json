@@ -22,14 +22,19 @@
     "perf:budget": "node apps/web/scripts/perf-budget.ts",
     "test": "npm run test --workspace apps/web",
     "test:watch": "npm run test:watch --workspace apps/web",
+    "test:e2e": "playwright test",
     "test:contracts": "cd contracts && cargo test",
     "contracts:build": "cd contracts && stellar contract build --out-dir ../apps/web/public/contracts",
     "contracts:verify": "node apps/web/scripts/verify-contracts.ts"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@types/node": "26.6.12",
     "eslint": "10.17.0",
     "typescript": "6.0.3",
     "typescript-eslint": "8.76.0"
+  },
+  "overrides": {
+    "axios": "1.23.0"
   }
 }

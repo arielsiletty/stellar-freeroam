@@ -38,6 +38,7 @@ import {
   type PreviewState,
   type ReadbackState,
   type TemplateDefinition,
+  type TemplateField,
   type TemplateFunction,
   type TemplateManifest,
   type WorkshopFetcher,
@@ -216,6 +217,7 @@ export class WorkshopRuntime {
       this.bus.on('tx', (event) => this.handleTx(event)),
       this.bus.on('contract-deployed', () => this.refreshContracts()),
       this.bus.on('ledger', (event) => this.handleLedger(event.sequence)),
+      this.bus.on('wallet', (event) => this.applyWalletDefaults(event.address)),
     );
     this.refreshContracts();
     void this.loadLedger();
@@ -291,6 +293,40 @@ export class WorkshopRuntime {
     await Promise.all([sourcePromise, wasmPromise]);
     if (this.disposed || token !== this.templateToken) return;
     await this.refreshDeployPreview();
+  }
+
+  /** Fill empty wallet-default fields once the wallet is created after the manifest loaded. */
+  private applyWalletDefaults(address: string): void {
+    if (address.length === 0) return;
+    const fill = (fields: readonly TemplateField[], form: FormState): FormState => {
+      let changed = false;
+      const values = { ...form.values };
+      for (const field of fields) {
+        if (field.defaultSource !== 'wallet') continue;
+        if ((values[field.name] ?? '').length > 0) continue;
+        values[field.name] = address;
+        changed = true;
+      }
+      return changed ? { values, touched: form.touched } : form;
+    };
+    const template = this.selectedTemplate();
+    const deploy = this.deployFormSignal.value;
+    if (template && deploy) {
+      const next = fill(template.schema.fields, deploy);
+      if (next !== deploy) {
+        this.deployFormSignal.value = next;
+        void this.refreshDeployPreview();
+      }
+    }
+    const fn = this.selectedFunction();
+    const invoke = this.invokeFormSignal.value;
+    if (fn && invoke) {
+      const next = fill(fn.args, invoke);
+      if (next !== invoke) {
+        this.invokeFormSignal.value = next;
+        if (fn.mutates) void this.refreshInvokePreview();
+      }
+    }
   }
 
   setDeployField(name: string, value: string): void {
