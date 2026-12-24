@@ -151,6 +151,8 @@ export class Sky {
   readonly sun: DirectionalLight;
   readonly hemi: HemisphereLight;
   readonly sunDir = new Vector3(0, 1, 0);
+  private tierValue: QualityTier;
+  private shadowsEnabled = true;
 
   private readonly dome: Mesh;
   private readonly domeGeo: SphereGeometry;
@@ -207,6 +209,7 @@ export class Sky {
     this.dome.renderOrder = -1;
     scene.add(this.dome);
 
+    this.tierValue = tier;
     this.sun = new DirectionalLight(0xffffff, 1.1);
     this.sun.castShadow = tier !== 'low';
     const shadow = this.sun.shadow;
@@ -377,6 +380,26 @@ export class Sky {
     }
     this.auroraUniforms.uTime.value += safeDt;
     this.auroraUniforms.uNight.value = clamp(-el * 5, 0, 1);
+  }
+
+  /** Apply a new quality tier's shadow-map size without recreating the light. */
+  setTier(tier: QualityTier, shadowsEnabled: boolean = this.shadowsEnabled): void {
+    this.tierValue = tier;
+    this.shadowsEnabled = shadowsEnabled;
+    const size = qualityProfiles[tier].shadowMapSize;
+    const shadow = this.sun.shadow;
+    if (shadow.mapSize.x !== size || shadow.mapSize.y !== size) {
+      shadow.mapSize.set(size, size);
+      shadow.map?.dispose();
+      shadow.map = null;
+    }
+    this.sun.castShadow = shadowsEnabled && tier !== 'low';
+  }
+
+  /** Toggle shadow casting for the sun; the renderer also gates the shadow pass. */
+  setShadowsEnabled(enabled: boolean): void {
+    this.shadowsEnabled = enabled;
+    this.sun.castShadow = enabled && this.tierValue !== 'low';
   }
 
   /** Dusk/night mood helper exposed for tests and water shading. */

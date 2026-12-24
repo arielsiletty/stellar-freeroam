@@ -1004,6 +1004,44 @@ export interface MissionsConfig {
   readonly hintNearDistance: number;
 }
 
+/** Local audio assets, gesture-gated playback and volume mixing. */
+export interface AudioConfig {
+  /** Looping ambient music track served from `public/audio/`. */
+  readonly ambientUrl: string;
+  /** One-shot sound effects keyed by `SfxName`. */
+  readonly sfxUrls: Readonly<Record<string, string>>;
+  /** Music volume multiplier while a learning card is open. */
+  readonly duckFactor: number;
+  /** Maximum total committed audio asset size in bytes (3 MB). */
+  readonly maxAssetBytes: number;
+  /** Step cadence while walking in seconds. */
+  readonly walkStepSeconds: number;
+  /** Step cadence while running in seconds. */
+  readonly runStepSeconds: number;
+  /** Maximum overlapping voices per sound effect. */
+  readonly sfxVoices: number;
+}
+
+/** Boot loading screen timing and progress targets. */
+export interface LoadingConfig {
+  /** Target time to first interactive frame in milliseconds. */
+  readonly targetMs: number;
+  /** Number of content JSON files requested by the loader. */
+  readonly contentFileCount: number;
+  /** Minimum visible time for the cached-assets notice in milliseconds. */
+  readonly cachedNoticeMs: number;
+}
+
+/** Photosensitivity limits: slow pulses and bounded flashes. */
+export interface SafetyConfig {
+  /** Maximum visual flashes per second. */
+  readonly maxFlashesPerSecond: number;
+  /** Minimum seconds between two tower pulses. */
+  readonly minPulseIntervalSeconds: number;
+  /** Maximum fireworks bursts shown per transaction. */
+  readonly maxFireworksPerTx: number;
+}
+
 export interface Config {
   readonly movement: MovementConfig;
   readonly flight: FlightConfig;
@@ -1031,6 +1069,9 @@ export interface Config {
   readonly missions: MissionsConfig;
   readonly stats: StatsConfig;
   readonly ui: UiConfig;
+  readonly audio: AudioConfig;
+  readonly loading: LoadingConfig;
+  readonly safety: SafetyConfig;
 }
 
 /** Gravity used by the character controller (PRD: 24 m/s²). */
@@ -1741,6 +1782,35 @@ export const config: Config = {
     baseFontSize: 16, // PRD (≥ 16 px)
     toastMs: 4000, // policy
     contractReadRadius: 30, // PRD (≤ 30 m)
+  },
+  audio: {
+    ambientUrl: '/audio/ambient.ogg',
+    sfxUrls: {
+      step: '/audio/step.ogg',
+      jump: '/audio/jump.ogg',
+      land: '/audio/land.ogg',
+      interact: '/audio/interact.ogg',
+      click: '/audio/click.ogg',
+      txSubmitted: '/audio/tx-submitted.ogg',
+      success: '/audio/success.ogg',
+      fail: '/audio/fail.ogg',
+      badge: '/audio/badge.ogg',
+    },
+    duckFactor: 0.35, // policy: music drops to 35% under learning cards
+    maxAssetBytes: 3 * 1024 * 1024, // PRD ≤ 3 MB
+    walkStepSeconds: 0.42, // policy
+    runStepSeconds: 0.26, // policy
+    sfxVoices: 3, // policy: bounded polyphony
+  },
+  loading: {
+    targetMs: 5000, // PRD: loading screen target
+    contentFileCount: 7, // policy: id, en, errors, glossary, missions, cards, credits
+    cachedNoticeMs: 450, // policy: visible cached-asset notice without delaying fresh loads
+  },
+  safety: {
+    maxFlashesPerSecond: 3, // WCAG 2.3.1 general flash threshold
+    minPulseIntervalSeconds: 0.5, // policy
+    maxFireworksPerTx: 1, // policy: one burst per funding tx
   },
 } as const;
 

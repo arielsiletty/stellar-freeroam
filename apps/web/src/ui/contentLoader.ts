@@ -342,13 +342,67 @@ async function fetchJson(fetcher: JsonFetcher, url: string): Promise<unknown> {
   }
 }
 
+export interface LoadUiContentProgress {
+  readonly loaded: number;
+  readonly total: number;
+  readonly cached: boolean;
+}
+
+export interface LoadUiContentOptions {
+  /** Called after each content document resolves (success or failure). */
+  readonly onProgress?: (progress: LoadUiContentProgress) => void;
+  /** Called as soon as the locale dictionaries and error copy are ready. */
+  readonly onTexts?: (bundles: LocaleBundles) => void;
+  /**
+   * Optional probe deciding whether all URLs were served from the browser
+   * cache. Defaults to inspecting PerformanceResourceTiming when available.
+   */
+  readonly cacheProbe?: (urls: readonly string[]) => boolean;
+}
+
+function detectCachedByResourceTiming(urls: readonly string[]): boolean {
+  if (
+    urls.length === 0 ||
+    typeof performance === 'undefined' ||
+    typeof performance.getEntriesByType !== 'function'
+  ) {
+    return false;
+  }
+  const entries = performance.getEntriesByType('resource');
+  let matched = 0;
+  for (const url of urls) {
+    const entry = entries.find((candidate) => candidate.name.endsWith(url));
+    if (!entry) continue;
+    const timing = entry as PerformanceResourceTiming & { readonly deliveryType?: string };
+    const fromCache =
+      timing.deliveryType === 'cache' ||
+      (timing.transferSize === 0 && timing.decodedBodySize > 0);
+    if (!fromCache) return false;
+    matched += 1;
+  }
+  return matched === urls.length;
+}
+
+const CONTENT_FILES = [
+  'id.json',
+  'en.json',
+  'errors.json',
+  'glossary.json',
+  'missions.json',
+  'learning-moments.json',
+  'credits.json',
+] as const;
+
 /**
  * Fetch content files from `baseUrl`. Missing or malformed files fall back to
  * empty catalogs; missing i18n keys are visible through the I18n key fallback.
+ * Text dictionaries resolve first so the loading screen can show localized
+ * progress while catalog documents continue fetching.
  */
 export async function loadUiContent(
   baseUrl = '/content',
   fetcher?: JsonFetcher,
+  options: LoadUiContentOptions = {},
 ): Promise<LoadedUiContent> {
   const doFetch: JsonFetcher =
     fetcher ??
@@ -359,16 +413,45 @@ export async function loadUiContent(
       return fetch(input);
     });
   const base = baseUrl.endsWith('/') ? baseUrl.slice(0, -1) : baseUrl;
-  const [idRaw, enRaw, errorsRaw, glossaryRaw, missionsRaw, cardsRaw, creditsRaw] = await Promise.all([
-    fetchJson(doFetch, `${base}/id.json`),
-    fetchJson(doFetch, `${base}/en.json`),
-    fetchJson(doFetch, `${base}/errors.json`),
-    fetchJson(doFetch, `${base}/glossary.json`),
-    fetchJson(doFetch, `${base}/missions.json`),
-    fetchJson(doFetch, `${base}/learning-moments.json`),
-    fetchJson(doFetch, `${base}/credits.json`),
+  const total = CONTENT_FILES.length;
+  let loaded = 0;
+  let cached = false;
+  const report = (): void => {
+    options.onProgress?.({ loaded, total, cached });
+  };
+  const urls: string[] = [];
+  const load = async (name: (typeof CONTENT_FILES)[number]): Promise<unknown> => {
+    const url = `${base}/${name}`;
+    urls.push(url);
+    try {
+      return await fetchJson(doFetch, url);
+    } finally {
+      loaded += 1;
+      report();
+    }
+  };
+
+  const [idRaw, enRaw, errorsRaw] = await Promise.all([
+    load('id.json'),
+    load('en.json'),
+    load('errors.json'),
   ]);
   const bundles = parseContentBundles(idRaw, enRaw, errorsRaw);
+  options.onTexts?.(bundles);
+
+  const [glossaryRaw, missionsRaw, cardsRaw, creditsRaw] = await Promise.all([
+    load('glossary.json'),
+    load('missions.json'),
+    load('learning-moments.json'),
+    load('credits.json'),
+  ]);
+  const probe = options.cacheProbe ?? detectCachedByResourceTiming;
+  try {
+    cached = probe(urls);
+  } catch {
+    cached = false;
+  }
+  report();
   const glossary = parseGlossary(glossaryRaw);
   const missions = parseMissions(missionsRaw);
   const badges = parseBadges(missionsRaw);

@@ -187,6 +187,33 @@
   animation: ui-spin 0.9s linear infinite;
 }
 
+.ui-root .boot-progress {
+  width: 220px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 233, 176, 0.16);
+}
+
+.ui-root .boot-progress__bar {
+  display: block;
+  height: 100%;
+  background: var(--ui-accent);
+  transition: width var(--ui-transition-ms, 180ms) ease-out;
+}
+
+.ui-root .boot-progress-text,
+.ui-root .boot-cached {
+  margin: 0;
+  color: var(--ui-text-muted);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.ui-root .boot-cached {
+  color: var(--ui-accent);
+}
+
 /* Pause menu */
 .ui-root .pause-panel {
   width: min(360px, 100%);

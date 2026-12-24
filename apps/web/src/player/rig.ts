@@ -1,5 +1,6 @@
 import type { PerspectiveCamera, Scene } from 'three';
 import { config } from '@core/config';
+import { bus as defaultBus, type EventBus } from '@core/events';
 import { InputManager } from '@core/input';
 import { store, type Store } from '@core/store';
 import { CharacterAnimator } from './animation';
@@ -34,6 +35,7 @@ const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 export class PlayerRig {
   private readonly host: PlayerRigHost;
   private readonly source: Store;
+  private readonly bus: EventBus;
   private readonly manager: InputManager;
   private readonly sampler: InputSampler;
   private readonly frame = createInputFrame();
@@ -53,13 +55,15 @@ export class PlayerRig {
 
   private disposed = false;
   private locked = false;
+  private stepTimer = 0;
   private focusPosX = 0;
   private focusPosY = 0;
   private focusPosZ = 0;
 
-  constructor(host: PlayerRigHost, source: Store = store) {
+  constructor(host: PlayerRigHost, source: Store = store, bus: EventBus = defaultBus) {
     this.host = host;
     this.source = source;
+    this.bus = bus;
     this.manager = new InputManager(host.canvas);
     this.sampler = new InputSampler(this.manager);
 
@@ -155,14 +159,32 @@ export class PlayerRig {
     const reduceMotion = settings.accessibility.reduceMotion || this.mediaReduceMotion;
     const feetY = this.controller.currentY - config.movement.capsuleHeight * 0.5;
 
+    if (this.controller.consumeJumped()) {
+      this.bus.emit({ type: 'sfx', name: 'jump' });
+      this.stepTimer = 0;
+    }
     if (this.controller.consumeLanded()) {
       if (!reduceMotion) {
         this.dust.burst(this.controller.currentX, feetY, this.controller.currentZ);
       }
       this.animator.triggerLand();
+      this.bus.emit({ type: 'sfx', name: 'land' });
+      this.stepTimer = 0;
     }
     if (this.frame.interactPressed) {
       this.animator.triggerInteract();
+    }
+    if (this.controller.grounded && this.controller.horizontalSpeed > 0.5) {
+      const cadence = this.frame.runActive
+        ? config.audio.runStepSeconds
+        : config.audio.walkStepSeconds;
+      this.stepTimer += dt;
+      if (this.stepTimer >= cadence) {
+        this.stepTimer = 0;
+        this.bus.emit({ type: 'sfx', name: 'step' });
+      }
+    } else {
+      this.stepTimer = 0;
     }
 
     this.orbit.fixedUpdate(dt, this.frame, this.controller, reduceMotion);

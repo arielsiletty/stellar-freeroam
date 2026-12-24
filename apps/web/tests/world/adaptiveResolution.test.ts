@@ -182,6 +182,41 @@ describe('AdaptiveResolution (T01.5 + T01.6)', () => {
     expect(machine.scale).toBe(1);
   });
 
+  it('disables automatic fallback locking when Settings selects 60 FPS', () => {
+    const reasons: string[] = [];
+    const machine = createMachine((reason) => reasons.push(reason));
+    machine.setLockEnabled(false);
+    expect(machine.fallbackEnabled).toBe(false);
+    for (let i = 0; i < 8; i += 1) feedWindow(machine, 0.03);
+    expect(machine.isLocked30).toBe(false);
+    expect(machine.cadenceDivisor).toBe(1);
+    expect(reasons).toEqual([]);
+    expect(machine.scale).toBe(ADAPTIVE.minPixelRatio);
+
+    machine.setLockEnabled(true);
+    expect(machine.fallbackEnabled).toBe(true);
+    for (let i = 0; i < 8; i += 1) feedWindow(machine, 0.03);
+    expect(machine.isLocked30).toBe(true);
+    expect(reasons).toEqual(['sustained-slow-frame']);
+  });
+
+  it('forces and releases the 30 FPS cadence for Settings 30/Auto', () => {
+    const machine = createMachine();
+    machine.forceLock();
+    expect(machine.isLocked30).toBe(true);
+    expect(machine.cadenceDivisor).toBe(FALLBACK.frameDivisor);
+    expect(machine.scale).toBe(ADAPTIVE.minPixelRatio);
+
+    machine.unlock();
+    expect(machine.isLocked30).toBe(false);
+    expect(machine.cadenceDivisor).toBe(1);
+
+    machine.setLockEnabled(false);
+    machine.forceLock();
+    machine.setLockEnabled(false);
+    expect(machine.isLocked30).toBe(false);
+  });
+
   it('returns true only when a window closes', () => {
     const machine = new AdaptiveResolution({
       adaptive: config.adaptive,

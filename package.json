@@ -19,6 +19,7 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "content:lint": "node apps/web/scripts/lint-content.ts",
+    "perf:budget": "node apps/web/scripts/perf-budget.ts",
     "test": "npm run test --workspace apps/web",
     "test:watch": "npm run test:watch --workspace apps/web",
     "test:contracts": "cd contracts && cargo test",

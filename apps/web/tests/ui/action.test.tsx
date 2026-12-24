@@ -178,6 +178,9 @@ describe('Action panel and hold-to-confirm', () => {
     await flush();
     expect(ui.container.querySelector<HTMLElement>('.action-panel')?.dataset['actionState']).toBe('success');
     expect(ui.container.textContent).toContain('en:action.successHint');
+    const status = ui.container.querySelector<HTMLElement>('.action-status');
+    expect(status?.dataset['cue']).toBe('success');
+    expect(status?.querySelector('.action-status__icon')?.textContent).toBe('✓');
 
     const close = Array.from(ui.container.querySelectorAll('button')).find(
       (button) => button.textContent?.trim() === 'en:common.close',
@@ -243,6 +246,8 @@ describe('Action panel and hold-to-confirm', () => {
     await flush();
     expect(ui.container.querySelector<HTMLElement>('.action-panel')?.dataset['actionState']).toBe('failed');
     expect(ui.container.textContent).toContain('en:errors.tx.failed');
+    expect(ui.container.querySelector<HTMLElement>('.action-status')?.dataset['cue']).toBe('fail');
+    expect(ui.container.querySelector('.action-status__icon')?.textContent).toBe('✕');
 
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
     await flush();

@@ -44,6 +44,7 @@ describe('Settings screen and persistence', () => {
     if (!panel) throw new Error('settings panel missing');
 
     await choose(panel, 'quality', 'high');
+    await choose(panel, 'performanceMode', '30');
     await choose(panel, 'pixelRatio', '1.5');
     await toggle(panel, 'shadows');
     await toggle(panel, 'showFps');
@@ -63,6 +64,7 @@ describe('Settings screen and persistence', () => {
 
     const settings = ui.store.settings.value;
     expect(settings.graphics.quality).toBe('high');
+    expect(settings.graphics.performanceMode).toBe('30');
     expect(settings.graphics.pixelRatio).toBe('1.5');
     expect(settings.graphics.shadows).toBe(false);
     expect(settings.graphics.showFps).toBe(false);
@@ -79,12 +81,13 @@ describe('Settings screen and persistence', () => {
     const stored: unknown = JSON.parse(window.localStorage.getItem('sf:settings:v1') ?? 'null');
     expect(stored).toMatchObject({
       locale: 'en',
-      graphics: { quality: 'high', pixelRatio: '1.5', shadows: false, showFps: false },
+      graphics: { quality: 'high', performanceMode: '30', pixelRatio: '1.5', shadows: false, showFps: false },
       accessibility: { textScale: 1.25, reduceMotion: true, highContrast: true },
     });
 
     const reloaded = createStore();
     expect(reloaded.settings.value.graphics.quality).toBe('high');
+    expect(reloaded.settings.value.graphics.performanceMode).toBe('30');
     expect(reloaded.settings.value.audio.sfx).toBe(0.9);
     expect(reloaded.settings.value.locale).toBe('en');
     expect(reloaded.settings.value.accessibility.textScale).toBe(1.25);

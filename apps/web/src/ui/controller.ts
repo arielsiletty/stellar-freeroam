@@ -1,6 +1,13 @@
 import { signal, type ReadonlySignal } from '@preact/signals';
 import { config, type DistrictKey } from '@core/config';
-import { bus as defaultBus, type EventBus, type ScreenId, type TxKind, type TxState } from '@core/events';
+import {
+  bus as defaultBus,
+  type EventBus,
+  type PerformanceMode,
+  type ScreenId,
+  type TxKind,
+  type TxState,
+} from '@core/events';
 import type { I18n } from '@core/i18n';
 import { store as defaultStore, type PlayerProfile, type Store } from '@core/store';
 import { DEFAULT_CHARACTER_COLOR, MAX_HISTORY_ENTRIES, MAX_NOTICES, STORAGE_KEYS } from './constants';
@@ -107,6 +114,8 @@ export class UiController {
   readonly discoveredPlaces: ReadonlySignal<readonly DistrictKey[]>;
   /** Nearest district anchor to the player, or null outside the city. */
   readonly currentPlace: ReadonlySignal<DistrictKey | null>;
+  /** Active performance mode reported by the world (auto / 60 / 30). */
+  readonly performanceMode: ReadonlySignal<PerformanceMode>;
 
   private readonly screenSignal = signal<ScreenId>('title');
   private readonly historySignal = signal<readonly TxHistoryEntry[]>([]);
@@ -133,6 +142,7 @@ export class UiController {
   private readonly playerModeSignal = signal<PlayerMode>('onFoot');
   private readonly discoveredSignal = signal<readonly DistrictKey[]>([]);
   private readonly currentPlaceSignal = signal<DistrictKey | null>(null);
+  private readonly performanceSignal = signal<PerformanceMode>('auto');
 
   private readonly storage: StorageLike | null;
   private readonly options: UiControllerOptions;
@@ -162,6 +172,7 @@ export class UiController {
     this.storage = resolveStorage(options.storage);
 
     if (options.initialScreen !== undefined) this.screenSignal.value = options.initialScreen;
+    this.performanceSignal.value = this.store.settings.value.graphics.performanceMode;
     this.screen = this.screenSignal;
     this.history = this.historySignal;
     this.notices = this.noticesSignal;
@@ -180,6 +191,7 @@ export class UiController {
     this.playerMode = this.playerModeSignal;
     this.discoveredPlaces = this.discoveredSignal;
     this.currentPlace = this.currentPlaceSignal;
+    this.performanceMode = this.performanceSignal;
 
     this.loadPersistedState();
     this.updateTitleAttract(this.screenSignal.value === 'title');
@@ -210,6 +222,9 @@ export class UiController {
       this.bus.on('wallet', (event) => {
         const wallet = this.store.wallet.value;
         this.store.setWallet({ ...wallet, address: event.address, funded: event.funded });
+      }),
+      this.bus.on('performance-mode', (event) => {
+        this.performanceSignal.value = event.mode;
       }),
     );
   }
@@ -683,6 +698,7 @@ export class UiController {
       this.persistLearningSeen();
     }
     this.learningSignal.value = { card: merged, collapsed: alreadySeen };
+    this.bus.emit({ type: 'learning-card', open: true });
     this.syncInputLock();
   }
 
@@ -699,6 +715,7 @@ export class UiController {
   closeLearningCard(): void {
     if (this.learningSignal.value === null) return;
     this.learningSignal.value = null;
+    this.bus.emit({ type: 'learning-card', open: false });
     this.syncInputLock();
   }
 

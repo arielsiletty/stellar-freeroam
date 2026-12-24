@@ -617,3 +617,29 @@
   margin: 0;
   color: #d8d2be;
 }
+
+.ui-root .hud-performance {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--ui-warn);
+  border-radius: var(--ui-radius-sm);
+  color: var(--ui-warn);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ui-root .action-status__icon,
+.ui-root .tx-notice__cue {
+  flex: none;
+  font-weight: 700;
+}
+
+.ui-root .action-status--success .action-status__icon { color: var(--ui-success); }
+.ui-root .action-status--failed .action-status__icon { color: var(--ui-danger); }
+.ui-root .action-status--timeout .action-status__icon,
+.ui-root .action-status--unknown .action-status__icon { color: var(--ui-warn); }
+.ui-root .tx-notice[data-cue='success'] .tx-notice__cue { color: var(--ui-success); }
+.ui-root .tx-notice[data-cue='fail'] .tx-notice__cue { color: var(--ui-danger); }
+.ui-root .tx-notice[data-cue='warn'] .tx-notice__cue { color: var(--ui-warn); }

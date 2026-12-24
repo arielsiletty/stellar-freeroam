@@ -1,6 +1,7 @@
 import { render, type ComponentType } from 'preact';
 import { signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { AudioDirector } from '@core/audio';
 import { config } from '@core/config';
 import { bus } from '@core/events';
 import { GameLoop } from '@core/loop';
@@ -17,6 +18,7 @@ import { NearbyContractValues } from '@workshop/components/NearbyContractValues'
 import { CITY_LAYOUT } from '@world/layout';
 import { DistrictLabelOverlay } from '@world/districts/labels';
 import { GameWorld, resolveQualityTier, type WorldStats } from '@world/scene';
+import { LoadingOverlay } from '@ui/loading';
 import {
   UiRoot,
   createUiController,
@@ -165,6 +167,13 @@ function StellarCanvas(): preact.JSX.Element {
       triggerInteraction: () => world.triggerInteraction(),
       setWorldOffline: (offline: boolean) => world.setWorldOffline(offline),
     };
+    world.applyGraphics(store.settings.value.graphics);
+    world.setPerformanceMode(store.settings.value.graphics.performanceMode);
+    const unsubscribeSettings = store.settings.subscribe(() => {
+      const graphics = store.settings.value.graphics;
+      world.applyGraphics(graphics);
+      world.setPerformanceMode(graphics.performanceMode);
+    });
     runtime.world = world;
     world.setInputLocked(runtime.controller?.isInputLocked() ?? true);
     runtime.workshop?.setPlayerPosition(world.playerX, world.playerZ);
@@ -263,6 +272,7 @@ function StellarCanvas(): preact.JSX.Element {
       window.removeEventListener('online', applyConnectivity);
       window.removeEventListener('offline', applyConnectivity);
       document.removeEventListener('visibilitychange', onVisibilityChange);
+      unsubscribeSettings();
       loop.stop();
       delete window.__stellarWorld;
       if (runtime.world === world) {
@@ -289,8 +299,21 @@ interface UiState {
  * Loads content asynchronously and mounts the Preact UI shell once content is
  * ready. While loading, only the 3D canvas and FPS overlay are shown.
  */
+interface LoadingUiState {
+  readonly i18n: I18n | null;
+  readonly loaded: number;
+  readonly total: number;
+  readonly cached: boolean;
+}
+
 function UiLayer(): preact.JSX.Element | null {
   const [state, setState] = useState<UiState | null>(null);
+  const [loading, setLoading] = useState<LoadingUiState>({
+    i18n: null,
+    loaded: 0,
+    total: config.loading.contentFileCount,
+    cached: false,
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -299,8 +322,39 @@ function UiLayer(): preact.JSX.Element | null {
     let workshopRuntime: WorkshopRuntime | null = null;
     let selectedService: StellarService | null = null;
     void (async () => {
-      const { bundles, catalogs } = await loadUiContent('/content');
+      const startedAt = typeof performance !== 'undefined' ? performance.now() : 0;
+      let cached = false;
+      const { bundles, catalogs } = await loadUiContent('/content', undefined, {
+        onProgress: (progress) => {
+          if (cancelled) return;
+          cached = progress.cached;
+          setLoading((previous) => ({
+            i18n: previous.i18n,
+            loaded: progress.loaded,
+            total: progress.total,
+            cached: progress.cached,
+          }));
+        },
+        onTexts: (textBundles) => {
+          if (cancelled) return;
+          const partial = new I18n(textBundles, store.settings.value.locale);
+          setLoading((previous) => ({ ...previous, i18n: partial }));
+        },
+      });
       if (cancelled) return;
+      if (cached) {
+        // Keep the cached-assets notice readable without slowing fresh loads.
+        await new Promise<void>((resolve) => {
+          if (typeof window === 'undefined') resolve();
+          else window.setTimeout(resolve, config.loading.cachedNoticeMs);
+        });
+        if (cancelled) return;
+      }
+      if (typeof document !== 'undefined' && startedAt > 0 && typeof performance !== 'undefined') {
+        document.documentElement.dataset['bootMs'] = String(
+          Math.round(performance.now() - startedAt),
+        );
+      }
       let storage: StorageLike | null = null;
       try {
         storage = window.localStorage;
@@ -410,7 +464,16 @@ function UiLayer(): preact.JSX.Element | null {
     };
   }, []);
 
-  if (state === null) return null;
+  if (state === null) {
+    return (
+      <LoadingOverlay
+        i18n={loading.i18n}
+        loaded={loading.loaded}
+        total={loading.total}
+        cached={loading.cached}
+      />
+    );
+  }
   return (
     <UiRoot
       controller={state.controller}
@@ -423,6 +486,10 @@ function UiLayer(): preact.JSX.Element | null {
 }
 
 function App(): preact.JSX.Element {
+  useEffect(() => {
+    const audio = new AudioDirector({ bus, store, target: typeof window !== 'undefined' ? window : null });
+    return () => audio.dispose();
+  }, []);
   return (
     <>
       <StellarCanvas />

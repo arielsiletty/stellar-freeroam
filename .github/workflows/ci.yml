@@ -30,6 +30,8 @@ jobs:
         run: npm run content:lint
       - name: Lint
         run: npm run lint
+      - name: Perf budget
+        run: npm run perf:budget
       - name: Test
         run: npm run test
       - name: Build

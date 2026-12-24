@@ -196,6 +196,37 @@ describe('UI content loader', () => {
     expect(loaded.catalogs.credits).toHaveLength(1);
   });
 
+  it('reports staged progress, partial text and cached detection through load options', async () => {
+    const progress: { loaded: number; total: number; cached: boolean }[] = [];
+    const texts: string[][] = [];
+    const docs: Record<string, unknown> = {
+      '/content/id.json': { 'app.name': 'Nama' },
+      '/content/en.json': { 'app.name': 'Name' },
+      '/content/errors.json': { errors: { en: { 'errors.tx.failed': 'Failed' } } },
+      '/content/glossary.json': { terms: [] },
+      '/content/missions.json': { missions: [] },
+      '/content/learning-moments.json': { cards: [] },
+      '/content/credits.json': { credits: [] },
+    };
+    const loaded = await loadUiContent(
+      '/content',
+      async (input) => ({ ok: true, json: async () => docs[input] }),
+      {
+        onProgress: (value) => progress.push({ ...value }),
+        onTexts: (bundles) => texts.push(Object.keys(bundles.en)),
+        cacheProbe: (urls) => urls.length === 7,
+      },
+    );
+    expect(loaded.bundles.en['app.name']).toBe('Name');
+    expect(texts).toHaveLength(1);
+    expect(texts[0]).toContain('app.name');
+    expect(texts[0]).toContain('errors.tx.failed');
+    expect(progress[0]?.total).toBe(7);
+    expect(progress[progress.length - 1]?.loaded).toBe(7);
+    expect(progress[progress.length - 1]?.cached).toBe(true);
+    expect(progress.every((entry, index) => index === 0 || entry.loaded >= (progress[index - 1]?.loaded ?? 0))).toBe(true);
+  });
+
   it('treats missing, failed and malformed documents as empty catalogs', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const loaded = await loadUiContent('/content', async (input) => {

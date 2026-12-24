@@ -49,6 +49,9 @@ export function AboutScreen(): JSX.Element {
             </dl>
             <p class="panel-hint">{t('about.gamepadHint')}</p>
             <p class="panel-hint">{t('about.menuKeysHint')}</p>
+            <p class="panel-hint" data-testid="world-limitation">
+              {t('a11y.worldDescription')}
+            </p>
           </section>
 
           <section class="about-section">

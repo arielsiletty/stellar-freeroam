@@ -160,6 +160,12 @@
   animation-duration: var(--ui-transition-ms, 180ms);
 }
 
+.ui-root.reduce-motion .boot-progress__bar,
+.ui-root.reduce-motion .button,
+.ui-root.reduce-motion .chip {
+  transition: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ui-root .screen-frame,
   .ui-root .minimap__player,
@@ -194,4 +200,16 @@
   to {
     transform: rotate(360deg);
   }
+}
+
+.ui-root .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }

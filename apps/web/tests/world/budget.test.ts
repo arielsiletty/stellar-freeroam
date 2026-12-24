@@ -62,6 +62,11 @@ describe('world budgets (T01.15)', () => {
     expect(qualityProfiles.low.pixelRatio).toBe(config.adaptive.minPixelRatio);
     expect(config.budgets.fallbackFps).toBe(30);
     expect(config.budgets.targetFps).toBe(60);
+    expect(config.budgets.frameBudgetMs).toBeLessThanOrEqual(16.6);
+    expect(config.budgets.maxTriangles).toBeLessThanOrEqual(2_400_000);
+    expect(config.budgets.maxDrawCalls).toBeLessThanOrEqual(400);
+    expect(config.budgets.maxMaterials).toBeLessThanOrEqual(40);
+    expect(config.fallback.triggerDelay).toBeGreaterThanOrEqual(3);
   });
 });
 

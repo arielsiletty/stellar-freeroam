@@ -1,5 +1,6 @@
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import type { PerformanceMode } from '@core/events';
 import type { InputAction } from '@core/input';
 import type { PixelRatioSetting, QualityTierSetting, TextScale } from '@core/store';
 import { copyToClipboard, useT, useUi } from '../UiContext';
@@ -15,6 +16,7 @@ import {
 } from '../constants';
 
 const QUALITY_OPTIONS: readonly QualityTierSetting[] = ['auto', 'low', 'medium', 'high'];
+const PERFORMANCE_OPTIONS: readonly PerformanceMode[] = ['auto', '60', '30'];
 const PIXEL_RATIO_OPTIONS: readonly PixelRatioSetting[] = ['auto', '0.75', '1', '1.5', '2'];
 const TEXT_SCALE_OPTIONS: readonly { readonly value: TextScale; readonly key: string }[] = [
   { value: 1, key: 'settings.textScale.100' },
@@ -111,6 +113,24 @@ export function SettingsScreen(): JSX.Element {
                 {QUALITY_OPTIONS.map((option) => (
                   <option key={option} value={option}>
                     {t(`settings.quality.${option}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label class="field">
+              <span class="field__label">{t('settings.performanceMode')}</span>
+              <select
+                name="performanceMode"
+                class="select-input"
+                value={settings.graphics.performanceMode}
+                onChange={(event) => {
+                  const value = (event.currentTarget as HTMLSelectElement).value as PerformanceMode;
+                  store.patchSettings({ graphics: { performanceMode: value } });
+                }}
+              >
+                {PERFORMANCE_OPTIONS.map((option) => (
+                  <option key={option} value={option}>
+                    {t(`settings.performanceMode.${option}`)}
                   </option>
                 ))}
               </select>

@@ -21,6 +21,8 @@ export function ActionPanel(): JSX.Element | null {
   const isPreview = phase === 'preview';
   const isRunning = phase === 'running';
   const needsRecheck = state === 'timeout' || state === 'unknown';
+  const cue = state === 'success' ? 'success' : state === 'failed' ? 'fail' : needsRecheck ? 'warn' : 'pending';
+  const cueSymbol = cue === 'success' ? '✓' : cue === 'fail' ? '✕' : cue === 'warn' ? '!' : '…';
 
   return (
     <div
@@ -76,8 +78,16 @@ export function ActionPanel(): JSX.Element | null {
         </>
       ) : (
         <>
-          <div class={`action-status action-status--${state}`} role="status" aria-live="polite">
+          <div
+            class={`action-status action-status--${state}`}
+            role="status"
+            aria-live="polite"
+            data-cue={cue}
+          >
             <span class="action-status__dot" aria-hidden="true" />
+            <span class="action-status__icon" aria-hidden="true">
+              {cueSymbol}
+            </span>
             <span>{t(`action.state.${state}`)}</span>
           </div>
           {hash !== null ? (

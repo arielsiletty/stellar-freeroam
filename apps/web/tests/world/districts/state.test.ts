@@ -109,6 +109,25 @@ describe('DistrictWorldState (T07.11)', () => {
     state.dispose();
   });
 
+  it('rate-limits tower pulses to at most one per cooldown window for photosensitivity', () => {
+    const { bus, state } = createState();
+    bus.emit({ type: 'ledger', sequence: 100, closedAt: new Date().toISOString() });
+    expect(state.ledger.pulseActive).toBe(true);
+    // Rapidly arriving new ledgers update the sequence but do not restart a flash.
+    const scale = state.ledger.pulseScale;
+    bus.emit({ type: 'ledger', sequence: 101, closedAt: new Date().toISOString() });
+    expect(state.ledger.sequence).toBe(101);
+    expect(state.ledger.pulseScale).toBe(scale);
+    state.tick(config.districtWorld.towerPulseDuration);
+    expect(state.ledger.pulseActive).toBe(false);
+    bus.emit({ type: 'ledger', sequence: 102, closedAt: new Date().toISOString() });
+    expect(state.ledger.pulseActive).toBe(true);
+    expect(config.safety.minPulseIntervalSeconds).toBeGreaterThanOrEqual(
+      1 / config.safety.maxFlashesPerSecond,
+    );
+    state.dispose();
+  });
+
   it('triggers a timed fountain burst on a successful funding transaction', () => {
     const { bus, state } = createState();
     expect(state.fountainBurstActive).toBe(false);
@@ -141,6 +160,17 @@ describe('DistrictWorldState (T07.11)', () => {
     state.tick(duration);
     expect(state.fountainBurstActive).toBe(false);
     expect(state.fountainBurstProgress).toBe(1);
+
+    // A terminal burst can only restart from a new transaction (one cue per tx).
+    bus.emit({
+      type: 'tx',
+      kind: 'fund',
+      state: 'success',
+      detail: { hash: 'second', kind: 'fund', feeStroops: '150' },
+    });
+    expect(state.fountainBurstActive).toBe(true);
+    expect(state.fountainBurstProgress).toBe(0);
+    expect(config.safety.maxFireworksPerTx).toBe(1);
     state.dispose();
   });
 

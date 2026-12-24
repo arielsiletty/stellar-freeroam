@@ -36,6 +36,35 @@ describe('UI CSS constraints', () => {
     expect(css['base.css']).toContain('@keyframes ui-screen-fade');
   });
 
+  it('meets WCAG AAA 7:1 contrast for high-contrast text, accent, status and focus pairs', () => {
+    const tokensCss = css['tokens.css'] ?? '';
+    const block = tokensCss.match(/\.ui-root\.high-contrast\s*\{([^}]*)\}/u);
+    expect(block).not.toBeNull();
+    const vars: Record<string, string> = {};
+    for (const match of (block?.[1] ?? '').matchAll(/--([a-z-]+):\s*(#[0-9a-fA-F]{6})/gu)) {
+      vars[match[1] ?? ''] = match[2] ?? '';
+    }
+    const luminance = (hex: string): number => {
+      const channels = [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16) / 255);
+      const linear = channels.map((value) =>
+        value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4,
+      );
+      return 0.2126 * (linear[0] ?? 0) + 0.7152 * (linear[1] ?? 0) + 0.0722 * (linear[2] ?? 0);
+    };
+    const contrast = (a: string, b: string): number => {
+      const la = luminance(a);
+      const lb = luminance(b);
+      return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+    };
+    const background = '#000000';
+    for (const token of ['ui-text', 'ui-text-muted', 'ui-accent', 'ui-success', 'ui-warn', 'ui-danger', 'ui-secondary', 'ui-focus']) {
+      const color = vars[token];
+      expect(color, token).toBeDefined();
+      expect(contrast(color ?? '#000000', background), token).toBeGreaterThanOrEqual(7);
+    }
+    expect(contrast(vars['ui-accent'] ?? '#000000', vars['ui-accent-ink'] ?? '#ffffff')).toBeGreaterThanOrEqual(7);
+  });
+
   it('defines a body font stack and display serif, rounded tokens, theme colors and a high-contrast theme', () => {
     expect(css['tokens.css']).toMatch(/--ui-font:\s*[^;]+;/);
     expect(css['tokens.css']).toMatch(/--ui-font-display:\s*[^;]*serif;/);

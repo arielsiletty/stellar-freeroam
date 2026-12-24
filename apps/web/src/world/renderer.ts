@@ -16,6 +16,7 @@ import {
   type Camera,
 } from 'three';
 import { config, qualityProfiles, type QualityProfile, type QualityTier } from '@core/config';
+import type { PixelRatioSetting } from '@core/store';
 
 /** FXAA fullscreen pass constants. */
 const FXAA_QUAD_SIZE = 2;
@@ -196,10 +197,13 @@ export interface WorldRendererOptions {
 export class WorldRenderer {
   readonly canvas: HTMLCanvasElement;
   readonly renderer: WebGLRenderer;
-  readonly tier: QualityTier;
-  readonly profile: QualityProfile;
   readonly msaaEnabled: boolean;
   readonly fxaaFallback: boolean;
+
+  private tierValue: QualityTier;
+  private profileValue: QualityProfile;
+  private pixelRatioOverride: PixelRatioSetting = 'auto';
+  private shadowsOverride: boolean | null = null;
 
   private readonly onResizeCallback: WorldRendererOptions['onResize'];
   private fxaaTarget: WebGLRenderTarget | null = null;
@@ -221,13 +225,13 @@ export class WorldRenderer {
 
   constructor(options: WorldRendererOptions) {
     this.canvas = options.canvas;
-    this.tier = options.tier ?? 'medium';
-    this.profile = qualityProfiles[this.tier];
+    this.tierValue = options.tier ?? 'medium';
+    this.profileValue = qualityProfiles[this.tierValue];
     this.onResizeCallback = options.onResize;
 
     this.renderer = new WebGLRenderer({
       canvas: options.canvas,
-      antialias: this.profile.msaa,
+      antialias: this.profileValue.msaa,
       alpha: false,
       stencil: false,
       depth: true,
@@ -237,13 +241,13 @@ export class WorldRenderer {
     this.renderer.toneMapping = ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = config.render.toneMappingExposure;
     this.renderer.setClearColor(config.render.skyBottom, 1);
-    this.renderer.shadowMap.enabled = this.profile.shadowsEnabled;
+    this.renderer.shadowMap.enabled = this.profileValue.shadowsEnabled;
     this.renderer.shadowMap.type = PCFShadowMap;
     this.renderer.info.autoReset = false;
 
     const attributes = this.renderer.getContextAttributes();
-    this.msaaEnabled = this.profile.msaa && attributes?.antialias === true;
-    this.fxaaFallback = this.profile.msaa && !this.msaaEnabled;
+    this.msaaEnabled = this.profileValue.msaa && attributes?.antialias === true;
+    this.fxaaFallback = this.profileValue.msaa && !this.msaaEnabled;
 
     if (this.fxaaFallback) {
       this.fxaaGeometry = new PlaneGeometry(FXAA_QUAD_SIZE, FXAA_QUAD_SIZE);
@@ -272,6 +276,49 @@ export class WorldRenderer {
     } else if (typeof window !== 'undefined') {
       window.addEventListener('resize', this.handleResize);
     }
+  }
+
+  /** Active quality tier profile. */
+  get tier(): QualityTier {
+    return this.tierValue;
+  }
+
+  get profile(): QualityProfile {
+    return this.profileValue;
+  }
+
+  /** True when shadows are currently drawn (tier supports them and user enabled). */
+  get shadowsActive(): boolean {
+    return this.renderer.shadowMap.enabled;
+  }
+
+  /** Override tier DPR with a Settings pixel-ratio choice (`auto` uses tier). */
+  setPixelRatioOverride(setting: PixelRatioSetting): void {
+    if (this.disposed || this.pixelRatioOverride === setting) return;
+    this.pixelRatioOverride = setting;
+    this.applySize();
+  }
+
+  /** Toggle shadow rendering live; disables the light shadow pass when false. */
+  setShadowsEnabled(enabled: boolean): void {
+    if (this.disposed) return;
+    const next = enabled && qualityProfiles[this.tierValue].shadowsEnabled;
+    this.shadowsOverride = enabled;
+    if (this.renderer.shadowMap.enabled === next) return;
+    this.renderer.shadowMap.enabled = next;
+    this.renderer.shadowMap.needsUpdate = true;
+  }
+
+  /** Apply a new quality tier without recreating the WebGL context. */
+  setTier(tier: QualityTier): void {
+    if (this.disposed || this.tierValue === tier) return;
+    this.tierValue = tier;
+    this.profileValue = qualityProfiles[tier];
+    const shadows =
+      this.shadowsOverride === null ? this.profileValue.shadowsEnabled : this.shadowsOverride && this.profileValue.shadowsEnabled;
+    this.renderer.shadowMap.enabled = shadows;
+    this.renderer.shadowMap.needsUpdate = true;
+    this.applySize();
   }
 
   /** True when MSAA is active on the WebGL2 default framebuffer. */
@@ -329,7 +376,12 @@ export class WorldRenderer {
 
   private applySize(): void {
     const devicePixelRatio = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
-    this.pixelRatioValue = computePixelRatio(devicePixelRatio, this.profile.pixelRatio, this.adaptiveScale);
+    const tierScale =
+      this.pixelRatioOverride === 'auto'
+        ? this.profileValue.pixelRatio
+        : Number(this.pixelRatioOverride);
+    const safeTierScale = Number.isFinite(tierScale) && tierScale > 0 ? tierScale : this.profileValue.pixelRatio;
+    this.pixelRatioValue = computePixelRatio(devicePixelRatio, safeTierScale, this.adaptiveScale);
     this.renderer.setPixelRatio(this.pixelRatioValue);
     this.renderer.setSize(this.cssWidth, this.cssHeight, false);
 

@@ -54,6 +54,18 @@ export type ScreenId =
 
 export type PerformanceMode = 'auto' | '60' | '30';
 
+/** Short one-shot sound effects (local assets, gesture-gated). */
+export type SfxName =
+  | 'step'
+  | 'jump'
+  | 'land'
+  | 'interact'
+  | 'click'
+  | 'txSubmitted'
+  | 'success'
+  | 'fail'
+  | 'badge';
+
 /** Every event that may cross a layer boundary. */
 export type GameEvent =
   | { readonly type: 'tx'; readonly kind: TxKind; readonly state: TxState; readonly detail?: TxDetail }
@@ -67,7 +79,9 @@ export type GameEvent =
   | { readonly type: 'balance'; readonly xlm: string }
   | { readonly type: 'contract-deployed'; readonly contractId: string; readonly templateId: string }
   | { readonly type: 'performance-mode'; readonly mode: PerformanceMode; readonly reason: string }
-  | { readonly type: 'quality-changed'; readonly tier: 'low' | 'medium' | 'high' };
+  | { readonly type: 'quality-changed'; readonly tier: 'low' | 'medium' | 'high' }
+  | { readonly type: 'sfx'; readonly name: SfxName }
+  | { readonly type: 'learning-card'; readonly open: boolean };
 
 export type EventType = GameEvent['type'];
 

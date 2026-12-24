@@ -176,9 +176,14 @@ export function GameHud(): JSX.Element {
   const totalPlaces = DISTRICT_ORDER.length;
   const hints = actionHints(mode, bindings);
 
+  const performanceMode = controller.performanceMode.value;
+
   return (
     <div class="hud">
       <div class="hud-vignette" aria-hidden="true" />
+      <p class="sr-only" data-testid="world-limitation">
+        {t('a11y.worldDescription')}
+      </p>
       <Compass />
 
       <div class="hud-discoveries" aria-label={t('hud.discoveriesLabel')}>
@@ -207,6 +212,11 @@ export function GameHud(): JSX.Element {
           <span class="hud-status__mode" data-testid="hud-mode">
             {t(`hud.mode.${mode}`)}
           </span>
+          {performanceMode === '30' ? (
+            <span class="hud-performance" data-testid="hud-performance" role="status">
+              {t('hud.performance30')}
+            </span>
+          ) : null}
           <span class="hud-status__actions" data-testid="hud-action-hint">
             {hints.map((entry) => (
               <span key={entry.labelKey} class="hud-status__action">
@@ -295,7 +305,46 @@ export function GameHud(): JSX.Element {
                 class={`tx-notice tx-notice--${notice.level}`}
                 role="status"
                 data-testid="tx-notice"
+                data-cue={
+                  notice.state === 'success'
+                    ? 'success'
+                    : notice.state === 'failed' ||
+                        notice.state === 'timeout' ||
+                        notice.state === 'unknown' ||
+                        notice.level === 'error'
+                      ? 'fail'
+                      : notice.level === 'warn'
+                        ? 'warn'
+                        : 'info'
+                }
               >
+                <span
+                  class="tx-notice__cue"
+                  aria-hidden="true"
+                  data-cue={
+                    notice.state === 'success'
+                      ? 'success'
+                      : notice.state === 'failed' ||
+                          notice.state === 'timeout' ||
+                          notice.state === 'unknown' ||
+                          notice.level === 'error'
+                        ? 'fail'
+                        : notice.level === 'warn'
+                          ? 'warn'
+                          : 'info'
+                  }
+                >
+                  {notice.state === 'success'
+                    ? '✓'
+                    : notice.state === 'failed' ||
+                        notice.state === 'timeout' ||
+                        notice.state === 'unknown' ||
+                        notice.level === 'error'
+                      ? '✕'
+                      : notice.level === 'warn'
+                        ? '!'
+                        : '•'}
+                </span>
                 <span class="tx-notice__text">
                   {notice.kind && notice.state
                     ? `${t(`tx.kind.${notice.kind}`)} — ${t(`action.state.${notice.state}`)}`

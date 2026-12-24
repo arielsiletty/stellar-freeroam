@@ -68,6 +68,7 @@ export const KNOWN_PLACEHOLDERS = [
   'fee',
   'found',
   'function',
+  'loaded',
   'minAmountOut',
   'name',
   'recipient',

@@ -10,8 +10,9 @@ import {
   type Texture,
 } from 'three';
 import { config, qualityProfiles, type QualityProfile, type QualityTier } from '@core/config';
-import { bus, type EventBus } from '@core/events';
-import type { QualityTierSetting } from '@core/store';
+import { bus, type EventBus, type PerformanceMode } from '@core/events';
+import { activeProfile } from '@core/quality';
+import type { GraphicsSettings, QualityTierSetting } from '@core/store';
 import { AdaptiveResolution } from './adaptiveResolution';
 import {
   CHUNK_BOUNDING_RADIUS,
@@ -104,6 +105,7 @@ export type PromptListener = (prompt: WorldInteractionPrompt | null) => void;
 /** One frustum- and distance-cullable chunk mesh pair. */
 interface ChunkEntry {
   readonly primary: Mesh;
+  readonly lit: Mesh | null;
   readonly glow: Mesh | null;
   readonly centerX: number;
   readonly centerZ: number;
@@ -139,6 +141,9 @@ export interface WorldStats {
   readonly contractCount: number;
   readonly interactionId: string | null;
   readonly worldOffline: boolean;
+  readonly performanceMode: PerformanceMode;
+  readonly particleBudget: number;
+  readonly shadowsActive: boolean;
 }
 
 /** Map a user-facing quality setting to the tier used for this session. */
@@ -162,8 +167,6 @@ export function interpolate(previous: number, current: number, alpha: number): n
  * world is visible before physics is ready.
  */
 export class GameWorld {
-  readonly tier: QualityTier;
-  readonly profile: QualityProfile;
   readonly scene: Scene;
   readonly camera: PerspectiveCamera;
   readonly renderer: WorldRenderer;
@@ -180,6 +183,9 @@ export class GameWorld {
   private readonly extraGeometries: BufferGeometry[] = [];
   private readonly extraMaterials: Material[] = [];
   private readonly extraTextures: Texture[] = [];
+  private tierValue: QualityTier;
+  private profileValue: QualityProfile;
+  private performanceModeValue: PerformanceMode = 'auto';
   private readonly terrainMesh: Mesh;
   private readonly terrainFallbackMaterial: MeshLambertMaterial;
   private terrainMaterial: Material | null = null;
@@ -252,8 +258,8 @@ export class GameWorld {
   constructor(options: WorldOptions) {
     this.canvas = options.canvas;
     this.createPlayer = options.createPlayer ?? null;
-    this.tier = options.tier ?? 'medium';
-    this.profile = qualityProfiles[this.tier];
+    this.tierValue = options.tier ?? 'medium';
+    this.profileValue = qualityProfiles[this.tierValue];
     this.bus = options.bus ?? bus;
     this.promptListener = options.onPromptChange ?? null;
     this.prevX = this.currX = this.spawnX;
@@ -270,7 +276,7 @@ export class GameWorld {
     );
     this.renderer = new WorldRenderer({
       canvas: options.canvas,
-      tier: this.tier,
+      tier: this.tierValue,
       onResize: (_width, _height, aspect) => {
         this.camera.aspect = aspect;
         this.camera.updateProjectionMatrix();
@@ -285,14 +291,14 @@ export class GameWorld {
     this.litMaterial = new MeshLambertMaterial({ vertexColors: true, flatShading: true });
     this.glowMaterial = new MeshBasicMaterial({ vertexColors: true });
 
-    this.sky = new Sky(this.scene, this.tier);
+    this.sky = new Sky(this.scene, this.tierValue);
     this.water = new Water(this.scene);
 
     this.city = createCity();
     this.addChunks(this.city.chunks);
 
     const terrainSegments =
-      this.tier === 'low'
+      this.tierValue === 'low'
         ? config.landscape.terrainSegmentsLow
         : config.landscape.terrainSegments;
     const terrainGeometry = buildTerrainGeometry(terrainSegments);
@@ -302,16 +308,20 @@ export class GameWorld {
     const terrainMesh = new Mesh(terrainGeometry, this.terrainFallbackMaterial);
     terrainMesh.name = 'terrain';
     terrainMesh.castShadow = false;
-    terrainMesh.receiveShadow = this.profile.shadowsEnabled;
+    terrainMesh.receiveShadow = this.profileValue.shadowsEnabled;
     terrainMesh.frustumCulled = false;
     this.terrainMesh = terrainMesh;
     this.scene.add(terrainMesh);
 
     this.scatter = buildScatter({
       cityColliders: this.city.colliders,
-      high: this.tier !== 'low',
+      high: this.tierValue !== 'low',
     });
-    this.structures = new Structures({ scene: this.scene, wind: this.wind });
+    this.structures = new Structures({
+      scene: this.scene,
+      wind: this.wind,
+      particleBudget: this.profileValue.particleBudget,
+    });
     this.capsuleMesh = this.addCapsule();
 
     const registry = new InteractableRegistry(createDistrictInteractables(this.layout));
@@ -341,6 +351,91 @@ export class GameWorld {
     this.adaptive = new AdaptiveResolution();
     this.updateCamera(0);
     void this.loadScenery();
+  }
+
+  /** Resolved quality tier currently applied to the scene. */
+  get tier(): QualityTier {
+    return this.tierValue;
+  }
+
+  /** Active quality profile including live shadow and pixel-ratio overrides. */
+  get profile(): QualityProfile {
+    return this.profileValue;
+  }
+
+  /** Active performance mode from Settings (auto / 60 / 30). */
+  get performanceMode(): PerformanceMode {
+    return this.performanceModeValue;
+  }
+
+  /**
+   * Apply persisted graphics settings live: quality tier (renderer, sky shadow
+   * map, draw distance, particle budget, shadow flags), pixel-ratio override and
+   * the shadow toggle. MSAA is fixed by the WebGL context at startup.
+   */
+  applyGraphics(settings: GraphicsSettings): void {
+    if (this.disposed) return;
+    const tier = resolveQualityTier(settings.quality);
+    const profile = activeProfile(tier, settings);
+    const changedTier = tier !== this.tierValue;
+    this.tierValue = tier;
+    this.profileValue = profile;
+    this.renderer.setTier(tier);
+    this.renderer.setShadowsEnabled(settings.shadows);
+    this.renderer.setPixelRatioOverride(settings.pixelRatio);
+    this.sky.setTier(tier, profile.shadowsEnabled);
+    this.sky.setShadowsEnabled(profile.shadowsEnabled);
+    const shadows = profile.shadowsEnabled;
+    for (let i = 0; i < this.chunkEntries.length; i += 1) {
+      const entry = this.chunkEntries[i];
+      if (!entry) continue;
+      if (entry.lit) {
+        entry.lit.castShadow = shadows;
+        entry.lit.receiveShadow = shadows;
+      }
+    }
+    this.terrainMesh.receiveShadow = shadows;
+    if (this.contractLitMesh) {
+      this.contractLitMesh.castShadow = shadows;
+      this.contractLitMesh.receiveShadow = shadows;
+    }
+    this.capsuleMesh.castShadow = shadows;
+    this.structures.setParticleBudget(profile.particleBudget);
+    if (changedTier) {
+      this.bus.emit({ type: 'quality-changed', tier });
+    }
+  }
+
+  /**
+   * Apply the Settings performance mode:
+   * - `auto`: adaptive DPR + 30 FPS fallback after 3 s at the floor
+   * - `60`: adaptive DPR but fallback lock disabled
+   * - `30`: immediate 30 FPS cadence lock (battery saver)
+   */
+  setPerformanceMode(mode: PerformanceMode): void {
+    if (this.disposed || this.performanceModeValue === mode) return;
+    this.performanceModeValue = mode;
+    if (mode === '30') {
+      this.adaptive.setLockEnabled(true);
+      this.adaptive.forceLock();
+      this.renderer.setAdaptiveScale(this.adaptive.scale);
+      this.fallbackEmitted = true;
+      this.bus.emit({ type: 'performance-mode', mode: '30', reason: 'settings-30' });
+    } else if (mode === '60') {
+      this.adaptive.setLockEnabled(false);
+      this.adaptive.unlock();
+      this.adaptive.setScale(1);
+      this.renderer.setAdaptiveScale(this.adaptive.scale);
+      this.fallbackEmitted = false;
+      this.bus.emit({ type: 'performance-mode', mode: '60', reason: 'settings-60' });
+    } else {
+      this.adaptive.setLockEnabled(true);
+      this.adaptive.unlock();
+      this.adaptive.setScale(1);
+      this.renderer.setAdaptiveScale(this.adaptive.scale);
+      this.fallbackEmitted = false;
+      this.bus.emit({ type: 'performance-mode', mode: 'auto', reason: 'settings-auto' });
+    }
   }
 
   /** Focused interactable prompt, or null when nothing is in reach. */
@@ -558,6 +653,9 @@ export class GameWorld {
       contractCount: this.state.contracts.length,
       interactionId: this.interactionRuntime.current?.id ?? null,
       worldOffline: this.state.ledger.isOffline,
+      performanceMode: this.performanceModeValue,
+      particleBudget: this.profileValue.particleBudget,
+      shadowsActive: this.renderer.shadowsActive,
     };
   }
 
@@ -626,7 +724,7 @@ export class GameWorld {
 
 
   private addChunks(chunks: readonly CityChunk[]): void {
-    const shadows = this.profile.shadowsEnabled;
+    const shadows = this.profileValue.shadowsEnabled;
     for (let i = 0; i < chunks.length; i++) {
       const chunk = chunks[i];
       if (!chunk) continue;
@@ -654,6 +752,7 @@ export class GameWorld {
       if (!primary) continue;
       this.chunkEntries.push({
         primary,
+        lit: litMesh,
         glow: litMesh ? glowMesh : null,
         centerX: chunk.centerX,
         centerZ: chunk.centerZ,
@@ -669,7 +768,7 @@ export class GameWorld {
     const mesh = new Mesh(geometry, this.litMaterial);
     mesh.name = 'player-capsule';
     mesh.position.set(this.spawnX, this.spawnY, this.spawnZ);
-    mesh.castShadow = this.profile.shadowsEnabled;
+    mesh.castShadow = this.profileValue.shadowsEnabled;
     mesh.receiveShadow = false;
     this.scene.add(mesh);
     return mesh;
@@ -768,8 +867,8 @@ export class GameWorld {
       this.contractLitGeometry = geometry;
       const mesh = new Mesh(geometry, this.litMaterial);
       mesh.name = 'contract-park-lit';
-      mesh.castShadow = this.profile.shadowsEnabled;
-      mesh.receiveShadow = this.profile.shadowsEnabled;
+      mesh.castShadow = this.profileValue.shadowsEnabled;
+      mesh.receiveShadow = this.profileValue.shadowsEnabled;
       this.contractLitMesh = mesh;
       this.scene.add(mesh);
     }
@@ -815,7 +914,7 @@ export class GameWorld {
   }
 
   private cullChunks(cameraX: number, cameraZ: number): void {
-    const limit = this.profile.drawDistance;
+    const limit = this.profileValue.drawDistance;
     let visible = 0;
     for (let i = 0; i < this.chunkEntries.length; i++) {
       const entry = this.chunkEntries[i];
@@ -877,8 +976,8 @@ export class GameWorld {
     try {
       const vegetation = await Vegetation.create(this.scene, {
         scatter: this.scatter,
-        high: this.tier !== 'low',
-        shadows: this.profile.shadowsEnabled,
+        high: this.tierValue !== 'low',
+        shadows: this.profileValue.shadowsEnabled,
         wind: this.wind,
       });
       if (this.disposed) {
@@ -893,7 +992,7 @@ export class GameWorld {
     try {
       const creatures = await Creatures.create({
         scene: this.scene,
-        high: this.tier !== 'low',
+        high: this.tierValue !== 'low',
       });
       if (this.disposed) {
         creatures.dispose();

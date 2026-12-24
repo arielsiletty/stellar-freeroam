@@ -20,7 +20,7 @@ import {
   type Scene,
 } from 'three';
 import { GeometryBuilder } from '@core/geometryBuilder';
-import { config } from '@core/config';
+import { config, qualityProfiles } from '@core/config';
 import { createHeroTree, type WindUniform } from './vegetation';
 import { hash2, lerp, mulberry32 } from './noise';
 import {
@@ -417,6 +417,7 @@ interface ParticleField {
   readonly points: Points;
   readonly geometry: BufferGeometry;
   readonly material: ShaderMaterial;
+  readonly count: number;
   dispose(): void;
 }
 
@@ -523,6 +524,7 @@ function buildFireflies(scene: Scene): ParticleField {
     points,
     geometry,
     material,
+    count,
     dispose: () => {
       points.removeFromParent();
       geometry.dispose();
@@ -601,6 +603,7 @@ function buildPollen(scene: Scene): ParticleField {
     points,
     geometry,
     material,
+    count,
     dispose: () => {
       points.removeFromParent();
       geometry.dispose();
@@ -673,6 +676,7 @@ function buildMist(scene: Scene): ParticleField {
     points,
     geometry,
     material,
+    count,
     dispose: () => {
       points.removeFromParent();
       geometry.dispose();
@@ -812,6 +816,8 @@ function buildPortal(scene: Scene): { mesh: Mesh; geometry: PlaneGeometry; mater
 export interface StructuresOptions {
   readonly scene: Scene;
   readonly wind: WindUniform;
+  /** Ambient particle budget for the initial tier; high tier budget scales to 100%. */
+  readonly particleBudget?: number;
 }
 
 export class Structures {
@@ -825,6 +831,7 @@ export class Structures {
   private readonly mist: ParticleField;
   private readonly waterfall: { mesh: Mesh; geometry: PlaneGeometry; material: ShaderMaterial; dispose: () => void };
   private readonly portal: { mesh: Mesh; geometry: PlaneGeometry; material: ShaderMaterial; dispose: () => void };
+  private particleBudget: number;
   private time = 0;
 
   constructor(options: StructuresOptions) {
@@ -865,6 +872,27 @@ export class Structures {
     this.mist = buildMist(scene);
     this.waterfall = buildWaterfall(scene);
     this.portal = buildPortal(scene);
+    this.particleBudget = options.particleBudget ?? qualityProfiles.medium.particleBudget;
+    this.setParticleBudget(this.particleBudget);
+  }
+
+  /** Scale GPU point counts from the high-tier budget (24/60/120 → ~20/50/100%). */
+  setParticleBudget(budget: number): void {
+    const safe = Number.isFinite(budget) && budget > 0 ? budget : qualityProfiles.medium.particleBudget;
+    this.particleBudget = safe;
+    const maxBudget = qualityProfiles.high.particleBudget;
+    const factor = Math.max(0.05, Math.min(1, safe / maxBudget));
+    const apply = (field: ParticleField): void => {
+      field.geometry.setDrawRange(0, Math.max(1, Math.round(field.count * factor)));
+    };
+    apply(this.fireflies);
+    apply(this.pollen);
+    apply(this.mist);
+  }
+
+  /** Current ambient particle budget used for diagnostics and tests. */
+  get activeParticleBudget(): number {
+    return this.particleBudget;
   }
 
   /** Advance GPU particle and water uniforms; no per-frame allocations. */

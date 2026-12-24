@@ -39,6 +39,7 @@ export class LedgerTowerState {
   private offlineValue = false;
   private pulseRemaining = 0;
   private pulseTotal = 0;
+  private pulseCooldown = 0;
 
   /** Latest ledger sequence shown on the tower body. */
   get sequence(): number {
@@ -89,16 +90,25 @@ export class LedgerTowerState {
     this.triggerPulse();
   }
 
-  /** Force one pulse (for example a local transaction cue). */
+  /**
+   * Force one pulse (for example a local transaction cue). Pulses are rate
+   * limited by `config.safety.minPulseIntervalSeconds` so rapid ledgers never
+   * exceed the photosensitivity flash ceiling.
+   */
   triggerPulse(): void {
+    if (this.pulseCooldown > 0) return;
     const duration = config.districtWorld.towerPulseDuration;
     this.pulseTotal = duration;
     this.pulseRemaining = duration;
+    this.pulseCooldown = config.safety.minPulseIntervalSeconds;
   }
 
   /** Advance the pulse timer by one fixed step (seconds). */
   tick(dt: number): void {
     if (!Number.isFinite(dt) || dt <= 0) return;
+    if (this.pulseCooldown > 0) {
+      this.pulseCooldown = Math.max(0, this.pulseCooldown - dt);
+    }
     if (this.pulseRemaining <= 0) return;
     this.pulseRemaining = Math.max(0, this.pulseRemaining - dt);
   }

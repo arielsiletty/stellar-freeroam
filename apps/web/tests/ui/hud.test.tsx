@@ -63,6 +63,12 @@ describe('HUD', () => {
     expect(notices.length).toBe(3);
     expect(ui.container.querySelector('.tx-notice--error')?.textContent).toContain('en:errors.payment.insufficient');
     expect(ui.container.querySelector('.tx-notice--warn')?.textContent).toContain('en:action.timeoutHint');
+    expect(ui.container.querySelector('.tx-notice--info')?.getAttribute('data-cue')).toBe('success');
+    expect(ui.container.querySelector('.tx-notice--info .tx-notice__cue')?.textContent).toBe('✓');
+    expect(ui.container.querySelector('.tx-notice--error')?.getAttribute('data-cue')).toBe('fail');
+    expect(ui.container.querySelector('.tx-notice--error .tx-notice__cue')?.textContent).toBe('✕');
+    expect(ui.container.querySelector('.tx-notice--warn')?.getAttribute('data-cue')).toBe('warn');
+    expect(ui.container.querySelector('.tx-notice--warn .tx-notice__cue')?.textContent).toBe('!');
     expect(ui.controller.history.value.length).toBe(2);
     expect(ui.controller.history.value[0]?.hash).toBe('hash-2');
     expect(ui.controller.history.value[0]?.errorKey).toBe('errors.payment.insufficient');
@@ -104,6 +110,24 @@ describe('HUD', () => {
     buttonContaining(ui.container, 'en:hud.historyButton').click();
     await flush();
     expect(ui.controller.screen.value).toBe('history');
+  });
+
+  it('documents the 3D world limitation for screen readers in the HUD', async () => {
+    const ui = await setupGame();
+    const limitation = byTestId(ui.container, 'world-limitation');
+    expect(limitation.classList.contains('sr-only')).toBe(true);
+    expect(limitation.textContent).toBe('en:a11y.worldDescription');
+  });
+
+  it('shows the 30 FPS fallback badge when the world reports performance mode 30', async () => {
+    const ui = await setupGame();
+    expect(ui.container.querySelector('[data-testid="hud-performance"]')).toBeNull();
+    ui.bus.emit({ type: 'performance-mode', mode: '30', reason: 'sustained-slow-frame' });
+    await flush();
+    expect(byTestId(ui.container, 'hud-performance').textContent).toBe('en:hud.performance30');
+    ui.bus.emit({ type: 'performance-mode', mode: 'auto', reason: 'settings-auto' });
+    await flush();
+    expect(ui.container.querySelector('[data-testid="hud-performance"]')).toBeNull();
   });
 
   it('marks the root as live/high-contrast for visual sound cues without extra DOM text', async () => {

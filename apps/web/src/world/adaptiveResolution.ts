@@ -42,6 +42,7 @@ export class AdaptiveResolution {
   private fastSeconds = 0;
   private lastMeanMs = 0;
   private locked = false;
+  private lockEnabled = true;
 
   constructor(options: AdaptiveResolutionOptions = {}) {
     this.adaptive = options.adaptive ?? config.adaptive;
@@ -87,6 +88,35 @@ export class AdaptiveResolution {
     return true;
   }
 
+  /** Enable or disable automatic 30 FPS fallback locking (Settings 60/30). */
+  setLockEnabled(enabled: boolean): void {
+    this.lockEnabled = enabled;
+    if (!enabled && this.locked) {
+      this.locked = false;
+      this.slowSeconds = 0;
+    }
+  }
+
+  /** True when automatic 30 FPS fallback locking is enabled. */
+  get fallbackEnabled(): boolean {
+    return this.lockEnabled;
+  }
+
+  /** Force the 30 FPS fallback cadence (Settings 30 or manual override). */
+  forceLock(): void {
+    this.locked = true;
+    this.currentScale = this.adaptive.minPixelRatio;
+    this.slowSeconds = 0;
+    this.fastSeconds = 0;
+  }
+
+  /** Release the 30 FPS lock and clear slow timers. */
+  unlock(): void {
+    this.locked = false;
+    this.slowSeconds = 0;
+    this.fastSeconds = 0;
+  }
+
   /** Force a pixel-ratio multiplier (e.g. on quality-tier change). Does not unlock. */
   setScale(scale: number): void {
     this.currentScale = Math.min(1, Math.max(this.adaptive.minPixelRatio, scale));
@@ -123,7 +153,10 @@ export class AdaptiveResolution {
           );
           this.slowSeconds = 0;
         }
-      } else if (this.slowSeconds + EPSILON >= this.fallback.triggerDelay) {
+      } else if (
+        this.lockEnabled &&
+        this.slowSeconds + EPSILON >= this.fallback.triggerDelay
+      ) {
         this.currentScale = this.adaptive.minPixelRatio;
         this.locked = true;
         this.slowSeconds = 0;
