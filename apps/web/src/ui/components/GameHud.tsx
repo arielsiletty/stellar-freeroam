@@ -9,6 +9,8 @@ import { Minimap } from './Minimap';
 
 type Translate = (key: string, values?: Readonly<Record<string, string | number>>) => string;
 
+const HUD_ASSET_BASE = import.meta.env.BASE_URL || '/';
+
 const CARDINALS = [
   { key: 'hud.compass.n', angle: 0, cardinal: true },
   { key: 'hud.compass.ne', angle: 45, cardinal: false },
@@ -196,6 +198,15 @@ export function GameHud(): JSX.Element {
       </div>
 
       <section class="hud-panel hud-top-left" aria-label={t('hud.walletLabel')}>
+        <div class="hud-brand">
+          <img
+            class="hud-brand__logo"
+            src={`${HUD_ASSET_BASE}brand/logo-384.png`}
+            alt={t('app.name')}
+            width="384"
+            height="256"
+          />
+        </div>
         <div class="hud-stat">
           <span class="hud-stat__label">{t('hud.balanceLabel')}</span>
           <span class="hud-stat__value" data-testid="hud-balance">

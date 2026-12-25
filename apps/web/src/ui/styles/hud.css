@@ -106,6 +106,19 @@
   max-width: min(280px, 42vw);
 }
 
+.ui-root .hud-brand {
+  display: flex;
+  align-items: center;
+  padding-bottom: 8px;
+  margin-bottom: 2px;
+  border-bottom: 1px solid var(--ui-border);
+}
+.ui-root .hud-brand__logo {
+  display: block;
+  width: auto;
+  height: 40px;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+}
 .ui-root .hud-stat {
   display: flex;
   align-items: baseline;

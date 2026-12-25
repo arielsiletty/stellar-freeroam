@@ -120,12 +120,12 @@ describe('UI shell router and accessibility', () => {
     expect(events).toEqual([true, false, true, false]);
   });
 
-  it('uses a focusable primary control and focuses the new screen first control', async () => {
+  it('uses a focusable primary control and focuses the primary action or first control on screen entry', async () => {
     const ui = setup();
     await flush();
-    const first = ui.container.querySelector<HTMLElement>('.screen-frame button');
-    expect(first).not.toBeNull();
-    expect(document.activeElement).toBe(first);
+    const primary = ui.container.querySelector<HTMLElement>('.screen-frame button.button--primary');
+    expect(primary).not.toBeNull();
+    expect(document.activeElement).toBe(primary);
     ui.controller.navigate('about');
     await flush();
     const aboutFirst = ui.container.querySelector<HTMLElement>('.about-screen button');

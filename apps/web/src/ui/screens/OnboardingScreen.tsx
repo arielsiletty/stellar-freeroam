@@ -43,6 +43,13 @@ export function OnboardingScreen(): JSX.Element {
   return (
     <section class="screen onboarding-screen" data-screen="onboarding">
       <div class="panel onboarding-panel">
+        <img
+          class="brand-lockup"
+          src={`${import.meta.env.BASE_URL || '/'}brand/logo-384.png`}
+          alt={t('app.name')}
+          width="384"
+          height="256"
+        />
         <header class="panel-header">
           <div>
             <span class="hud-panel__eyebrow">{t('onboarding.eyebrow')}</span>

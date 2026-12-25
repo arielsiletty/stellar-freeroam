@@ -13,6 +13,13 @@ export function AboutScreen(): JSX.Element {
     <section class="screen overlay-screen about-screen" data-screen="about">
       <div class="pause-backdrop" aria-hidden="true" />
       <div class="panel about-panel">
+        <img
+          class="brand-lockup"
+          src={`${import.meta.env.BASE_URL || '/'}brand/logo-384.png`}
+          alt={t('app.name')}
+          width="384"
+          height="256"
+        />
         <header class="panel-header">
           <div>
             <h1 class="screen-title">{t('about.title')}</h1>

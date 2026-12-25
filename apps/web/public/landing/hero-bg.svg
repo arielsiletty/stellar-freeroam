@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f7ea8"/>
+      <stop offset="0.42" stop-color="#79bad9"/>
+      <stop offset="0.72" stop-color="#c7e4e9"/>
+      <stop offset="1" stop-color="#edf4e2"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff8dc" stop-opacity="0.95"/>
+      <stop offset="0.45" stop-color="#ffe7ad" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ffe7ad" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="haze" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="peak" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7c9ec8"/>
+      <stop offset="0.55" stop-color="#5b86ad"/>
+      <stop offset="1" stop-color="#4e7f8f"/>
+    </linearGradient>
+    <linearGradient id="peakLight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#cfe4f2"/>
+      <stop offset="1" stop-color="#7ea7c4"/>
+    </linearGradient>
+    <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#84bb8d"/>
+      <stop offset="1" stop-color="#4e8c78"/>
+    </linearGradient>
+    <linearGradient id="hillMid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5fa86d"/>
+      <stop offset="1" stop-color="#2f715e"/>
+    </linearGradient>
+    <linearGradient id="hillNear" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4d9a63"/>
+      <stop offset="1" stop-color="#235a4c"/>
+    </linearGradient>
+    <linearGradient id="hillLeft" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3f8b64"/>
+      <stop offset="1" stop-color="#1d4e4a"/>
+    </linearGradient>
+    <linearGradient id="path" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2eedf"/>
+      <stop offset="1" stop-color="#c9d6c2"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffbe6" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#ffe8ad" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+    <filter id="softSmall" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+    <filter id="bloom" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="30"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <ellipse cx="800" cy="300" rx="540" ry="380" fill="url(#haze)"/>
+  <circle cx="800" cy="285" r="330" fill="url(#sun)"/>
+
+  <!-- Light beams behind the central shrine -->
+  <g opacity="0.6" filter="url(#soft)">
+    <polygon points="742,0 858,0 950,360 650,360" fill="url(#beam)"/>
+    <polygon points="700,0 735,0 540,420 470,420" fill="url(#beam)" opacity="0.55"/>
+    <polygon points="865,0 900,0 1130,420 1060,420" fill="url(#beam)" opacity="0.55"/>
+  </g>
+
+  <!-- Distant floating spires -->
+  <g fill="#6f9bb8" opacity="0.75">
+    <polygon points="520,380 560,300 600,380"/>
+    <polygon points="1030,370 1078,278 1130,370"/>
+    <polygon points="460,390 482,348 505,390"/>
+  </g>
+
+  <!-- Central mountain temple island -->
+  <g>
+    <polygon points="610,420 780,148 960,420" fill="url(#peak)"/>
+    <polygon points="780,148 960,420 838,420" fill="url(#peakLight)" opacity="0.65"/>
+    <polygon points="700,420 782,222 880,420" fill="#4b7b9f" opacity="0.8"/>
+    <polygon points="760,320 790,240 824,320 812,320 790,270 776,320" fill="#6da37c" opacity="0.85"/>
+    <!-- Shrine at the summit -->
+    <g transform="translate(780 146)">
+      <polygon points="-54,44 0,0 54,44 34,44 0,18 -34,44" fill="#f7f0d8" opacity="0.92"/>
+      <polygon points="-76,66 -42,42 42,42 76,66" fill="#dcebe6" opacity="0.9"/>
+      <rect x="-8" y="-26" width="16" height="44" rx="6" fill="#fff6d4"/>
+      <circle cy="-34" r="18" fill="#fff8dd" filter="url(#softSmall)"/>
+      <circle cy="-34" r="8" fill="#ffffff"/>
+    </g>
+    <ellipse cx="780" cy="196" rx="130" ry="70" fill="#ffffff" opacity="0.35" filter="url(#soft)"/>
+  </g>
+
+  <!-- Cloud sea and big cumulus towers -->
+  <g filter="url(#soft)">
+    <ellipse cx="800" cy="470" rx="470" ry="95" fill="#ffffff" opacity="0.8"/>
+    <ellipse cx="220" cy="430" rx="310" ry="150" fill="#ffffff" opacity="0.85"/>
+    <ellipse cx="1400" cy="410" rx="330" ry="170" fill="#ffffff" opacity="0.86"/>
+    <ellipse cx="430" cy="340" rx="190" ry="105" fill="#ffffff" opacity="0.72"/>
+    <ellipse cx="1210" cy="310" rx="220" ry="120" fill="#ffffff" opacity="0.7"/>
+    <ellipse cx="1020" cy="470" rx="230" ry="90" fill="#ffffff" opacity="0.75"/>
+    <ellipse cx="560" cy="500" rx="260" ry="92" fill="#ffffff" opacity="0.75"/>
+  </g>
+  <!-- Sunlit cloud puffs (less blurred) -->
+  <g fill="#ffffff" opacity="0.78">
+    <circle cx="120" cy="430" r="108"/>
+    <circle cx="240" cy="400" r="88"/>
+    <circle cx="350" cy="450" r="74"/>
+    <circle cx="70" cy="500" r="86"/>
+    <circle cx="1480" cy="420" r="120"/>
+    <circle cx="1350" cy="390" r="96"/>
+    <circle cx="1260" cy="460" r="84"/>
+    <circle cx="1540" cy="510" r="96"/>
+    <circle cx="1060" cy="500" r="62"/>
+    <circle cx="620" cy="510" r="64"/>
+  </g>
+  <g fill="#dcebf5" opacity="0.65">
+    <ellipse cx="250" cy="500" rx="150" ry="40"/>
+    <ellipse cx="1390" cy="505" rx="180" ry="46"/>
+    <ellipse cx="800" cy="540" rx="240" ry="36"/>
+  </g>
+
+  <!-- Distant green islands -->
+  <path d="M0,620 C180,540 330,560 480,610 C600,650 690,620 760,590 C840,630 940,620 1080,575 C1250,520 1450,545 1600,610 L1600,900 L0,900 Z" fill="url(#hillFar)"/>
+  <path d="M0,690 C150,610 320,590 470,650 C560,686 650,680 800,640 C960,595 1110,590 1260,630 C1400,668 1500,660 1600,630 L1600,900 L0,900 Z" fill="url(#hillMid)"/>
+
+  <!-- Small far island with trees -->
+  <g>
+    <path d="M660,642 C700,590 900,582 958,636 C920,662 706,668 660,642 Z" fill="#43876b"/>
+    <path d="M688,646 C730,672 880,676 932,646 C880,658 730,656 688,646 Z" fill="#2e6557" opacity="0.8"/>
+    <g fill="#2e6554">
+      <polygon points="712,620 722,586 732,620"/>
+      <polygon points="746,618 758,574 770,618"/>
+      <polygon points="792,614 804,566 818,614"/>
+      <polygon points="842,616 852,580 862,616"/>
+    </g>
+  </g>
+
+  <!-- Left foreground island hill and lamp rock -->
+  <path d="M0,560 C130,520 300,550 420,640 C470,676 490,720 470,760 L0,780 Z" fill="url(#hillLeft)"/>
+  <path d="M0,600 C110,576 250,600 360,670 C300,682 160,682 0,700 Z" fill="#5ea774" opacity="0.55"/>
+  <g>
+    <path d="M92,700 C120,648 190,642 230,690 C252,716 246,760 214,786 L94,790 Z" fill="#244b4d"/>
+    <path d="M116,690 C142,660 186,658 214,688 C182,676 148,678 116,690 Z" fill="#3b7a63" opacity="0.8"/>
+  </g>
+
+  <!-- Palm tree silhouette on the left island -->
+  <g transform="translate(310 660)">
+    <path d="M-10,0 C-6,-50 -2,-96 8,-138 L20,-136 C12,-92 8,-46 8,0 Z" fill="#6d5a3f"/>
+    <g fill="#2c6c52">
+      <path d="M14,-138 C-26,-176 -72,-168 -98,-140 C-62,-154 -24,-154 10,-132 Z"/>
+      <path d="M14,-138 C56,-180 104,-172 130,-142 C92,-156 52,-154 18,-134 Z"/>
+      <path d="M14,-138 C-12,-196 -52,-214 -86,-212 C-52,-196 -22,-176 6,-136 Z"/>
+      <path d="M14,-138 C42,-202 82,-220 116,-214 C80,-198 48,-176 20,-134 Z"/>
+      <path d="M14,-138 C-8,-98 -44,-76 -78,-68 C-46,-86 -16,-110 8,-134 Z"/>
+    </g>
+    <circle cx="18" cy="-128" r="12" fill="#4d8763"/>
+  </g>
+
+  <!-- Right foreground hill -->
+  <path d="M1600,600 C1480,560 1310,590 1180,680 C1140,706 1110,740 1094,780 L1600,800 Z" fill="#2f6f5d"/>
+  <path d="M1600,636 C1490,612 1350,640 1240,706 C1370,718 1500,720 1600,712 Z" fill="#4f986b" opacity="0.55"/>
+  <g fill="#285e52">
+    <polygon points="1400,676 1424,610 1448,676"/>
+    <polygon points="1448,690 1470,632 1492,690"/>
+    <polygon points="1322,712 1340,662 1358,712"/>
+  </g>
+
+  <!-- Winding pale path through the valley -->
+  <path d="M512,900 C640,836 810,780 742,724 C692,682 556,674 590,650 C620,630 736,624 790,610 L842,618 C790,640 708,644 702,660 C696,676 838,706 884,752 C922,790 876,842 804,900 Z" fill="url(#path)" opacity="0.92"/>
+  <path d="M560,900 C680,836 830,790 780,738 C742,700 640,688 664,660" fill="none" stroke="#ffffff" stroke-width="5" opacity="0.35"/>
+
+  <!-- Near meadow with flowers -->
+  <path d="M0,790 C260,742 480,768 700,808 C920,848 1180,842 1600,772 L1600,900 L0,900 Z" fill="url(#hillNear)"/>
+  <path d="M0,840 C300,800 620,822 900,850 C1180,878 1400,866 1600,838 L1600,900 L0,900 Z" fill="#1f5048" opacity="0.75"/>
+
+  <g opacity="0.9">
+    <g fill="#f6c7cf">
+      <circle cx="120" cy="800" r="4"/><circle cx="180" cy="786" r="3"/><circle cx="260" cy="812" r="4"/>
+      <circle cx="360" cy="792" r="3"/><circle cx="470" cy="814" r="4"/><circle cx="620" cy="836" r="3"/>
+      <circle cx="980" cy="852" r="4"/><circle cx="1090" cy="842" r="3"/><circle cx="1210" cy="850" r="4"/>
+      <circle cx="1350" cy="834" r="3"/><circle cx="1470" cy="816" r="4"/><circle cx="1540" cy="804" r="3"/>
+    </g>
+    <g fill="#ffe9a8">
+      <circle cx="150" cy="820" r="3"/><circle cx="300" cy="828" r="3"/><circle cx="420" cy="804" r="3"/>
+      <circle cx="560" cy="840" r="3"/><circle cx="1040" cy="864" r="3"/><circle cx="1160" cy="864" r="3"/>
+      <circle cx="1300" cy="848" r="3"/><circle cx="1420" cy="836" r="3"/><circle cx="1520" cy="828" r="3"/>
+    </g>
+  </g>
+
+  <!-- Sparkling motes -->
+  <g fill="#ffffff" opacity="0.75">
+    <circle cx="520" cy="250" r="2.5"/><circle cx="1100" cy="220" r="2"/><circle cx="640" cy="180" r="2"/>
+    <circle cx="980" cy="160" r="2.5"/><circle cx="420" cy="320" r="2"/><circle cx="1210" cy="360" r="2"/>
+  </g>
+
+  <!-- Soft atmospheric wash at the top and bottom for UI legibility -->
+  <rect width="1600" height="170" fill="#1e5f83" opacity="0.16"/>
+  <rect y="730" width="1600" height="170" fill="#143f46" opacity="0.12"/>
+</svg>
