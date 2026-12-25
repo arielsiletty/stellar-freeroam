@@ -65,6 +65,12 @@ function makePose(overrides: Partial<CharacterPose> = {}): CharacterPose {
     mounted: false,
     horsePhase: 0,
     horseSwing: 0,
+    wingSpread: 0.16,
+    wingFlap: 0,
+    wingPhase: 0,
+    pitch: 0,
+    bank: 0,
+    visualState: 'idle',
     ...overrides,
   };
 }
@@ -264,16 +270,19 @@ describe('CharacterModel (T02.12)', () => {
     expect(model.group.name).toBe('player-character');
     const squash = model.group.children[0];
     expect(squash).toBeDefined();
-    const names = squash?.children.map((child) => child.name) ?? [];
-    expect(names).toEqual(['torso', 'head', 'arm-left', 'arm-right', 'leg-left', 'leg-right']);
+    for (const partName of ['torso', 'head', 'arm-left', 'arm-right', 'leg-left', 'leg-right']) {
+      expect(model.group.getObjectByName(partName)?.name).toBe(partName);
+    }
     for (const partName of ['arm-left', 'arm-right']) {
-      const arm = squash?.children.find((child) => child.name === partName);
+      const arm = model.group.getObjectByName(partName);
       expect(arm?.children[0]?.name).toBe('arm-mesh');
     }
     for (const partName of ['leg-left', 'leg-right']) {
-      const leg = squash?.children.find((child) => child.name === partName);
+      const leg = model.group.getObjectByName(partName);
       expect(leg?.children[0]?.name).toBe('leg-mesh');
     }
+    expect(model.group.getObjectByName('wing-right')).toBeDefined();
+    expect(model.group.getObjectByName('wing-left')).toBeDefined();
   });
 
   it('applies position, yaw, squash and limb rotations without allocation', () => {
@@ -306,10 +315,10 @@ describe('CharacterModel (T02.12)', () => {
     expect(squash?.scale.y).toBeCloseTo(0.9, 9);
     expect(squash?.scale.z).toBeCloseTo(1.04, 9);
 
-    const armL = squash?.children.find((child) => child.name === 'arm-left');
-    const armR = squash?.children.find((child) => child.name === 'arm-right');
-    const legL = squash?.children.find((child) => child.name === 'leg-left');
-    const legR = squash?.children.find((child) => child.name === 'leg-right');
+    const armL = model.group.getObjectByName('arm-left');
+    const armR = model.group.getObjectByName('arm-right');
+    const legL = model.group.getObjectByName('leg-left');
+    const legR = model.group.getObjectByName('leg-right');
     expect(armL?.rotation.x).toBeCloseTo(0.5 + 0.3, 6);
     expect(armR?.rotation.x).toBeCloseTo(-0.5 + 0.3 + 0.4, 6);
     expect(armL?.rotation.z).toBeCloseTo(-0.2, 6);

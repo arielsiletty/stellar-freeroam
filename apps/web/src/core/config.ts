@@ -954,6 +954,34 @@ export interface AnimationConfig {
   readonly rideLegBend: number;
   /** Leg outward spread while seated on the horse in radians. */
   readonly rideLegSpread: number;
+  /** Forward body pitch in flight at hovering speed, in radians. */
+  readonly flyPitchMin: number;
+  /** Forward body pitch in flight at full cruise speed, in radians. */
+  readonly flyPitchMax: number;
+  /** Maximum banking roll while turning in flight, in radians. */
+  readonly flyBankMax: number;
+  /** Wing spread factor while folded on the ground (0 folded, 1 open). */
+  readonly wingFoldSpread: number;
+  /** Wing spread factor while airborne on foot (0 folded, 1 open). */
+  readonly wingAirSpread: number;
+  /** Wing spread factor while flying (0 folded, 1 open). */
+  readonly wingFlightSpread: number;
+  /** Exponential smoothing rate for wing spread in 1/s. */
+  readonly wingSpreadRate: number;
+  /** Wing flap phase rate during powered flight in rad/s. */
+  readonly wingFlapRate: number;
+  /** Wing flap phase rate while gliding in rad/s. */
+  readonly wingGlideRate: number;
+  /** Wing flap amplitude during powered flight in radians. */
+  readonly wingFlapAmplitude: number;
+  /** Wing flap amplitude while gliding in radians. */
+  readonly wingGlideAmplitude: number;
+  /** Wing flap amplitude during jumps and falls in radians. */
+  readonly wingFallAmplitude: number;
+  /** Idle wing sway amplitude on the ground in radians. */
+  readonly wingIdleAmplitude: number;
+  /** Extra downward bend of the outer wing feathers at fold in radians. */
+  readonly wingTipFoldBend: number;
 }
 
 /** Low-poly character model dimensions and palette (WP02 policy). */
@@ -973,6 +1001,30 @@ export interface CharacterConfig {
   readonly accentColor: number;
   /** Height of the head centre above the feet in metres. */
   readonly headCenterY: number;
+  /** Bundled rigged avatar model path relative to the web root. */
+  readonly avatarAssetUrl: string;
+  /** Target standing height of the rigged avatar in metres. */
+  readonly avatarHeight: number;
+  /** Clip time (seconds) used to hold a flight pose from the jump clip. */
+  readonly flyClipTime: number;
+  /** Clip time (seconds) used to hold a falling pose from the jump clip. */
+  readonly fallClipTime: number;
+  /** Shoulder-blade height for the wing roots above the feet in metres. */
+  readonly wingShoulderHeight: number;
+  /** Distance behind the torso centre where the wing roots sit in metres. */
+  readonly wingBackOffset: number;
+  /** Lateral spacing of the left and right wing roots in metres. */
+  readonly wingShoulderSpacing: number;
+  /** Open half-span of one wing in metres. */
+  readonly wingSpan: number;
+  /** Maximum width of one feather in metres. */
+  readonly wingFeatherWidth: number;
+  /** Primary feather colour (white/cream). */
+  readonly wingColor: number;
+  /** Secondary feather tip colour (warm gold). */
+  readonly wingTipColor: number;
+  /** Outer flight feather accent colour. */
+  readonly wingAccentColor: number;
 }
 
 /** Landing and footstep dust pool parameters (WP02 policy). */
@@ -1202,6 +1254,20 @@ export const config: Config = {
     rideArmRaise: 0.65, // policy rad
     rideLegBend: 0.95, // policy rad
     rideLegSpread: 0.34, // policy rad
+    flyPitchMin: 0.34, // policy rad: hovering upright-leaning flight
+    flyPitchMax: 1.02, // policy rad: forward cruise lean
+    flyBankMax: 0.46, // policy rad: banking roll into turns
+    wingFoldSpread: 0.16, // policy: tucked on the back
+    wingAirSpread: 0.74, // policy: open during jumps and falls
+    wingFlightSpread: 1, // policy: fully spread in flight
+    wingSpreadRate: 9, // policy 1/s
+    wingFlapRate: 8.2, // policy rad/s
+    wingGlideRate: 2.6, // policy rad/s
+    wingFlapAmplitude: 0.62, // policy rad
+    wingGlideAmplitude: 0.14, // policy rad
+    wingFallAmplitude: 0.34, // policy rad
+    wingIdleAmplitude: 0.025, // policy rad
+    wingTipFoldBend: 0.52, // policy rad
   },
   character: {
     torsoWidth: 0.48, // policy m
@@ -1218,6 +1284,18 @@ export const config: Config = {
     shoeColor: 0x2c3340, // policy palette
     accentColor: 0xffffff, // policy palette
     headCenterY: 1.28, // policy m above feet
+    avatarAssetUrl: 'models/player.glb', // MCP asset: Quaternius Female Casual (CC0)
+    avatarHeight: 1.58, // policy m
+    flyClipTime: 0.34, // policy s into the jump clip for the flight pose
+    fallClipTime: 0.64, // policy s into the jump clip for the falling pose
+    wingShoulderHeight: 1.12, // policy m above feet
+    wingBackOffset: 0.17, // policy m behind torso centre
+    wingShoulderSpacing: 0.12, // policy m
+    wingSpan: 0.92, // policy m per wing
+    wingFeatherWidth: 0.16, // policy m
+    wingColor: 0xfff9ec, // policy palette
+    wingTipColor: 0xffd889, // policy palette
+    wingAccentColor: 0x7fe3d4, // policy palette
   },
   dust: {
     maxParticles: 12, // PRD

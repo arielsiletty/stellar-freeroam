@@ -244,6 +244,40 @@ export class GeometryBuilder {
     }
   }
 
+  /** Append one flat-shaded, single-sided triangle with a uniform colour. */
+  addTriangle(
+    ax: number,
+    ay: number,
+    az: number,
+    bx: number,
+    by: number,
+    bz: number,
+    cx: number,
+    cy: number,
+    cz: number,
+    color: Color,
+  ): void {
+    const ux = bx - ax;
+    const uy = by - ay;
+    const uz = bz - az;
+    const vx = cx - ax;
+    const vy = cy - ay;
+    const vz = cz - az;
+    let nx = uy * vz - uz * vy;
+    let ny = uz * vx - ux * vz;
+    let nz = ux * vy - uy * vx;
+    const len = Math.hypot(nx, ny, nz) || 1;
+    nx /= len;
+    ny /= len;
+    nz /= len;
+    const r = color.r;
+    const g = color.g;
+    const b = color.b;
+    this.pushVertex(ax, ay, az, nx, ny, nz, r, g, b);
+    this.pushVertex(bx, by, bz, nx, ny, nz, r, g, b);
+    this.pushVertex(cx, cy, cz, nx, ny, nz, r, g, b);
+  }
+
   /** Append an upward-facing flat rectangle (ground tiles, road strips). */
   addGroundRect(
     cx: number,

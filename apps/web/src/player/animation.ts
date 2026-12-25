@@ -1,6 +1,6 @@
 import { config } from '@core/config';
 import type { PlayerController } from './controller';
-import type { CharacterModel, CharacterPose } from './characterModel';
+import type { CharacterModel, CharacterPose, CharacterVisualState } from './characterModel';
 
 export type CharacterState =
   | 'idle'
@@ -64,6 +64,12 @@ export class CharacterAnimator {
   private horseSwingAmplitude = 0;
   private landTimer = 0;
   private interactTimer = 0;
+  private wingSpread = config.animation.wingFoldSpread;
+  private wingPhase = 0;
+  private wingFlapAmp = config.animation.wingIdleAmplitude;
+  private flyPitch = 0;
+  private flyBank = 0;
+  private prevYaw = 0;
 
   readonly pose: CharacterPose = {
     x: 0,
@@ -84,6 +90,12 @@ export class CharacterAnimator {
     mounted: false,
     horsePhase: 0,
     horseSwing: 0,
+    wingSpread: config.animation.wingFoldSpread,
+    wingFlap: 0,
+    wingPhase: 0,
+    pitch: 0,
+    bank: 0,
+    visualState: 'idle',
   };
 
   private readonly currentParams: StateParams = {
@@ -228,6 +240,64 @@ export class CharacterAnimator {
         : 0;
     const rawBob = (desired === 'flying' ? flyBob : 0) + rideBob;
     pose.bob = reduceMotion ? 0 : this.blendedParams.bob + rawBob;
+
+    // Winged flight: wings fold on the ground, open while airborne and beat
+    // harder when climbing/descending; steady cruise settles into a glide.
+    const flying = controller.flying;
+    const speedRatio = flying ? Math.min(1, speed / Math.max(config.flight.speed, 1e-4)) : 0;
+    const spreadTarget = flying
+      ? anim.wingFlightSpread
+      : controller.grounded
+        ? anim.wingFoldSpread
+        : anim.wingAirSpread;
+    const spreadBlend = 1 - Math.exp(-anim.wingSpreadRate * dt);
+    this.wingSpread += (spreadTarget - this.wingSpread) * spreadBlend;
+    const verticalNorm = Math.min(
+      1,
+      Math.abs(controller.velocityY) / Math.max(config.flight.verticalSpeed, 1e-4),
+    );
+    const gliding =
+      flying && Math.abs(controller.velocityY) <= config.movement.walkSpeed * 0.1 && speedRatio > 0.25;
+    let wingRate = anim.wingGlideRate * 0.35;
+    let ampTarget = anim.wingIdleAmplitude;
+    if (flying) {
+      if (gliding) {
+        wingRate = anim.wingGlideRate;
+        ampTarget = anim.wingGlideAmplitude;
+      } else {
+        wingRate = anim.wingFlapRate * (0.72 + 0.28 * verticalNorm);
+        ampTarget = anim.wingFlapAmplitude * (0.58 + 0.42 * verticalNorm);
+      }
+    } else if (!controller.grounded) {
+      wingRate = anim.wingFlapRate * 0.55;
+      ampTarget = anim.wingFallAmplitude;
+    }
+    this.wingPhase = (this.wingPhase + wingRate * dt) % TWO_PI;
+    const ampBlend = 1 - Math.exp(-anim.wingSpreadRate * 0.7 * dt);
+    this.wingFlapAmp += (ampTarget - this.wingFlapAmp) * ampBlend;
+
+    const pitchTarget = flying
+      ? anim.flyPitchMin + (anim.flyPitchMax - anim.flyPitchMin) * speedRatio
+      : 0;
+    this.flyPitch += (pitchTarget - this.flyPitch) * spreadBlend;
+    let bankTarget = 0;
+    if (flying && dt > 1e-5) {
+      let yawDiff = controller.yaw - this.prevYaw;
+      if (yawDiff > Math.PI) yawDiff -= TWO_PI;
+      if (yawDiff < -Math.PI) yawDiff += TWO_PI;
+      const yawRate = yawDiff / dt;
+      const turn = Math.max(-1, Math.min(1, yawRate / Math.max(config.flight.turnRate, 1e-4)));
+      bankTarget = turn * anim.flyBankMax;
+    }
+    this.prevYaw = controller.yaw;
+    this.flyBank += (bankTarget - this.flyBank) * spreadBlend;
+
+    pose.wingSpread = this.wingSpread;
+    pose.wingPhase = this.wingPhase;
+    pose.wingFlap = reduceMotion ? 0 : Math.sin(this.wingPhase) * this.wingFlapAmp;
+    pose.pitch = this.flyPitch;
+    pose.bank = this.flyBank;
+    pose.visualState = desired as CharacterVisualState;
 
     if (this.landTimer > 0 && !reduceMotion) {
       pose.squashY = anim.landSquashY;

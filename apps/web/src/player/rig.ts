@@ -197,6 +197,7 @@ export class PlayerRig {
 
     this.orbit.fixedUpdate(dt, this.frame, this.controller, reduceMotion);
     this.animator.update(dt, this.controller, this.frame.runActive, reduceMotion);
+    this.model.advance(dt);
     this.dust.step(
       dt,
       this.controller.grounded,
