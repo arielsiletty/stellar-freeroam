@@ -6,7 +6,7 @@ to [Semantic Versioning](https://semver.org/) for tagged releases.
 
 ## [v0.1.0-mvp] - 2026-12-25
 
-First MVP release. Browser 3D low-poly open-world game on Stellar Testnet only.
+First MVP release. Browser-based 3D low-poly open-world game built on Stellar Testnet.
 
 ### Added
 
@@ -25,7 +25,7 @@ First MVP release. Browser 3D low-poly open-world game on Stellar Testnet only.
   mapping, transaction pipeline, account/wallet/ledger sync and testnet-reset offer.
 - **Actions and missions:** preview → hold-to-confirm → status action flow for
   Friendbot funding, payments, swaps and contract operations; learning cards with
-  audio ducking; chapters 0–5 and six badges with persistent progress, hints and
+  audio ducking; chapters 0 to 5 and six badges with persistent progress, hints and
   guide markers; English and Indonesian content catalogs.
 - **Contract workshop:** four verified Soroban templates (`counter`, `lock-door`,
   `message-board`, `ballot`), WASM upload/deploy/invoke/readback, typed validated
@@ -63,7 +63,7 @@ First MVP release. Browser 3D low-poly open-world game on Stellar Testnet only.
 
 - Content Security Policy active in `apps/web/index.html` (self plus SDF testnet
   RPC/Horizon/Friendbot only; no third-party scripts; `object-src 'none'`).
-- Testnet-only code paths, no mainnet, no Freighter, no committed secrets/env files.
+- Stellar Testnet code paths exclusively; mainnet support, Freighter integration, and committed secrets or environment files are out of scope.
 - Transitive `axios` pinned to `1.23.0` via root override (fixes high/moderate
   advisories under `@stellar/stellar-sdk@17.5.0`); `npm audit --omit=dev` clean.
 
@@ -82,7 +82,7 @@ First MVP release. Browser 3D low-poly open-world game on Stellar Testnet only.
 - Production bundle exceeds Vite's 900 kB chunk warning (main ~6.9 MB / 3.76 MB
   gzip; lazy Rapier and live-SDK chunks).
 - Soroswap swap is available from the world gate but not part of mission chapters;
-  contract templates only, no free-form Rust compilation, multiplayer or real-money features.
+  contract templates only; free-form Rust compilation, multiplayer, and production-network features are outside the MVP.
 
 ### Live testnet evidence
 
