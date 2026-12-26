@@ -143,10 +143,11 @@ personal data because Testnet contract data is public.
 2. In the Vercel dashboard, choose **Add New → Project** and import the repository.
 3. Configure the project:
    - **Framework Preset:** Vite
-   - **Root Directory:** `./`
+   - **Root Directory:** `./` (or `apps/web`)
    - **Build Command:** `npm run build`
-   - **Output Directory:** `apps/web/dist`
-   - **Install Command:** `npm ci`
+   - **Output Directory:** `apps/web/dist` when Root Directory is `./`, or `dist`
+     when Root Directory is `apps/web`
+   - **Install Command:** `npm ci` (the repository uses npm and commits `package-lock.json`)
 4. Add the environment variable `VITE_STELLAR_MODE=live` to enable live Stellar
    Testnet actions. Leave it unset to run the deterministic mock service.
 5. Deploy. Every subsequent push to `main` produces a new production deployment.
