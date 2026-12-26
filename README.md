@@ -1,20 +1,20 @@
 # Stellar Freeroam
 
 A browser 3D low-poly open-world game where the city mirrors the Stellar
-testnet. Every meaningful action — creating a wallet, sending coins, deploying a
-contract — is a real testnet transaction. Learning happens by doing.
+testnet. Every meaningful action (creating a wallet, sending coins, deploying a
+contract) is a real testnet transaction. Learning happens by doing.
 
 > **Testnet only.** Stellar Freeroam talks exclusively to the Stellar Testnet
 > (SDF Testnet RPC, Horizon Testnet, Friendbot). There are no mainnet code paths,
-> no real money, and no Freighter wallet integration in the MVP. Never send
+> no mainnet funds, and no Freighter wallet integration in the MVP. Never send
 > mainnet keys or funds to this app.
 
 ## Gameplay
 
-- Explore the city of Kota Pertama: seven districts — Wallet Home, Friendbot
+- Explore the city of Kota Pertama across seven districts: Wallet Home, Friendbot
   Fountain, Ledger Tower, Post Office & Fee Booth, Contract Workshop & Contract
-  Park, Observatory and the Soroswap market gate (preview a router quote and swap
-  testnet XLM for testnet USDC).
+  Park, Observatory and the Soroswap market gate. The gate lets you preview a
+  router quote and swap testnet XLM for testnet USDC.
 - Walk, run and jump in third-person over an orbit camera that stays behind the
   player. Press **F** to fly, using **Space** to rise and **Shift** to descend;
   press **R** while grounded to mount and dismount a horse that moves faster and
@@ -111,7 +111,7 @@ npm run preview
 The local testnet wallet generates a keypair in the browser and persists it under
 `localStorage` key `stellar-freeroam.wallet.v1`. The secret is only used locally
 to sign testnet transactions and is never transmitted to a game server. Never use
-real keys or enter personal data — all contract data on testnet is public.
+real keys or enter personal data; all contract data on testnet is public.
 
 ## Scripts
 
@@ -132,7 +132,16 @@ Run from the repository root:
 | `npm run test:contracts` | Run Soroban contract tests with Cargo |
 | `npm run contracts:build` | Build the Soroban WASM artifacts into `apps/web/public/contracts/` |
 | `npm run contracts:verify` | Verify manifest shape, WASM hashes/sizes and source previews |
-| `node scripts/record-demo.mjs` | Capture the automated demo screenshots and assemble the MP4 (needs ffmpeg) |
+| `node scripts/record-demo.mjs` | Capture the automated demo screenshots and assemble the silent and narrated MP4s (needs ffmpeg) |
+
+## Deployment (GitHub Pages)
+
+The `Deploy to GitHub Pages` workflow (`.github/workflows/deploy.yml`) runs on
+pushes to `main` and publishes `apps/web/dist`. In the repository settings, open
+**Pages**, set **Build and deployment → Source** to **GitHub Actions**, and keep
+the default branch on `main`. The workflow builds with
+`VITE_BASE_PATH=/<repository-name>/` for a project site; for a user/org site or
+a custom domain, set `VITE_BASE_PATH: /` in the build step instead.
 
 ## Testing and quality gates
 
@@ -146,11 +155,11 @@ npm run build
 npm run test:e2e
 ```
 
-- **Unit tests:** 71 Vitest files, 818 passed (1 skipped) covering movement,
+- **Unit tests:** 72 Vitest files, 820 passed (1 skipped) covering movement,
   camera, collision, stellar service/mock/live mapping, missions, actions,
   workshop validation/runtime, UI screens/accessibility/audio/quality, world
   budgets, perf scripts and content.
-- **Content lint:** validates 576 locale keys each in `en.json`/`id.json`, 34 error
+- **Content lint:** validates 640 locale keys each in `en.json`/`id.json`, 34 error
   keys each, 27 glossary terms, 6 missions, 6 badges and 19 learning cards (max 38
   words), plus no hard-coded player text in modules.
 - **Performance gate:** `perf:budget` fails on triangles > 2,400,000, draw calls >
@@ -213,18 +222,18 @@ revisit cards, and recorded zero page errors.
 In-game credits are loaded from `apps/web/public/content/credits.json` (About
 screen). Full source/model hashes live in `apps/web/src/world/assets/manifest.json`.
 
-- **Avramania — Free Low-Poly Medieval Collection (CC0 1.0):** low-poly environment
+- **Avramania Free Low-Poly Medieval Collection (CC0 1.0):** low-poly environment
   models baked into `apps/web/src/world/assets/city-models.json`; creator
   https://avramania.com/, source https://avramania.itch.io/free-collection.
   Baked, transformed runtime geometry only; source GLBs are not redistributed.
 - **Poly Haven (CC0 1.0):** PBR textures and world prop models (grass, forest
   ground, mud, rock, wood, stone, water normals, boulders); https://polyhaven.com/.
-- **Animated Deer — CDmir (CC0 1.0):** https://opengameart.org/content/old-deer-male
-- **Animated Bird, Pigeon — dudecon (CC-BY-4.0):**
+- **Animated Deer by CDmir (CC0 1.0):** https://opengameart.org/content/old-deer-male
+- **Animated Bird, Pigeon by dudecon (CC-BY-4.0):**
   https://sketchfab.com/3d-models/animated-bird-pigeon-797d27b68af3453e865149435df6aa30
-  — attribution required under CC-BY 4.0 and preserved here and in the in-game
+  Attribution is required under CC-BY 4.0 and preserved here and in the in-game
   credits.
-- **ez-tree — Daniel Greenheck (MIT):** procedural tree generator;
+- **ez-tree by Daniel Greenheck (MIT):** procedural tree generator;
   https://github.com/dgreenheck/ez-tree
 - **three.js authors (MIT):** WebGL renderer; https://threejs.org/
 - **Synthesized audio (CC0 1.0):** original ambient loop (`ambient.ogg`, 150 s) and
@@ -271,7 +280,7 @@ and documentation are written in English.
 
 ## Limitations and known constraints
 
-- **Testnet only:** no mainnet, real money or Freighter wallet; testnet resets can
+- **Testnet only:** no mainnet, real-money features or Freighter wallet; testnet resets can
   erase accounts/contracts, in which case the game detects a missing account and
   offers a fresh adventure.
 - **Language:** runtime UI is English-only. The original PRD envisioned a player
