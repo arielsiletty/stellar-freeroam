@@ -8,7 +8,8 @@
  *      from the title screen through onboarding, chapters 0-3, contract
  *      deployment and invocation, capturing real 1280x720 screenshots.
  *   2. Renders captioned slides from those screenshots.
- *   3. Assembles a ~2.5 minute MP4 with ffmpeg.
+ *   3. Assembles a ~2.5 minute MP4 with ffmpeg, plus a narrated variant when
+ *      the pre-existing `docs/demo/narration/narration-mix.wav` is present.
  *
  * Everything is clearly labelled as an automated capture in the output video.
  * It never talks to the live Stellar network; the app runs on the mock service.
@@ -23,9 +24,10 @@
  *   docs/demo/shots/*.png
  *   docs/demo/slides/*.png
  *   docs/demo/stellar-freeroam-demo.mp4
+ *   docs/demo/stellar-freeroam-demo-narrated.mp4
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
@@ -36,6 +38,8 @@ const DEMO_DIR = join(ROOT, 'docs', 'demo');
 const SHOTS_DIR = join(DEMO_DIR, 'shots');
 const SLIDES_DIR = join(DEMO_DIR, 'slides');
 const VIDEO_PATH = join(DEMO_DIR, 'stellar-freeroam-demo.mp4');
+const NARRATED_VIDEO_PATH = join(DEMO_DIR, 'stellar-freeroam-demo-narrated.mp4');
+const NARRATION_MIX_PATH = join(DEMO_DIR, 'narration', 'narration-mix.wav');
 const BASE_URL = process.env.DEMO_BASE_URL ?? 'http://127.0.0.1:4173';
 const PROXY_KEYS = ['HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY', 'http_proxy', 'https_proxy', 'all_proxy'];
 
@@ -54,16 +58,18 @@ const SLIDES = [
     chapter: 'Stellar Freeroam · v0.1.0 MVP',
     title: 'A city on the Stellar testnet',
     caption:
-      'Boot → onboarding → chapters 0–3 → deploy → invoke. Every meaningful action is a Stellar testnet transaction — no mainnet, no real money.',
+      'Boot → onboarding → chapters 0–3 → deploy → invoke. Every meaningful action is a Stellar testnet transaction, with no mainnet funds involved.',
     duration: 9,
+    narratedDuration: 11.0,
   },
   {
     shot: '02-onboarding',
     chapter: '01 · Birth',
     title: 'Create your Stellar resident',
     caption:
-      'Choose a nickname and avatar. Onboarding creates a local testnet keypair stored only in this browser — no account server, no email.',
+      'Choose a nickname and avatar. Onboarding creates a local testnet keypair stored only in this browser, with no account server or email.',
     duration: 9,
+    narratedDuration: 10.3,
   },
   {
     shot: '03-game-start',
@@ -72,6 +78,7 @@ const SLIDES = [
     caption:
       'Walk, run, jump, fly or ride. The HUD keeps the compass, minimap, active mission, prompt and balance visible while you explore.',
     duration: 10,
+    narratedDuration: 10.0,
   },
   {
     shot: '04-badge-explorer',
@@ -80,14 +87,16 @@ const SLIDES = [
     caption:
       'Chapter 0 teaches exploration. Interacting with each signpost advances the mission and unlocks the Explorer badge.',
     duration: 9,
+    narratedDuration: 9.5,
   },
   {
     shot: '05-friendbot-preview',
     chapter: '04 · Fund the wallet',
-    title: 'Friendbot — preview before you act',
+    title: 'Friendbot: preview before you act',
     caption:
       'Every action explains what will happen, its cost and the balance change before a 0.6 second hold confirms it.',
     duration: 10,
+    narratedDuration: 10.0,
   },
   {
     shot: '06-friendbot-success',
@@ -96,14 +105,16 @@ const SLIDES = [
     caption:
       'Friendbot funds 10,000 free testnet XLM. The result shows the transaction state, fee and ledger evidence with a calm learning card.',
     duration: 10,
+    narratedDuration: 10.0,
   },
   {
     shot: '07-post-office-preview',
     chapter: '05 · Send a payment',
-    title: 'Post Office — send coins',
+    title: 'Post Office: send coins',
     caption:
       'The payment preview shows destination, amount and fee. Hold to submit; in CI and this demo the deterministic mock ledger settles instantly.',
     duration: 9,
+    narratedDuration: 9.2,
   },
   {
     shot: '08-payment-success',
@@ -112,6 +123,7 @@ const SLIDES = [
     caption:
       'Clear visual and text success cues, synthesized SFX and a short learning card explain what happened on chain.',
     duration: 9,
+    narratedDuration: 9.4,
   },
   {
     shot: '09-history',
@@ -120,14 +132,16 @@ const SLIDES = [
     caption:
       'Ledger Tower opens transaction history. Expanding a row reveals the transaction hash, fee, ledger sequence and operation details.',
     duration: 10,
+    narratedDuration: 10.5,
   },
   {
     shot: '10-workshop',
     chapter: '07 · Deploy a contract',
-    title: 'Workshop — verified templates',
+    title: 'Workshop: verified templates',
     caption:
       'Pick a Soroban template. WASM size and SHA-256 are verified before the counter deploy form unlocks with your wallet prefilled.',
     duration: 10,
+    narratedDuration: 10.0,
   },
   {
     shot: '11-deploy-preview',
@@ -136,6 +150,7 @@ const SLIDES = [
     caption:
       'Review the constructor arguments and deploy preview, then hold to confirm the deployment transaction.',
     duration: 9,
+    narratedDuration: 9.0,
   },
   {
     shot: '12-deploy-success',
@@ -144,6 +159,7 @@ const SLIDES = [
     caption:
       'The workshop records the deployed contract id and presents the transaction outcome alongside a learning card.',
     duration: 10,
+    narratedDuration: 10.0,
   },
   {
     shot: '14-invoke-preview',
@@ -152,6 +168,7 @@ const SLIDES = [
     caption:
       'Select the increment function, inspect the invoke preview and hold to confirm the contract call.',
     duration: 9,
+    narratedDuration: 9.1,
   },
   {
     shot: '15-invoke-success',
@@ -160,6 +177,7 @@ const SLIDES = [
     caption:
       'The invocation succeeds and a learning card connects the UI action to the Soroban call underneath.',
     duration: 9,
+    narratedDuration: 9.0,
   },
   {
     shot: '16-readback',
@@ -168,14 +186,16 @@ const SLIDES = [
     caption:
       'The workshop reads contract storage and shows the new counter value. Chapters 0–5 and all six badges are now complete.',
     duration: 10,
+    narratedDuration: 11.2,
   },
   {
     shot: '17-city-final',
     chapter: 'Ready to play',
-    title: 'Stellar Freeroam — v0.1.0 MVP',
+    title: 'Stellar Freeroam · v0.1.0 MVP',
     caption:
-      'Automated demo captured in headless Chromium (SwiftShader, Low tier) with Playwright and assembled with ffmpeg. Testnet only. No real money.',
+      'Automated demo captured in headless Chromium (SwiftShader, Low tier) with Playwright and assembled with ffmpeg. Testnet only. All balances and contracts are for practice.',
     duration: 10,
+    narratedDuration: 12.9,
   },
 ];
 
@@ -623,7 +643,16 @@ async function renderSlides(browser) {
   await page.close();
 }
 
-async function assembleVideo() {
+function slideDuration(slide, narrated) {
+  return narrated ? slide.narratedDuration : slide.duration;
+}
+
+function assembleVideo(narrated) {
+  const outputPath = narrated ? NARRATED_VIDEO_PATH : VIDEO_PATH;
+  if (narrated && !existsSync(NARRATION_MIX_PATH)) {
+    console.log(`[demo] skipping narrated video: missing ${NARRATION_MIX_PATH}`);
+    return;
+  }
   const ffmpegCheck = spawnSync('ffmpeg', ['-version'], { encoding: 'utf8' });
   if (ffmpegCheck.status !== 0) throw new Error('ffmpeg is required to assemble the demo video');
   const inputs = [];
@@ -638,7 +667,7 @@ async function assembleVideo() {
     filters.push(`[${index}:v]fps=30,format=yuv420p,settb=AVTB[v${index}]`);
   }
   let current = 'v0';
-  let elapsed = SLIDES[0].duration;
+  let elapsed = slideDuration(SLIDES[0], narrated);
   for (let index = 1; index < SLIDES.length; index += 1) {
     const offset = (elapsed - transition).toFixed(3);
     const next = `x${index}`;
@@ -646,18 +675,26 @@ async function assembleVideo() {
       `[${current}][v${index}]xfade=transition=fade:duration=${transition}:offset=${offset}[${next}]`,
     );
     current = next;
-    elapsed += SLIDES[index].duration - transition;
+    elapsed += slideDuration(SLIDES[index], narrated) - transition;
   }
   const filterGraph = `${filters.join(';')};[${current}]format=yuv420p[outv]`;
   const ffmpegArgs = ['-y', '-hide_banner', '-loglevel', 'error'];
   for (let index = 0; index < SLIDES.length; index += 1) {
-    ffmpegArgs.push('-loop', '1', '-framerate', '30', '-t', String(SLIDES[index].duration), '-i', inputs[index]);
+    ffmpegArgs.push(
+      '-loop',
+      '1',
+      '-framerate',
+      '30',
+      '-t',
+      String(slideDuration(SLIDES[index], narrated)),
+      '-i',
+      inputs[index],
+    );
   }
+  if (narrated) ffmpegArgs.push('-i', NARRATION_MIX_PATH);
+  ffmpegArgs.push('-filter_complex', filterGraph, '-map', '[outv]');
+  if (narrated) ffmpegArgs.push('-map', `${SLIDES.length}:a`);
   ffmpegArgs.push(
-    '-filter_complex',
-    filterGraph,
-    '-map',
-    '[outv]',
     '-c:v',
     'libx264',
     '-preset',
@@ -666,16 +703,18 @@ async function assembleVideo() {
     '21',
     '-pix_fmt',
     'yuv420p',
-    '-movflags',
-    '+faststart',
-    '-an',
-    VIDEO_PATH,
   );
-  console.log('[demo] assembling video with ffmpeg…');
+  if (narrated) {
+    ffmpegArgs.push('-c:a', 'aac', '-b:a', '192k', '-ac', '2', '-ar', '48000', '-shortest');
+  } else {
+    ffmpegArgs.push('-an');
+  }
+  ffmpegArgs.push('-movflags', '+faststart', outputPath);
+  console.log(`[demo] assembling ${narrated ? 'narrated ' : ''}video with ffmpeg…`);
   const result = spawnSync('ffmpeg', ffmpegArgs, { stdio: 'inherit' });
   if (result.status !== 0) throw new Error('ffmpeg failed to assemble the demo video');
-  const size = (readFileSync(VIDEO_PATH).length / (1024 * 1024)).toFixed(1);
-  console.log(`[demo] wrote ${VIDEO_PATH} (${size} MB)`);
+  const size = (readFileSync(outputPath).length / (1024 * 1024)).toFixed(1);
+  console.log(`[demo] wrote ${outputPath} (${size} MB)`);
 }
 
 async function main() {
@@ -705,7 +744,8 @@ async function main() {
     }
     if (!captureOnly) {
       await renderSlides(browser);
-      await assembleVideo();
+      assembleVideo(false);
+      assembleVideo(true);
     }
   } finally {
     if (browser) await browser.close().catch(() => {});
