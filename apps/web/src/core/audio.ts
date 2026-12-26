@@ -1,4 +1,5 @@
 import { config, type AudioConfig } from './config';
+import { withBasePath } from './baseUrl';
 import type { EventBus, SfxName } from './events';
 import type { Store } from './store';
 
@@ -187,7 +188,7 @@ export class AudioDirector {
     if (!pool) {
       pool = [];
       for (let i = 0; i < Math.max(1, this.cfg.sfxVoices); i += 1) {
-        const voice = this.createVoice(src);
+        const voice = this.createVoice(withBasePath(src));
         pool.push(voice);
       }
       this.voices.set(name, pool);
@@ -249,7 +250,7 @@ export class AudioDirector {
   }
 
   private createAmbient(): AudioVoice {
-    const voice = this.createVoice(this.cfg.ambientUrl);
+    const voice = this.createVoice(withBasePath(this.cfg.ambientUrl));
     voice.loop = true;
     voice.preload = 'auto';
     voice.volume = this.ambientVolume;

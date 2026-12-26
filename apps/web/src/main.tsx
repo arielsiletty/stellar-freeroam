@@ -2,6 +2,7 @@ import { render, type ComponentType } from 'preact';
 import { signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { AudioDirector } from '@core/audio';
+import { withBasePath } from '@core/baseUrl';
 import { config } from '@core/config';
 import { bus } from '@core/events';
 import { GameLoop } from '@core/loop';
@@ -332,7 +333,7 @@ function UiLayer(): preact.JSX.Element | null {
     void (async () => {
       const startedAt = typeof performance !== 'undefined' ? performance.now() : 0;
       let cached = false;
-      const { bundles, catalogs } = await loadUiContent('/content', undefined, {
+      const { bundles, catalogs } = await loadUiContent(withBasePath('/content'), undefined, {
         onProgress: (progress) => {
           if (cancelled) return;
           cached = progress.cached;
@@ -412,6 +413,7 @@ function UiLayer(): preact.JSX.Element | null {
       const workshop = new WorkshopRuntime({
         bus,
         service,
+        baseUrl: withBasePath('/contracts'),
         ui: { openAction: (request) => controller.openAction(request) },
         translate: (key) => i18n.t(key),
         getContractPosition: (contract, index) => {

@@ -1,4 +1,5 @@
 import type { LocaleBundles } from '@core/i18n';
+import { withBasePath } from '@core/baseUrl';
 import type { ScreenId } from '@core/events';
 import type { ContentScreenId, ContentTxKind, ContentTxState, MissionTrigger } from '@content/schema';
 import type {
@@ -400,7 +401,7 @@ const CONTENT_FILES = [
  * progress while catalog documents continue fetching.
  */
 export async function loadUiContent(
-  baseUrl = '/content',
+  baseUrl = withBasePath('/content'),
   fetcher?: JsonFetcher,
   options: LoadUiContentOptions = {},
 ): Promise<LoadedUiContent> {

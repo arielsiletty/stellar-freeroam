@@ -3,6 +3,13 @@ import { defineConfig } from 'vite';
 
 const src = (p: string): string => fileURLToPath(new URL(`./src/${p}`, import.meta.url));
 
+function normalizeBase(value: string | undefined): string {
+  const trimmed = value?.trim();
+  if (!trimmed || trimmed === '/') return '/';
+  if (/^https?:\/\//i.test(trimmed)) return trimmed.endsWith('/') ? trimmed : `${trimmed}/`;
+  return `/${trimmed.replace(/^\/+|\/+$/g, '')}/`;
+}
+
 const alias = {
   '@core': src('core'),
   '@world': src('world'),
@@ -15,6 +22,7 @@ const alias = {
 };
 
 export default defineConfig({
+  base: normalizeBase(process.env['VITE_BASE_PATH']),
   resolve: {
     alias: [
       ...Object.entries(alias).map(([find, replacement]) => ({ find, replacement })),

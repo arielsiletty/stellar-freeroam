@@ -7,9 +7,10 @@ import type {
   WorkshopFetcher,
   WorkshopFetcherResponse,
 } from './types';
+import { withBasePath } from '@core/baseUrl';
 import { WorkshopError } from './types';
 
-export const DEFAULT_CONTRACTS_BASE_URL = '/contracts';
+export const DEFAULT_CONTRACTS_BASE_URL = withBasePath('/contracts');
 
 const HEX = '0123456789abcdef';
 const BASE64_ALPHABET =
