@@ -153,7 +153,7 @@ describe('Settings screen and persistence', () => {
     const copyButton = buttonContaining(ui.container, 'en:settings.copySecret');
     copyButton.click();
     await flush();
-    expect(ui.container.textContent).toContain('This key is for testnet only.');
+    expect(ui.container.textContent).toContain('This key is intended for Stellar Testnet.');
     expect(ui.clipboardWrites).toEqual([]);
 
     const confirm = buttonContaining(ui.container, 'Copy key');
