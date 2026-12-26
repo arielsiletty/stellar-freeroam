@@ -358,7 +358,7 @@ export function GameHud(): JSX.Element {
                 </span>
                 <span class="tx-notice__text">
                   {notice.kind && notice.state
-                    ? `${t(`tx.kind.${notice.kind}`)} — ${t(`action.state.${notice.state}`)}`
+                    ? `${t(`tx.kind.${notice.kind}`)}: ${t(`action.state.${notice.state}`)}`
                     : t(notice.key)}
                   {notice.errorKey ? `: ${t(notice.errorKey)}` : ''}
                 </span>

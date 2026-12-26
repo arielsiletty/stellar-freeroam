@@ -49,7 +49,7 @@ export function contractTemplateId(
 
 /** Format a Soroban return value for display without localising numbers. */
 export function formatSorobanValue(value: SorobanValue | undefined): string {
-  if (!value) return '—';
+  if (!value) return '-';
   switch (value.type) {
     case 'bool':
       return value.value ? 'true' : 'false';
@@ -57,6 +57,6 @@ export function formatSorobanValue(value: SorobanValue | undefined): string {
       return value.value;
     case 'string':
     case 'address':
-      return value.value.length > 0 ? value.value : '—';
+      return value.value.length > 0 ? value.value : '-';
   }
 }

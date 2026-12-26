@@ -48,7 +48,7 @@ export const POIS: readonly Poi[] = [
   makePoi(
     'forest-heart',
     'Heart of the Forest',
-    'One tree the others lean away from, crowned in pale light. The birds go quiet here, out of respect or fear — it is hard to say.',
+    'One tree the others lean away from, crowned in pale light. The birds go quiet here, out of respect or fear. It is hard to say.',
     FOREST.x,
     FOREST.z,
   ),
@@ -90,7 +90,7 @@ export const POIS: readonly Poi[] = [
   makePoi(
     'colossus',
     'The Sleeping Colossus',
-    'The hill breathes. Slowly — four seasons to an exhale, the shepherds used to say. Its open hand still holds a small warm light, in case it wakes in the dark.',
+    'The hill breathes. Slowly, four seasons to an exhale, the shepherds used to say. Its open hand still holds a small warm light, in case it wakes in the dark.',
     COLOSSUS.x - 22,
     COLOSSUS.z + 6,
   ),

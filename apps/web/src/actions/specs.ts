@@ -116,8 +116,8 @@ export async function createSwapRequest(
 
   const values = {
     amount: quote?.amountIn && quote.amountIn.length > 0 ? quote.amountIn : amount,
-    amountOut: quote?.ok ? quote.amountOut : '—',
-    minAmountOut: quote?.ok ? quote.minAmountOut : '—',
+    amountOut: quote?.ok ? quote.amountOut : '-',
+    minAmountOut: quote?.ok ? quote.minAmountOut : '-',
     fee: stroopsToXlmDecimal(feeStroops, config.network.xlmStroopDecimals),
   };
   const base: ActionRequestLike = {

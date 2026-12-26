@@ -396,8 +396,8 @@ export class DistrictLabelOverlay {
     // Fee booth sign: fee in stroops and the account sequence number.
     const feeEntry = this.feeEntry;
     if (feeEntry) {
-      const fee = state.feeStroops ?? '—';
-      const sequence = state.sequence ?? '—';
+      const fee = state.feeStroops ?? '-';
+      const sequence = state.sequence ?? '-';
       feeEntry.title.textContent = t.t('learning.behind.fee');
       feeEntry.line.textContent =
         `${t.t('learning.behind.feeValue', { fee })} · ` +

@@ -123,7 +123,7 @@ describe('district label overlay (T07.13, T07.2–T07.8)', () => {
   it('updates the wallet sign from wallet and balance events', () => {
     const { overlay, container, state, bus } = makeOverlay();
     const wallet = signLabel(container, 'wallet');
-    expect(wallet.querySelector('.world-label__title')?.textContent).toBe('—');
+    expect(wallet.querySelector('.world-label__title')?.textContent).toBe('-');
     bus.emit({
       type: 'wallet',
       address: 'GABCDEFGHIJKLMNOPQRSTUVWXYZ234567890ABCDEFGHIJKLMNOPQ',

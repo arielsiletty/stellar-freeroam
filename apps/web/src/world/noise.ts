@@ -109,7 +109,7 @@ export function ridged(x: number, y: number, octaves = 4): number {
   return sum;
 }
 
-/** Deterministic hash in [0,1) from two integers — for scatter placement. */
+/** Deterministic hash in [0,1) from two integers, for scatter placement. */
 export function hash2(x: number, y: number): number {
   let h = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263)) | 0;
   h = (h ^ (h >> 13)) | 0;

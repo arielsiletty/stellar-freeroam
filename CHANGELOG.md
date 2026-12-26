@@ -4,7 +4,7 @@ All notable changes to Stellar Freeroam are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres
 to [Semantic Versioning](https://semver.org/) for tagged releases.
 
-## [v0.1.0-mvp] — 2026-12-25
+## [v0.1.0-mvp] - 2026-12-25
 
 First MVP release. Browser 3D low-poly open-world game on Stellar Testnet only.
 
@@ -82,7 +82,7 @@ First MVP release. Browser 3D low-poly open-world game on Stellar Testnet only.
 - Production bundle exceeds Vite's 900 kB chunk warning (main ~6.9 MB / 3.76 MB
   gzip; lazy Rapier and live-SDK chunks).
 - Soroswap swap is available from the world gate but not part of mission chapters;
-  contract templates only, no free-form Rust compilation, multiplayer or real money.
+  contract templates only, no free-form Rust compilation, multiplayer or real-money features.
 
 ### Live testnet evidence
 

@@ -13,7 +13,7 @@ import type { ContractPlot } from '@world/layout';
 import { LedgerTowerState } from '@world/tower';
 
 const ELLIPSIS = '…';
-const EMPTY_VALUE = '—';
+const EMPTY_VALUE = '-';
 const SHORT_ADDRESS_PADDING = 3;
 
 const TERMINAL_TX_STATES: ReadonlySet<TxState> = new Set([

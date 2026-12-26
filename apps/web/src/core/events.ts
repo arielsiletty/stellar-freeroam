@@ -1,5 +1,5 @@
 /**
- * Typed event bus — the only sanctioned channel between layers.
+ * Typed event bus: the only sanctioned channel between layers.
  *
  * Layers may import `core/*` and their own layer. They may not import a sibling
  * layer. Anything cross-cutting travels through this bus.

@@ -109,11 +109,11 @@ describe('template read helpers', () => {
   });
 
   it('formats Soroban values for display', () => {
-    expect(formatSorobanValue(undefined)).toBe('—');
+    expect(formatSorobanValue(undefined)).toBe('-');
     expect(formatSorobanValue({ type: 'bool', value: true })).toBe('true');
     expect(formatSorobanValue({ type: 'bool', value: false })).toBe('false');
     expect(formatSorobanValue({ type: 'number', value: '42' })).toBe('42');
-    expect(formatSorobanValue({ type: 'string', value: '' })).toBe('—');
+    expect(formatSorobanValue({ type: 'string', value: '' })).toBe('-');
     expect(formatSorobanValue({ type: 'string', value: 'hello' })).toBe('hello');
     expect(formatSorobanValue({ type: 'address', value: 'GABC' })).toBe('GABC');
   });

@@ -35,9 +35,9 @@ describe('formatShortAddress', () => {
   });
 
   it('returns a placeholder for empty values and long-form fallback for short input', () => {
-    expect(formatShortAddress(null)).toBe('—');
-    expect(formatShortAddress(undefined)).toBe('—');
-    expect(formatShortAddress('')).toBe('—');
+    expect(formatShortAddress(null)).toBe('-');
+    expect(formatShortAddress(undefined)).toBe('-');
+    expect(formatShortAddress('')).toBe('-');
     expect(formatShortAddress('GABC1234')).toBe('GABC1234');
     expect(formatShortAddress(ADDRESS, 0)).toBe(ADDRESS);
   });
@@ -47,7 +47,7 @@ describe('DistrictWorldState (T07.11)', () => {
   it('derives wallet, balance and fee booth signs from bus events', () => {
     const { bus, state } = createState();
     expect(state.address).toBeNull();
-    expect(state.shortAddress).toBe('—');
+    expect(state.shortAddress).toBe('-');
     expect(state.feeStroops).toBe(config.network.baseFeeStroops);
     expect(state.sequence).toBeNull();
 
