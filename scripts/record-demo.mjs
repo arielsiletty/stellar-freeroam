@@ -609,7 +609,6 @@ async function renderSlides(browser) {
   .slide { position: relative; width: 1280px; height: 720px; font-family: 'Lato', 'DejaVu Sans', sans-serif; color: #f6f2e6; }
   .bg { position: absolute; inset: 0; background-image: url('${background}'); background-size: cover; background-position: center; }
   .vignette { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,10,18,0.10) 0%, rgba(8,10,18,0.0) 38%, rgba(8,10,18,0.72) 76%, rgba(8,10,18,0.94) 100%); }
-  .badge { position: absolute; top: 22px; right: 26px; padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(246,242,230,0.28); background: rgba(8,10,18,0.68); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #e6dcc0; }
   .band { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 54px 30px; }
   .chapter { font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase; color: #f2b84b; margin-bottom: 10px; }
   .title { font-family: Georgia, 'DejaVu Serif', serif; font-size: 36px; line-height: 1.12; font-weight: 600; margin: 0 0 10px; text-shadow: 0 2px 18px rgba(0,0,0,0.55); }
@@ -623,7 +622,6 @@ async function renderSlides(browser) {
   <div class="slide">
     <div class="bg"></div>
     <div class="vignette"></div>
-    <div class="badge">Automated demo · headless Chromium (software WebGL)</div>
     <div class="band">
       <div class="chapter">${escapeHtml(slide.chapter)}</div>
       <h1 class="title">${escapeHtml(slide.title)}</h1>
